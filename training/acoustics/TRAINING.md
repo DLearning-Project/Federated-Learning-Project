@@ -259,7 +259,15 @@ Steps:
    The original head is two layers (1280→1024→527); we replace only the last.
 2. Write `dataset.py` (reads the split manifest, loads audio with `soundfile`,
    resamples with `soxr` to 32 kHz, returns waveform + label) and `model.py`
-   (loads the checkpoint, replaces the head).
+   (loads the checkpoint, replaces the head). **`dataset.py` done
+   2026-11-12:** it refuses a manifest whose SHA-256 is not `b6a43609…5c47`,
+   keeps channel 0, resamples each whole file once with `soxr` HQ, then cuts
+   the 3 s windows; no normalization. Caches are float32 `.npy` files in
+   `data/cache/` (gitignored, 5.8 GB) named by a key of manifest hash, split
+   and all preprocessing settings (`dataset.PREPROCESS`); rerunning reuses
+   them. Training-only augmentation: random gain ±6 dB and circular time
+   shift. Build: `.venv/Scripts/python.exe dataset.py`. Tests:
+   `tests/test_dataset.py`.
 3. Check tensor shapes on a tiny batch.
 4. **Overfit test:** train on about 20 clips until the model memorizes them. If
    it cannot, there is a bug; fix it before real training.
