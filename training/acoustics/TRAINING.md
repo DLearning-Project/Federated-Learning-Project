@@ -28,10 +28,31 @@ calculation or a spectrogram computed from audio (see "Done so far").
 | 1 | Reproducible Python environment with GPU PyTorch | Done (2026-10-28, commit `b035139`) |
 | — | Web app: spectrogram explorer (backend + frontend) | Done (backend `cda9c87`, frontend `cc50fc3`) |
 | 2 | Dataset audit and leakage-safe splits | Done (2026-11-03; split balanced by distance 2026-11-09) |
-| 3 | Centralized baseline | Not started |
+| 3 | Centralized baseline | In progress (branch `feature/acoustics-phase3`) |
+| 6 | Package the model for KRAKEN (done before 4 and 5, see below) | Not started |
 | 4 | FedAvg, IID and non-IID | Not started |
 | 5 | Show measured results on the web app | Not started |
-| 6 | Package the model for KRAKEN | Not started |
+
+### Order and deadlines (set 2026-11-12)
+
+Phases run 1 → 2 → 3 → **6** → 4 → 5, because the KRAKEN deadline comes first:
+
+- **KRAKEN: 2026-11-21.** The packaged model must be ready on the laptop.
+  On 2026-11-22 we record at a lake (Aquarian AS-1, 48 kHz, 24-bit) and run
+  the model **offline** on those recordings afterwards. Running live on the
+  Raspberry Pi 4B is a stretch goal. Target: tested Phase 3 model by about
+  2026-11-17, package by 2026-11-20.
+- **ECE 525 (FedAvg, Phases 4–5): 2026-12-05.**
+
+Phase 3 is therefore kept lean. Training stays in this repository. KRAKEN has
+its own repository, which receives a **versioned model package** exported from
+here (weights as PyTorch and ONNX, preprocessing settings, threshold, alert
+rule, SHA-256 of every file). Changing the threshold or alert rule needs no
+retraining: it is a new package version with the same weights.
+
+The lake recordings are a **test set first**; their labels come from the
+field log. If they are ever used to choose a threshold, that is done on one
+part of the recordings and tested on the rest, and recorded.
 
 ## Done so far
 
@@ -239,7 +260,12 @@ Steps:
 4. **Overfit test:** train on about 20 clips until the model memorizes them. If
    it cannot, there is a bug; fix it before real training.
 5. Train on the training split, checking the validation split after every
-   epoch. Keep the checkpoint with the best validation score. Start with batch
+   epoch. Keep the checkpoint with the best validation ROC-AUC (how often a
+   vessel window scores higher than a no-vessel window; it does not depend on
+   a threshold). Then set the threshold on validation where the model is
+   equally good at both classes (maximum balanced accuracy), and choose the
+   alert rule there too. Save all validation and test scores so another
+   threshold rule can be applied later without retraining. Start with batch
    size 16 (8 GB GPU) and measure peak memory before increasing it.
 6. Evaluate the chosen checkpoint on the **test split once**. Never tune
    settings based on test results.
@@ -275,12 +301,24 @@ Export measured metrics as JSON following the `CalcEnvelope` conventions
 (`mode: "measured"`), and show training curves and client data summaries on
 the acoustics page. Only show results for experiments that were actually run.
 
-### Phase 6: KRAKEN reuse
+### Phase 6: KRAKEN reuse (runs right after Phase 3)
 
 Package the model and preprocessing with a documented input/output contract.
-KRAKEN's hydrophone is believed to record at 48 kHz (to confirm); it would be
-resampled to 32 kHz like the training data. Benchmark on a Raspberry Pi 4B and
-evaluate on real lake recordings before claiming any performance.
+KRAKEN records with an Aquarian AS-1 at 48 kHz, 24-bit (channel layout to
+confirm from a test recording); input is resampled to 32 kHz with `soxr` like
+the training data. Steps:
+
+1. `export.py` writes `kraken_package/v<N>/`: PyTorch state_dict and ONNX
+   weights (outputs checked to match), `contract.json` (input format, channel
+   used, resampler, window and hop, threshold, alert rule, source run ID),
+   SHA-256 of every file, and a golden input/output test vector.
+2. `infer.py <wav>` scores a recording offline and writes per-window scores
+   and alerts to CSV (seconds from file start, optional UTC start time to line
+   up with the field log).
+3. Stretch: speed benchmark with ONNX Runtime on the Raspberry Pi 4B.
+
+The AS-1 is a different hydrophone from the training data's DigitalHyd SR-1,
+so no performance is claimed until the lake recordings are evaluated.
 
 ## Data source
 
