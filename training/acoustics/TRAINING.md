@@ -252,7 +252,11 @@ Steps:
 
 1. Confirm the PANN MobileNetV2 implementation, checkpoint URL, license and
    input format (32 kHz mono waveform; the model computes the log-Mel itself).
-   Record the checkpoint's SHA-256.
+   Record the checkpoint's SHA-256. **Done 2026-11-12, see
+   [pretrained.json](pretrained.json):** code MIT, weights CC-BY-4.0
+   (Zenodo 3987831), MD5 matches Zenodo, front end 32 kHz / 1024 / 320 /
+   64 mels / 50–14,000 Hz confirmed against the checkpoint's own mel matrix.
+   The original head is two layers (1280→1024→527); we replace only the last.
 2. Write `dataset.py` (reads the split manifest, loads audio with `soundfile`,
    resamples with `soxr` to 32 kHz, returns waveform + label) and `model.py`
    (loads the checkpoint, replaces the head).
