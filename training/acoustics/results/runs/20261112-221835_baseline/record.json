@@ -1,0 +1,343 @@
+{
+  "run_id": "20261112-221835_baseline",
+  "experiment": "baseline",
+  "started_at": "2026-11-12T22:18:35+00:00",
+  "who": {
+    "operator": "Bryn Neal",
+    "goal": "Phase 3 step 5: centralized baseline, PANN MobileNetV2 fine-tuned for vessel / no vessel, selected on validation"
+  },
+  "env": {
+    "collected_at": "2026-11-12T22:18:35+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "085bfa2925eb4eb5ca57940fb16f0baf6a5f8291",
+      "dirty": false
+    }
+  },
+  "data": {
+    "dataset": "QiandaoEar22 (official OneDrive distribution, see TRAINING.md 'Data source')",
+    "license": "unknown (see TRAINING.md); no audio committed",
+    "archive_hashes": "results/audit/archives.csv",
+    "label_rule": "vessel = ship clip (all_far_weak kept); no vessel = 3 s windows of background files; Car-only clips excluded",
+    "split_manifest": "splits/split_manifest.csv",
+    "split_manifest_sha256": "b6a43609dd8b17aaa1f3860bb9e7e472d3fa439eade9758a2ae2a8ca21cd5c47",
+    "grouping": "30-minute blocks of ship sessions with 5-minute gaps; noise sessions (see splits/split_summary.json)",
+    "caches": {
+      "train": {
+        "file": "train_d41dcaa7e218_waves.npy",
+        "key": "d41dcaa7e2186944bc5113cb2d3b7d1756fb61cb9b742feba209e06b92c093f9"
+      },
+      "val": {
+        "file": "val_825fc972b6ec_waves.npy",
+        "key": "825fc972b6ecf61c091c9ce072948beed6f668d50c361c0367959a71ca342ca4"
+      }
+    },
+    "preprocessing": {
+      "decoder": "soundfile 0.14.0, dtype float32 (full scale = 1.0)",
+      "channel": 0,
+      "target_sample_rate": 32000,
+      "clip_seconds": 3.0,
+      "resampler": "soxr 1.1.0",
+      "resampler_quality": "HQ",
+      "resample_scope": "whole file, then cut windows at manifest offsets",
+      "length_fix": "zero-pad or trim to exactly 96000 samples",
+      "normalization": "none",
+      "storage_dtype": "float32"
+    },
+    "class_counts": {
+      "train": [
+        3600,
+        7208
+      ],
+      "val": [
+        700,
+        1439
+      ]
+    },
+    "limit": null,
+    "test_split": "not read"
+  },
+  "augmentation": {
+    "circular_shift": "uniform over the whole 3 s window",
+    "gain": "none: the model normalizes every window to a fixed RMS level (model.normalize_rms)",
+    "applies_to": "training split only",
+    "spec_augment": "PANN SpecAugmentation (2 time stripes of up to 64 frames, 2 frequency stripes of up to 8 mel bins)"
+  },
+  "model": {
+    "implementation": "PANN MobileNetV2 copied from qiuqiangkong/audioset_tagging_cnn pytorch/models.py (MIT)",
+    "checkpoint_url": "https://zenodo.org/records/3987831/files/MobileNetV2_mAP=0.383.pth?download=1",
+    "checkpoint_license": "CC-BY-4.0 (Zenodo record); cite Kong et al., PANNs, IEEE/ACM TASLP 2020",
+    "checkpoint_sha256": "22437af9eb5ed1854b5ad285b4a17d5fc566f1a3b23df40db5541f5705ca340f",
+    "front_end": {
+      "sample_rate": 32000,
+      "window_size": 1024,
+      "hop_size": 320,
+      "mel_bins": 64,
+      "fmin": 50,
+      "fmax": 14000
+    },
+    "input_normalization": "each window scaled to RMS -25.0 dBFS inside the model (power floor -120.0 dBFS), so absolute loudness is removed",
+    "head": "fc1 (pretrained, 1280->1024, ReLU) -> dropout 0.5 -> Linear(1024->1), logit",
+    "removed": "fc_audioset (1024->527)",
+    "fixed_layers": "STFT and log-Mel front end (never trained)",
+    "dropout": 0.5
+  },
+  "training": {
+    "loss": "binary cross-entropy, each example weighted by its class weight N/(2 n_class)",
+    "class_weights": {
+      "no_vessel": 1.5011111497879028,
+      "vessel": 0.7497225403785706
+    },
+    "optimizer": "AdamW, fresh per stage",
+    "weight_decay": 0.01,
+    "schedule": "cosine decay over each stage's epochs, stepped per epoch",
+    "stages": [
+      {
+        "name": "head",
+        "trainable": "head",
+        "epochs": 2,
+        "lr": 0.001
+      },
+      {
+        "name": "all",
+        "trainable": "all",
+        "epochs": 15,
+        "lr": 0.0001
+      }
+    ],
+    "batch_size": 16,
+    "early_stopping": {
+      "metric": "val ROC-AUC",
+      "patience": 4
+    },
+    "mixed_precision": "bfloat16 autocast; normalization and STFT / log-Mel in float32",
+    "grad_clip": null,
+    "seed": 20261112,
+    "dataloader_workers": 4,
+    "device": "cuda"
+  },
+  "results": {
+    "history": [
+      {
+        "epoch": 1,
+        "stage": "head",
+        "lr": 0.001,
+        "train_loss": 0.13027026713498316,
+        "val_loss": 0.7697932124137878,
+        "val_roc_auc": 0.8887441675766901,
+        "val_balanced_accuracy_at_0.5": 0.7857336443959099,
+        "seconds": 45.94651090000116,
+        "peak_vram_mb": 92.939453125
+      },
+      {
+        "epoch": 2,
+        "stage": "head",
+        "lr": 0.0005,
+        "train_loss": 0.051666842322716615,
+        "val_loss": 0.9344043731689453,
+        "val_roc_auc": 0.8913938250769382,
+        "val_balanced_accuracy_at_0.5": 0.7782239650550977,
+        "seconds": 10.23537569999462,
+        "peak_vram_mb": 92.939453125
+      },
+      {
+        "epoch": 3,
+        "stage": "all",
+        "lr": 0.0001,
+        "train_loss": 0.05989713445502291,
+        "val_loss": 1.9720830917358398,
+        "val_roc_auc": 0.9139476819219696,
+        "val_balanced_accuracy_at_0.5": 0.735,
+        "seconds": 28.622423000007984,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 4,
+        "stage": "all",
+        "lr": 9.890738003669029e-05,
+        "train_loss": 0.033134174207262064,
+        "val_loss": 1.6142194271087646,
+        "val_roc_auc": 0.897801052318078,
+        "val_balanced_accuracy_at_0.5": 0.7817953936265263,
+        "seconds": 35.70158919999085,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 5,
+        "stage": "all",
+        "lr": 9.567727288213005e-05,
+        "train_loss": 0.023384708556952842,
+        "val_loss": 1.8414260149002075,
+        "val_roc_auc": 0.8907227241139681,
+        "val_balanced_accuracy_at_0.5": 0.7842857142857143,
+        "seconds": 29.196543300000485,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 6,
+        "stage": "all",
+        "lr": 9.045084971874738e-05,
+        "train_loss": 0.012211496427690259,
+        "val_loss": 1.99442458152771,
+        "val_roc_auc": 0.8973781395810583,
+        "val_balanced_accuracy_at_0.5": 0.7685714285714286,
+        "seconds": 28.728090799995698,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 7,
+        "stage": "all",
+        "lr": 8.345653031794292e-05,
+        "train_loss": 0.011639034580297095,
+        "val_loss": 2.294029712677002,
+        "val_roc_auc": 0.9240047652139384,
+        "val_balanced_accuracy_at_0.5": 0.7564285714285715,
+        "seconds": 29.581750700002885,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 8,
+        "stage": "all",
+        "lr": 7.500000000000001e-05,
+        "train_loss": 0.009574478055926983,
+        "val_loss": 2.2486572265625,
+        "val_roc_auc": 0.9335808597240147,
+        "val_balanced_accuracy_at_0.5": 0.7585714285714286,
+        "seconds": 34.63156670000171,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 9,
+        "stage": "all",
+        "lr": 6.545084971874738e-05,
+        "train_loss": 0.008068524399754147,
+        "val_loss": 2.6301448345184326,
+        "val_roc_auc": 0.9252213838975479,
+        "val_balanced_accuracy_at_0.5": 0.7164285714285714,
+        "seconds": 29.058111499994993,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 10,
+        "stage": "all",
+        "lr": 5.522642316338269e-05,
+        "train_loss": 0.009459885778965714,
+        "val_loss": 2.689663887023926,
+        "val_roc_auc": 0.9196872828353022,
+        "val_balanced_accuracy_at_0.5": 0.7157142857142857,
+        "seconds": 28.595237100002123,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 11,
+        "stage": "all",
+        "lr": 4.4773576836617344e-05,
+        "train_loss": 0.007749961309330857,
+        "val_loss": 1.9341131448745728,
+        "val_roc_auc": 0.916942817432741,
+        "val_balanced_accuracy_at_0.5": 0.787876501538767,
+        "seconds": 31.00679030000174,
+        "peak_vram_mb": 369.9296875
+      },
+      {
+        "epoch": 12,
+        "stage": "all",
+        "lr": 3.454915028125264e-05,
+        "train_loss": 0.005398367704337149,
+        "val_loss": 2.3773560523986816,
+        "val_roc_auc": 0.9067859624739403,
+        "val_balanced_accuracy_at_0.5": 0.7564285714285715,
+        "seconds": 3345.8641142999986,
+        "peak_vram_mb": 369.9296875
+      }
+    ],
+    "epochs_run": 12,
+    "early_stopped": true,
+    "train_seconds": 3679.3520766,
+    "peak_vram_mb": 369.9296875
+  },
+  "selection": {
+    "rule": "epoch with the highest validation ROC-AUC; threshold = max validation balanced accuracy",
+    "best_epoch": 8,
+    "best_val_roc_auc": 0.9335808597240147,
+    "checkpoint": "checkpoints/20261112-221835_baseline/best.pt",
+    "checkpoint_sha256": "4678e9ab342deefa789fded499fcafa671c98cc7b33eb6dfbaf076a7720859a9",
+    "threshold": 0.9999926090240479,
+    "val_at_threshold": {
+      "threshold": 0.9999926090240479,
+      "n": 2139,
+      "confusion": {
+        "tn": 565,
+        "fp": 135,
+        "fn": 54,
+        "tp": 1385
+      },
+      "precision_vessel": 0.9111842105263158,
+      "recall_vessel": 0.9624739402362752,
+      "f1_vessel": 0.9361270699560662,
+      "precision_no_vessel": 0.9127625201938611,
+      "recall_no_vessel": 0.8071428571428572,
+      "f1_no_vessel": 0.8567096285064443,
+      "macro_f1": 0.8964183492312552,
+      "accuracy": 0.9116409537166901,
+      "balanced_accuracy": 0.8848083986895662,
+      "roc_auc": 0.9335808597240147
+    },
+    "val_at_0.5": {
+      "threshold": 0.5,
+      "n": 2139,
+      "confusion": {
+        "tn": 362,
+        "fp": 338,
+        "fn": 0,
+        "tp": 1439
+      },
+      "precision_vessel": 0.8097917839054586,
+      "recall_vessel": 1.0,
+      "f1_vessel": 0.8949004975124378,
+      "precision_no_vessel": 1.0,
+      "recall_no_vessel": 0.5171428571428571,
+      "f1_no_vessel": 0.6817325800376648,
+      "macro_f1": 0.7883165387750513,
+      "accuracy": 0.841982234689107,
+      "balanced_accuracy": 0.7585714285714286,
+      "roc_auc": 0.9335808597240147
+    },
+    "val_scores": "val_scores.csv",
+    "test": "not evaluated here; see evaluate.py (once)"
+  },
+  "reproduce": ".venv/Scripts/python.exe train.py train --name baseline --batch-size 16 --head-epochs 2 --head-lr 0.001 --epochs 15 --lr 0.0001 --weight-decay 0.01 --patience 4 --workers 4 --seed 20261112 --limit 0",
+  "finished_at": "2026-11-12T23:20:05+00:00"
+}

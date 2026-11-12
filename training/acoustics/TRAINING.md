@@ -325,6 +325,33 @@ Steps:
    alert rule there too. Save all validation and test scores so another
    threshold rule can be applied later without retraining. Start with batch
    size 16 (8 GB GPU) and measure peak memory before increasing it.
+   **Run 1, `20261112-221835_baseline`** (commit `085bfa2`, clean; record,
+   `val_scores.csv`, `val_breakdown.json` and `curves.png` in
+   `results/runs/20261112-221835_baseline/`; weights
+   `checkpoints/20261112-221835_baseline/best.pt`, SHA-256 in the record).
+   Settings as in `train.py train` defaults: head 2 epochs at 1e-3, then all
+   layers at 1e-4, batch 16, patience 4. Stopped early after 12 epochs; best
+   epoch 8, validation ROC-AUC 0.934. Threshold (max balanced accuracy)
+   0.99999; at it, validation vessel recall 0.962 and no-vessel recall 0.807
+   (balanced accuracy 0.885). Peak VRAM 370 MB. What it shows:
+
+   - **Overfitting from the start:** training loss falls to about 0.005 while
+     validation loss rises from 0.77 (epoch 1) to 2.4 (epoch 12).
+   - **Overconfident scores:** 99% of validation vessel windows score above
+     0.99996, so the useful threshold sits at 0.99999. A threshold that close
+     to 1 is fragile; the package should store it as a logit.
+   - **False alarms concentrate in a few background files.** Validation
+     background is one 35-minute session (`DATA0039`–`DATA0045`). At the
+     threshold, `DATA0045` gives false alarms in 74% of its windows,
+     `DATA0039` 24%, `DATA0040` 19%, `DATA0043` none. Either the model learned
+     what the two training background sessions sound like, or some of these
+     "background" files contain faint vessels. Listening to `DATA0045` would
+     tell which.
+   - Vessel recall at the threshold: near 0.975, medium 0.970, far 0.878.
+   - Epoch 12 took 3,346 s instead of about 30 s; the laptop was in Modern
+     Standby from about 14:20 to 15:00 local during the run (Windows power
+     log). Keep the laptop awake during training.
+
 6. Evaluate the chosen checkpoint on the **test split once**. Never tune
    settings based on test results.
 7. Evaluate the way a buoy would run: slide the model over whole recordings
