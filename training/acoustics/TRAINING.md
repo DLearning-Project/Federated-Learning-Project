@@ -295,6 +295,28 @@ Steps:
    gain, so absolute level will not mean the same thing at the lake. (The
    record shows `dirty: true` only because the untracked overfit record folder
    existed; no tracked file was modified.)
+
+   **Decision (2026-11-12): normalize loudness inside the model.**
+   `VesselDetector` scales every 3 s window to RMS −25 dBFS before the
+   front end (`model.normalize_rms`), so it must recognize what a vessel
+   sounds like, not how loud the recording is; because it is part of the
+   model, the ONNX export for KRAKEN includes it. Gain augmentation was
+   dropped (normalization undoes it); the circular time shift stays. Expect
+   lower validation and test numbers than without normalization: that is the
+   honest cost of removing the shortcut. Normalization cannot remove other
+   recording differences (for example spectral tilt of the two recording
+   setups); the lake recordings are the real check. Overfit test passed again
+   with normalization: `results/runs/20261112-220702_overfit/` (commit
+   `806ddec`, clean).
+
+   **More background data (discussed 2026-11-12):** the 50 background files
+   are one site and hand-picked quiet, so false alarms on rain, wind, fish or
+   hull noise are likely. Background from another dataset added only as "no
+   vessel" would create a new shortcut ("hydrophone B = no vessel"); extra
+   data should contain both classes from the same equipment. Not for the
+   KRAKEN v1 model. Candidates: mixing background into vessel clips during
+   training (cheap), and after 2026-11-22 part of our own lake recordings,
+   split by session, for a v2 model.
 5. Train on the training split, checking the validation split after every
    epoch. Keep the checkpoint with the best validation ROC-AUC (how often a
    vessel window scores higher than a no-vessel window; it does not depend on
