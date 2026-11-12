@@ -1,0 +1,217 @@
+{
+  "run_id": "20261112-192741_level_check",
+  "experiment": "level_check",
+  "started_at": "2026-11-12T19:27:41+00:00",
+  "who": {
+    "operator": "Bryn Neal",
+    "goal": "Phase 3 step 4b: does clip loudness alone separate the classes?"
+  },
+  "env": {
+    "collected_at": "2026-11-12T19:27:41+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "0d29169716f0cabeadd69001c693fcb8b6c8eeb8",
+      "dirty": true
+    }
+  },
+  "data": {
+    "dataset": "QiandaoEar22 (official OneDrive distribution, see TRAINING.md 'Data source')",
+    "license": "unknown (see TRAINING.md); no audio committed",
+    "archive_hashes": "results/audit/archives.csv",
+    "label_rule": "vessel = ship clip (all_far_weak kept); no vessel = 3 s windows of background files; Car-only clips excluded",
+    "split_manifest": "splits/split_manifest.csv",
+    "split_manifest_sha256": "b6a43609dd8b17aaa1f3860bb9e7e472d3fa439eade9758a2ae2a8ca21cd5c47",
+    "grouping": "30-minute blocks of ship sessions with 5-minute gaps; noise sessions (see splits/split_summary.json)",
+    "caches": {
+      "train": {
+        "file": "train_d41dcaa7e218_waves.npy",
+        "key": "d41dcaa7e2186944bc5113cb2d3b7d1756fb61cb9b742feba209e06b92c093f9"
+      },
+      "val": {
+        "file": "val_825fc972b6ec_waves.npy",
+        "key": "825fc972b6ecf61c091c9ce072948beed6f668d50c361c0367959a71ca342ca4"
+      }
+    },
+    "preprocessing": {
+      "decoder": "soundfile 0.14.0, dtype float32 (full scale = 1.0)",
+      "channel": 0,
+      "target_sample_rate": 32000,
+      "clip_seconds": 3.0,
+      "resampler": "soxr 1.1.0",
+      "resampler_quality": "HQ",
+      "resample_scope": "whole file, then cut windows at manifest offsets",
+      "length_fix": "zero-pad or trim to exactly 96000 samples",
+      "normalization": "none",
+      "storage_dtype": "float32"
+    }
+  },
+  "method": "RMS of each cached 3 s, 32 kHz window in dBFS (full scale 1.0); logistic regression on that single number",
+  "results": {
+    "rms_dbfs_percentiles": {
+      "train": {
+        "no_vessel": {
+          "n": 3600,
+          "p5": -67.34582947856435,
+          "p25": -66.51399174674145,
+          "p50": -64.62654687956737,
+          "p75": -62.5764032903663,
+          "p95": -60.03723336938293
+        },
+        "vessel": {
+          "n": 7208,
+          "p5": -52.68910473891369,
+          "p25": -44.75131530692732,
+          "p50": -38.49955538674754,
+          "p75": -33.429201547345045,
+          "p95": -26.335621667552243
+        },
+        "vessel_N": {
+          "n": 2643,
+          "p5": -46.860016571950524,
+          "p25": -37.919132646152086,
+          "p50": -33.60459218847066,
+          "p75": -29.752092139243103,
+          "p95": -23.68966355792259
+        },
+        "vessel_M": {
+          "n": 3685,
+          "p5": -53.725751005713896,
+          "p25": -45.32073977576588,
+          "p50": -40.39421648702753,
+          "p75": -36.158090461725564,
+          "p95": -29.892462051300367
+        },
+        "vessel_F": {
+          "n": 872,
+          "p5": -55.3061234157629,
+          "p25": -50.179265738807715,
+          "p50": -46.16247079689872,
+          "p75": -42.62821572871267,
+          "p95": -30.734628403605655
+        }
+      },
+      "val": {
+        "no_vessel": {
+          "n": 700,
+          "p5": -67.31894828963104,
+          "p25": -65.33979211456368,
+          "p50": -63.066920095400434,
+          "p75": -56.58379984577238,
+          "p95": -46.913224325738504
+        },
+        "vessel": {
+          "n": 1439,
+          "p5": -47.94638791873296,
+          "p25": -42.380228226873086,
+          "p50": -38.19900483116777,
+          "p75": -34.241475195495404,
+          "p95": -28.952541596203407
+        },
+        "vessel_N": {
+          "n": 525,
+          "p5": -45.1661994421549,
+          "p25": -40.6922827900301,
+          "p50": -36.562053701517655,
+          "p75": -32.60429344789404,
+          "p95": -25.78709827339179
+        },
+        "vessel_M": {
+          "n": 767,
+          "p5": -48.4828968201112,
+          "p25": -44.33102997945415,
+          "p50": -40.16592335384355,
+          "p75": -35.10891054538564,
+          "p95": -31.86819443263558
+        },
+        "vessel_F": {
+          "n": 147,
+          "p5": -43.1900566083591,
+          "p25": -37.139994102623234,
+          "p50": -35.34266222176125,
+          "p75": -33.127913386356255,
+          "p95": -31.074335440217514
+        }
+      }
+    },
+    "level_only_classifier": {
+      "model": "logistic regression on RMS dBFS, class_weight=balanced",
+      "coef_per_db": 0.8215825594544148,
+      "intercept": 46.1408446274012,
+      "threshold_from": "train, max balanced accuracy",
+      "train": {
+        "threshold": 0.5241488022206411,
+        "n": 10808,
+        "confusion": {
+          "tn": 3557,
+          "fp": 43,
+          "fn": 104,
+          "tp": 7104
+        },
+        "precision_vessel": 0.9939834895760459,
+        "recall_vessel": 0.9855715871254163,
+        "f1_vessel": 0.9897596656217347,
+        "precision_no_vessel": 0.9715924610762087,
+        "recall_no_vessel": 0.9880555555555556,
+        "f1_no_vessel": 0.9797548547032089,
+        "macro_f1": 0.9847572601624718,
+        "accuracy": 0.9863989637305699,
+        "balanced_accuracy": 0.986813571340486,
+        "roc_auc": 0.9993075595017883
+      },
+      "val": {
+        "threshold": 0.5241488022206411,
+        "n": 2139,
+        "confusion": {
+          "tn": 539,
+          "fp": 161,
+          "fn": 3,
+          "tp": 1436
+        },
+        "precision_vessel": 0.8991859737006888,
+        "recall_vessel": 0.9979152189020153,
+        "f1_vessel": 0.9459815546772068,
+        "precision_no_vessel": 0.9944649446494465,
+        "recall_no_vessel": 0.77,
+        "f1_no_vessel": 0.8679549114331723,
+        "macro_f1": 0.9069682330551896,
+        "accuracy": 0.9233286582515194,
+        "balanced_accuracy": 0.8839576094510077,
+        "roc_auc": 0.9901360071478209
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe level_check.py",
+  "finished_at": "2026-11-12T19:28:03+00:00"
+}

@@ -269,8 +269,32 @@ Steps:
    shift. Build: `.venv/Scripts/python.exe dataset.py`. Tests:
    `tests/test_dataset.py`.
 3. Check tensor shapes on a tiny batch.
+   **`model.py` done 2026-11-12:** PANN's MobileNetV2 code copied with its MIT
+   notice; checkpoint loads with no missing or extra keys; head =
+   dropout 0.5 + Linear(1024→1). The STFT / log-Mel front end runs in float32
+   even under mixed precision, because squared amplitudes of quiet underwater
+   audio underflow in float16 (test: `tests/test_model.py`).
+3. **Shape check done 2026-11-12** (`python model.py`, 4 validation clips on
+   the GPU): waveform (4, 96000) → log-Mel (4, 1, 301, 64) → embedding
+   (4, 1024) → logits (4,).
 4. **Overfit test:** train on about 20 clips until the model memorizes them. If
-   it cannot, there is a bug; fix it before real training.
+   it cannot, there is a bug; fix it before real training. **Passed
+   2026-11-12**, record `results/runs/20261112-192704_overfit/` (commit
+   `0d29169`, clean): 10 + 10 training clips, all layers trained, no
+   augmentation or dropout, 40 epochs.
+
+   **4b. Loudness check** (`level_check.py`, record
+   `results/runs/20261112-192741_level_check/`): a one-number classifier on
+   clip RMS level separates the classes on validation almost as well as any
+   model could be expected to (ROC-AUC 0.990, balanced accuracy 0.884).
+   Median level: background about −64 dBFS, vessel clips about −38 dBFS, in
+   both train and validation. Part of this is real (vessels are loud), but the
+   two classes were also recorded at different times and the background was
+   hand-picked, so a model can score well by learning "loud recording". This
+   matters most for KRAKEN: the AS-1 and its recorder will have a different
+   gain, so absolute level will not mean the same thing at the lake. (The
+   record shows `dirty: true` only because the untracked overfit record folder
+   existed; no tracked file was modified.)
 5. Train on the training split, checking the validation split after every
    epoch. Keep the checkpoint with the best validation ROC-AUC (how often a
    vessel window scores higher than a no-vessel window; it does not depend on
@@ -399,6 +423,13 @@ response is outside the specified band, so low-frequency levels are not
 calibrated. Resampling to 32 kHz also discards 16–25.8 kHz.
 
 ## Known issues to fix
+
+- Phase 3 (2026-11-12): the first overfit run took about 20 minutes although
+  each epoch takes under a second; three reruns took 33 s or less. Cause not
+  found (one-time GPU setup or antivirus scanning the 4 GB cache file are
+  guesses). Watch epoch times in the first full training run. That first
+  run's record and a 3-epoch timing probe were deleted by mistake before
+  being committed; both runs were repeated on committed code.
 
 - ~~`clips.py` skips every "副本" file as a duplicate.~~ Fixed 2026-11-03
   (commit `8ce184b`): a copy is skipped only when byte-identical to its
