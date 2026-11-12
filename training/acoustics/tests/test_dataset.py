@@ -156,6 +156,18 @@ def test_dataset_returns_float32_waveform_and_label(tiny_data):
     np.testing.assert_array_equal(x.numpy(), np.load(out["waves"])[0])
 
 
+def test_dataset_pickles_without_copying_the_audio(tiny_data):
+    """DataLoader workers on Windows receive the dataset by pickling it."""
+    import pickle
+    out = dataset.build_cache(tiny_data["manifest"], tiny_data["root"], tiny_data["cache"],
+                              split="train", expected_sha256=tiny_data["sha"])
+    ds = dataset.WaveformDataset(out)
+    ds[0]  # opens the memmap in this process
+    blob = pickle.dumps(ds)
+    assert len(blob) < 3 * N  # far smaller than the 3 x 96000 float32 waveforms
+    torch.testing.assert_close(pickle.loads(blob)[1][0], ds[1][0])
+
+
 def test_augment_changes_waveform_only_when_enabled(tiny_data):
     out = dataset.build_cache(tiny_data["manifest"], tiny_data["root"], tiny_data["cache"],
                               split="train", expected_sha256=tiny_data["sha"])

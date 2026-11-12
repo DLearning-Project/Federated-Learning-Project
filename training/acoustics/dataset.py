@@ -172,11 +172,22 @@ class WaveformDataset(Dataset):
     """
 
     def __init__(self, cache: dict, augment: bool = False, seed: int = 0):
-        self.waves = np.load(cache["waves"], mmap_mode="r")
+        self.waves_path = Path(cache["waves"])
         self.labels = np.load(cache["labels"])
         self.augment = augment
         self.seed = seed
+        self._waves = None
         self._rng = None
+
+    def __getstate__(self):
+        # Pickled for DataLoader workers: send the path, not the memory-mapped audio.
+        return {**self.__dict__, "_waves": None, "_rng": None}
+
+    @property
+    def waves(self) -> np.ndarray:
+        if self._waves is None:
+            self._waves = np.load(self.waves_path, mmap_mode="r")
+        return self._waves
 
     def __len__(self) -> int:
         return len(self.labels)
