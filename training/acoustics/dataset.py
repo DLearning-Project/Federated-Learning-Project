@@ -54,8 +54,8 @@ PREPROCESS = {
 }
 
 AUGMENT = {
-    "gain_db": [-6.0, 6.0],
     "circular_shift": "uniform over the whole 3 s window",
+    "gain": "none: the model normalizes every window to a fixed RMS level (model.normalize_rms)",
     "applies_to": "training split only",
 }
 
@@ -167,8 +167,8 @@ def build_cache(manifest: Path, root: Path, cache_dir: Path, split: str,
 class WaveformDataset(Dataset):
     """(waveform float32 (96000,), label float32 scalar) from a cache built by build_cache.
 
-    augment=True applies a random gain in [-6, +6] dB and a random circular time
-    shift (training only). Each DataLoader worker gets its own seeded generator.
+    augment=True applies a random circular time shift (training only). Each
+    DataLoader worker gets its own seeded generator.
     """
 
     def __init__(self, cache: dict, augment: bool = False, seed: int = 0):
@@ -201,10 +201,7 @@ class WaveformDataset(Dataset):
     def __getitem__(self, i: int):
         x = np.array(self.waves[i], dtype=np.float32)
         if self.augment:
-            rng = self._generator()
-            lo, hi = AUGMENT["gain_db"]
-            x *= np.float32(10 ** (rng.uniform(lo, hi) / 20))
-            x = np.roll(x, int(rng.integers(0, len(x))))
+            x = np.roll(x, int(self._generator().integers(0, len(x))))
         return torch.from_numpy(x), torch.tensor(float(self.labels[i]), dtype=torch.float32)
 
 

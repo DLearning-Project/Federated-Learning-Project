@@ -3,6 +3,11 @@
 Input: (batch, 96000) float32 waveform, 3 s at 32 kHz, full scale 1.0.
 Output: (batch,) logits; sigmoid(logit) is the vessel score.
 
+The model first scales every window to RMS -25 dBFS (normalize_rms), so
+absolute loudness cannot be used: on QiandaoEar22 loudness alone separates the
+classes (results/runs/20261112-192741_level_check), and at the lake the AS-1
+and its recorder have a different gain.
+
 Checkpoint facts (source, licenses, hashes, verified front end): pretrained.json.
 
 The original head is fc1 (1280 -> 1024, ReLU) then fc_audioset (1024 -> 527,
@@ -266,12 +271,25 @@ class MobileNetV2(nn.Module):
 
 TRAINABLE_MODES = ("head", "all")
 
+# Every 3 s window is scaled to this RMS level before the front end, so the model
+# cannot use absolute loudness (which depends on hydrophone, recorder and gain).
+TARGET_DBFS = -25.0
+SILENCE_FLOOR_DBFS = -120.0
+
+
+def normalize_rms(x: torch.Tensor, target_dbfs: float = TARGET_DBFS) -> torch.Tensor:
+    """Scale each row of (batch, samples) to the target RMS level in dBFS (float32)."""
+    x = x.float()
+    power = x.pow(2).mean(dim=-1, keepdim=True).clamp_min(10 ** (SILENCE_FLOOR_DBFS / 10))
+    return x * torch.sqrt(10 ** (target_dbfs / 10) / power)
+
 
 class VesselDetector(nn.Module):
     """MobileNetV2 backbone (fc_audioset removed) + dropout(0.5) + Linear(1024 -> 1)."""
 
-    def __init__(self, spec_augment: bool = True, dropout: float = 0.5):
+    def __init__(self, spec_augment: bool = True, dropout: float = 0.5, normalize: bool = True):
         super().__init__()
+        self.normalize = normalize
         self.backbone = MobileNetV2(**FRONT_END, classes_num=527)
         del self.backbone.fc_audioset
         self.backbone.spec_augment = spec_augment
@@ -305,6 +323,9 @@ class VesselDetector(nn.Module):
         return self
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.normalize:
+            with torch.autocast(device_type=x.device.type, enabled=False):
+                x = normalize_rms(x)
         return self.head(self.dropout(self.backbone.embed(x))).squeeze(-1)
 
 
@@ -316,6 +337,8 @@ def describe() -> dict:
         "checkpoint_license": _INFO["checkpoint"]["license"],
         "checkpoint_sha256": PRETRAINED_SHA256,
         "front_end": FRONT_END,
+        "input_normalization": f"each window scaled to RMS {TARGET_DBFS} dBFS inside the model "
+                               f"(power floor {SILENCE_FLOOR_DBFS} dBFS), so absolute loudness is removed",
         "head": "fc1 (pretrained, 1280->1024, ReLU) -> dropout 0.5 -> Linear(1024->1), logit",
         "removed": "fc_audioset (1024->527)",
         "fixed_layers": "STFT and log-Mel front end (never trained)",

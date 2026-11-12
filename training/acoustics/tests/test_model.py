@@ -70,6 +70,30 @@ def test_all_mode_trains_everything_except_fixed_front_end():
     assert det.backbone.training
 
 
+@needs_ckpt
+def test_output_does_not_depend_on_input_loudness():
+    # Pretrained weights: a randomly initialized net saturates and is constant anyway.
+    det = model.VesselDetector.from_pretrained().eval()
+    torch.nn.init.normal_(det.head.weight)
+    x = torch.randn(2, N) * 0.01
+    with torch.no_grad():
+        ref = det(x)
+        assert not torch.allclose(det.backbone.embed(x * 0.01), det.backbone.embed(x), atol=1e-3)
+        for gain in (0.01, 10.0):
+            torch.testing.assert_close(det(x * gain), ref, rtol=1e-4, atol=1e-4)
+
+
+def test_normalize_sets_each_window_to_target_level():
+    x = torch.stack([torch.randn(N) * 1e-4, torch.randn(N) * 0.3])
+    y = model.normalize_rms(x, model.TARGET_DBFS)
+    level = 10 * torch.log10(y.pow(2).mean(dim=1))
+    torch.testing.assert_close(level, torch.full((2,), float(model.TARGET_DBFS)), atol=1e-3, rtol=0)
+
+
+def test_normalize_leaves_silence_finite():
+    assert torch.isfinite(model.normalize_rms(torch.zeros(1, N), model.TARGET_DBFS)).all()
+
+
 @pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
 def test_front_end_stays_float32_under_autocast(dtype):
     """Quiet underwater audio: squared amplitudes of 1e-5 underflow in float16."""

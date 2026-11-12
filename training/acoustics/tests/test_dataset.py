@@ -176,6 +176,5 @@ def test_augment_changes_waveform_only_when_enabled(tiny_data):
     aug_again = dataset.WaveformDataset(out, augment=True, seed=1)[0][0]
     assert not torch.equal(plain, aug)
     torch.testing.assert_close(aug, aug_again)
-    # gain is bounded by +-6 dB, so the RMS ratio stays within 2x
-    ratio = aug.pow(2).mean().sqrt() / plain.pow(2).mean().sqrt()
-    assert 0.5 - 1e-3 <= ratio.item() <= 2.0 + 1e-3
+    # only a circular time shift: same samples, same level (the model normalizes level itself)
+    torch.testing.assert_close(torch.sort(aug).values, torch.sort(plain).values)
