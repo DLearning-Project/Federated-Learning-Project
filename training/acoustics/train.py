@@ -270,6 +270,139 @@ def run_overfit(args) -> int:
     return 0 if passed else 1
 
 
+def save_scores_csv(path: Path, cache: dict, scores: np.ndarray, labels: np.ndarray) -> Path:
+    """One row per window: clip_id, offset_s, label, score (LF line endings)."""
+    import csv
+    import json
+    rows = json.loads(Path(cache["meta"]).read_text(encoding="utf-8"))["rows"]
+    assert len(rows) == len(scores) == len(labels)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["clip_id", "offset_s", "label", "score"])
+        for r, y, s in zip(rows, labels, scores):
+            w.writerow([r["clip_id"], r["offset_s"], int(y), f"{s:.6f}"])
+    return path
+
+
+def plot_history(history: list[dict], best_epoch: int, path: Path) -> Path:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    ep = [h["epoch"] for h in history]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 3.5))
+    a.plot(ep, [h["train_loss"] for h in history], marker="o", label="train")
+    a.plot(ep, [h["val_loss"] for h in history], marker="o", label="validation")
+    a.set_xlabel("epoch"); a.set_ylabel("class-weighted BCE"); a.legend()
+    b.plot(ep, [h["val_roc_auc"] for h in history], marker="o", color="C2")
+    b.axvline(best_epoch, color="0.6", ls="--", label=f"selected (epoch {best_epoch})")
+    b.set_xlabel("epoch"); b.set_ylabel("validation ROC-AUC"); b.legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+    return path
+
+
+def run_train(args) -> int:
+    """Step 5: centralized baseline. Selects on validation; never reads the test split."""
+    import dataset
+    import model as model_mod
+    import runs
+
+    seed_everything(args.seed)
+    rec = runs.start_record(args.name, goal="Phase 3 step 5: centralized baseline, PANN MobileNetV2 fine-tuned "
+                                            "for vessel / no vessel, selected on validation")
+    out_dir = runs.run_dir(rec, Path(args.runs_dir))
+    ckpt_dir = Path(args.checkpoint_dir) / rec["run_id"]
+    train_cache, train_ds = _data("train", augment=True, seed=args.seed)
+    val_cache, val_ds = _data("val", augment=False, seed=args.seed)
+    if args.limit:
+        rng = np.random.default_rng(args.seed)
+        train_ds = Subset(train_ds, sorted(rng.choice(len(train_ds), args.limit, replace=False).tolist()))
+        val_idx = sorted(rng.choice(len(val_ds), args.limit, replace=False).tolist())
+        val_ds = Subset(val_ds, val_idx)
+    train_labels = np.load(train_cache["labels"])
+    if args.limit:
+        train_labels = train_labels[train_ds.indices]
+    weights = class_weights(train_labels)
+
+    loader_kw = dict(batch_size=args.batch_size, num_workers=args.workers, pin_memory=True,
+                     persistent_workers=args.workers > 0)
+    train_loader = DataLoader(train_ds, shuffle=True, drop_last=False,
+                              generator=torch.Generator().manual_seed(args.seed), **loader_kw)
+    val_loader = DataLoader(val_ds, shuffle=False, **loader_kw)
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    net = model_mod.VesselDetector.from_pretrained(spec_augment=True, dropout=0.5).to(device)
+    stages = [
+        {"name": "head", "trainable": "head", "epochs": args.head_epochs, "lr": args.head_lr},
+        {"name": "all", "trainable": "all", "epochs": args.epochs, "lr": args.lr},
+    ]
+    t0 = time.perf_counter()
+    out = fit(net, train_loader, val_loader, stages=stages, device=device, weights=weights,
+              patience=args.patience, out_dir=ckpt_dir, amp=True, weight_decay=args.weight_decay,
+              grad_clip=args.grad_clip)
+    train_seconds = time.perf_counter() - t0
+
+    # Threshold on validation, with the selected (best) weights now loaded.
+    s_val, y_val = predict(net, val_loader, device, amp=True)
+    threshold = choose_threshold(s_val, y_val)
+    val_at_threshold = window_metrics(s_val, y_val, threshold)
+    val_at_half = window_metrics(s_val, y_val, 0.5)
+    if not args.limit:
+        save_scores_csv(out_dir / "val_scores.csv", val_cache, s_val, y_val)
+    plot_history(out["history"], out["best_epoch"], out_dir / "curves.png")
+
+    rec.update({
+        "data": {**_data_record({"train": train_cache, "val": val_cache}),
+                 "class_counts": {"train": np.bincount(train_labels, minlength=2).tolist(),
+                                  "val": np.bincount(y_val, minlength=2).tolist()},
+                 "limit": args.limit or None, "test_split": "not read"},
+        "augmentation": {**dataset.AUGMENT, "spec_augment": "PANN SpecAugmentation (2 time stripes of up to 64 "
+                                                            "frames, 2 frequency stripes of up to 8 mel bins)"},
+        "model": {**model_mod.describe(), "dropout": 0.5},
+        "training": {
+            "loss": "binary cross-entropy, each example weighted by its class weight N/(2 n_class)",
+            "class_weights": {"no_vessel": weights[0].item(), "vessel": weights[1].item()},
+            "optimizer": "AdamW, fresh per stage", "weight_decay": args.weight_decay,
+            "schedule": "cosine decay over each stage's epochs, stepped per epoch",
+            "stages": stages, "batch_size": args.batch_size, "early_stopping": {"metric": "val ROC-AUC",
+                                                                               "patience": args.patience},
+            "mixed_precision": "bfloat16 autocast; normalization and STFT / log-Mel in float32",
+            "grad_clip": args.grad_clip, "seed": args.seed, "dataloader_workers": args.workers,
+            "device": device,
+        },
+        "results": {
+            "history": out["history"],
+            "epochs_run": len(out["history"]),
+            "early_stopped": out["early_stopped"],
+            "train_seconds": train_seconds,
+            "peak_vram_mb": max((h["peak_vram_mb"] or 0) for h in out["history"]),
+        },
+        "selection": {
+            "rule": "epoch with the highest validation ROC-AUC; threshold = max validation balanced accuracy",
+            "best_epoch": out["best_epoch"],
+            "best_val_roc_auc": out["best_val_roc_auc"],
+            "checkpoint": (out["best_path"].relative_to(HERE).as_posix() if out["best_path"].is_relative_to(HERE)
+                           else str(out["best_path"])),
+            "checkpoint_sha256": out.get("best_sha256"),
+            "threshold": threshold,
+            "val_at_threshold": val_at_threshold,
+            "val_at_0.5": val_at_half,
+            "val_scores": "val_scores.csv" if not args.limit else None,
+            "test": "not evaluated here; see evaluate.py (once)",
+        },
+        "reproduce": ".venv/Scripts/python.exe train.py train " + " ".join(
+            f"--{k.replace('_', '-')} {v}" for k, v in vars(args).items()
+            if k not in ("cmd", "runs_dir", "checkpoint_dir") and v is not None),
+        "finished_at": runs.now_iso(),
+    })
+    runs.save_json(out_dir / "record.json", rec)
+    print(f"best epoch {out['best_epoch']}, val ROC-AUC {out['best_val_roc_auc']:.4f}, threshold {threshold:.4f}, "
+          f"val balanced accuracy {val_at_threshold['balanced_accuracy']:.4f}")
+    print(f"record: {out_dir / 'record.json'}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Phase 3 training")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -277,9 +410,26 @@ def main() -> int:
     o.add_argument("--epochs", type=int, default=40)
     o.add_argument("--lr", type=float, default=1e-3)
     o.add_argument("--seed", type=int, default=SEED)
+    t = sub.add_parser("train")
+    t.add_argument("--name", default="baseline")
+    t.add_argument("--batch-size", type=int, default=16)
+    t.add_argument("--head-epochs", type=int, default=2)
+    t.add_argument("--head-lr", type=float, default=1e-3)
+    t.add_argument("--epochs", type=int, default=15, help="max epochs of full fine-tuning")
+    t.add_argument("--lr", type=float, default=1e-4)
+    t.add_argument("--weight-decay", type=float, default=0.01)
+    t.add_argument("--patience", type=int, default=4)
+    t.add_argument("--grad-clip", type=float, default=None)
+    t.add_argument("--workers", type=int, default=4)
+    t.add_argument("--seed", type=int, default=SEED)
+    t.add_argument("--limit", type=int, default=0, help="smoke test: use only this many train and val clips")
+    t.add_argument("--runs-dir", default=str(HERE / "results" / "runs"))
+    t.add_argument("--checkpoint-dir", default=str(CHECKPOINT_DIR))
     args = ap.parse_args()
     if args.cmd == "overfit":
         return run_overfit(args)
+    if args.cmd == "train":
+        return run_train(args)
     return 2
 
 
