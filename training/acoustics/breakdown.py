@@ -46,18 +46,23 @@ def score_quantiles(df: pd.DataFrame) -> dict:
             for lab, name in ((0, "no_vessel"), (1, "vessel"))}
 
 
-def run(run_dir: Path, split: str) -> Path:
+def run(run_dir: Path, split: str, threshold: float | None = None, scores_name: str | None = None,
+        out_name: str | None = None) -> Path:
+    """threshold defaults to record.json's selection; files default to <split>_scores.csv /
+    <split>_breakdown.json."""
     run_dir = Path(run_dir)
     rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
-    scores = pd.read_csv(run_dir / f"{split}_scores.csv", dtype={"offset_s": str})
+    scores_name = scores_name or f"{split}_scores.csv"
+    scores = pd.read_csv(run_dir / scores_name, dtype={"offset_s": str})
     manifest = pd.DataFrame(dataset.load_manifest())
     manifest = manifest[manifest["split"] == split][["clip_id", "offset_s", "closest_distance", "all_far_weak", "group"]]
     df = scores.merge(manifest, on=["clip_id", "offset_s"], how="left", validate="one_to_one")
     assert len(df) == len(scores) and df["group"].notna().all()
-    threshold = rec["selection"]["threshold"]
+    threshold = rec["selection"]["threshold"] if threshold is None else threshold
     out = {
         "run_id": rec["run_id"],
         "split": split,
+        "scores": scores_name,
         "made_at": runs.now_iso(),
         "code_git": runs.envinfo.git_info(dataset.HERE),
         "threshold": threshold,
@@ -69,7 +74,7 @@ def run(run_dir: Path, split: str) -> Path:
                    "vessel_recall": vessel_recall(df, 0.5)},
         "reproduce": f".venv/Scripts/python.exe breakdown.py {run_dir.relative_to(dataset.HERE).as_posix()} --split {split}",
     }
-    return runs.save_json(run_dir / f"{split}_breakdown.json", out)
+    return runs.save_json(run_dir / (out_name or f"{split}_breakdown.json"), out)
 
 
 def main() -> int:

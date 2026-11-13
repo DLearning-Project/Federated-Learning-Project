@@ -84,13 +84,17 @@ def train_one_epoch(model, loader, optimizer, device: str, weights: torch.Tensor
 
 
 @torch.no_grad()
-def predict(model, loader, device: str, amp: bool = False) -> tuple[np.ndarray, np.ndarray]:
-    """Vessel scores (sigmoid of the logit) and labels, in loader order."""
+def predict(model, loader, device: str) -> tuple[np.ndarray, np.ndarray]:
+    """Vessel scores (sigmoid of the logit) and labels, in loader order.
+
+    Always float32, even inside a caller's autocast: bfloat16 logits leave only a
+    few hundred distinct scores, so windows tie with the threshold and the scores
+    differ from the float32 ONNX model KRAKEN runs."""
     model.eval()
     scores, labels = [], []
     for x, y in loader:
-        with _autocast(device, amp):
-            logits = model(x.to(device))
+        with torch.autocast("cuda", enabled=False), torch.autocast("cpu", enabled=False):
+            logits = model(x.to(device).float())
         scores.append(torch.sigmoid(logits.float()).cpu().numpy())
         labels.append(y.numpy())
     return np.concatenate(scores), np.concatenate(labels).astype(np.int64)
@@ -167,7 +171,7 @@ def fit(model, train_loader, val_loader, stages: list[dict], device: str, weight
             lr = opt.param_groups[0]["lr"]
             tr = train_one_epoch(model, train_loader, opt, device, weights, amp, grad_clip, smoothing)
             sched.step()
-            s, y = predict(model, val_loader, device, amp)
+            s, y = predict(model, val_loader, device)
             logits = torch.logit(torch.from_numpy(s).double(), eps=1e-7).float()
             val_loss = weighted_bce(logits, torch.from_numpy(y).float(), weights).item()
             m = window_metrics(s, y, 0.5)
@@ -251,7 +255,7 @@ def run_overfit(args) -> int:
         t0 = time.perf_counter()
         tr = train_one_epoch(net, loader, opt, device, weights, amp=True)
         t1 = time.perf_counter()
-        s, y = predict(net, ordered, device, amp=True)
+        s, y = predict(net, ordered, device)
         t2 = time.perf_counter()
         m = window_metrics(s, y, 0.5)
         logits = torch.logit(torch.from_numpy(s).double(), eps=1e-7).float()
@@ -287,7 +291,7 @@ def save_scores_csv(path: Path, cache: dict, scores: np.ndarray, labels: np.ndar
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["clip_id", "offset_s", "label", "score"])
         for r, y, s in zip(rows, labels, scores):
-            w.writerow([r["clip_id"], r["offset_s"], int(y), f"{s:.6f}"])
+            w.writerow([r["clip_id"], r["offset_s"], int(y), f"{float(s):.9g}"])  # float32 round-trips
     return path
 
 
@@ -351,7 +355,7 @@ def run_train(args) -> int:
     train_seconds = time.perf_counter() - t0
 
     # Threshold on validation, with the selected (best) weights now loaded.
-    s_val, y_val = predict(net, val_loader, device, amp=True)
+    s_val, y_val = predict(net, val_loader, device)
     threshold = choose_threshold(s_val, y_val)
     val_at_threshold = window_metrics(s_val, y_val, threshold)
     val_at_half = window_metrics(s_val, y_val, 0.5)
@@ -375,7 +379,8 @@ def run_train(args) -> int:
             "schedule": "cosine decay over each stage's epochs, stepped per epoch",
             "stages": stages, "batch_size": args.batch_size, "early_stopping": {"metric": "val ROC-AUC",
                                                                                "patience": args.patience},
-            "mixed_precision": "bfloat16 autocast; normalization and STFT / log-Mel in float32",
+            "mixed_precision": "bfloat16 autocast for training steps only; normalization and STFT / log-Mel "
+                               "in float32; all scoring (validation, threshold) in float32",
             "grad_clip": args.grad_clip, "seed": args.seed, "dataloader_workers": args.workers,
             "device": device,
         },

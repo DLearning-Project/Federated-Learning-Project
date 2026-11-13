@@ -63,3 +63,8 @@ def test_refuses_a_second_test_evaluation(tmp_path):
     (tmp_path / "test_scores.csv").write_text("x", encoding="utf-8")
     with pytest.raises(RuntimeError, match="already"):
         evaluate.guard_single_evaluation(tmp_path)
+
+
+def test_previous_evaluations_are_listed(tmp_path):
+    (tmp_path / "test_bf16_evaluation.json").write_text("{}", encoding="utf-8")
+    assert evaluate.previous_test_evaluations(tmp_path) == ["test_bf16_evaluation.json"]

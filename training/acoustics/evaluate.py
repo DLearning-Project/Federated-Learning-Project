@@ -1,10 +1,14 @@
-"""Phase 3 step 6-7: evaluate a selected run on the TEST split, once.
+"""Phase 3 step 6-7: float32 validation threshold, then evaluate a selected run on TEST, once.
 
-  .venv/Scripts/python.exe evaluate.py results/runs/<run_id>
+  .venv/Scripts/python.exe evaluate.py rescore-val results/runs/<run_id>   # float32 threshold
+  .venv/Scripts/python.exe evaluate.py test results/runs/<run_id>          # once
 
-Uses the run's selected checkpoint (hash checked) and its validation threshold;
-nothing here is tuned on test. Refuses to run if the run already has
-test_scores.csv. Writes into the run folder:
+rescore-val scores validation with the selected checkpoint in float32 and picks
+the threshold there (selection_fp32.json); training-time selection scored in
+bfloat16. test uses the run's selected checkpoint (hash checked) and the
+float32 validation threshold; nothing here is tuned on test. It refuses to run
+if the run already has test_scores.csv, and lists earlier (archived) test
+evaluations in its output. Writes into the run folder:
 
   test_scores.csv       one row per window
   test_breakdown.json   per background file, per distance, far-and-weak (breakdown.py)
@@ -99,6 +103,11 @@ def vessel_passes(df: pd.DataFrame, threshold: float, k: int, n: int) -> dict:
     }
 
 
+def previous_test_evaluations(run_dir: Path) -> list[str]:
+    """Archived earlier test evaluations of this run (test_<tag>_evaluation.json)."""
+    return sorted(p.name for p in Path(run_dir).glob("test_*_evaluation.json"))
+
+
 def guard_single_evaluation(run_dir: Path) -> None:
     if (Path(run_dir) / "test_scores.csv").exists():
         raise RuntimeError(f"{run_dir} was already evaluated on test (test_scores.csv exists); "
@@ -131,31 +140,73 @@ def plot_test(scores: np.ndarray, labels: np.ndarray, m: dict, path: Path) -> Pa
     return path
 
 
-def evaluate_run(run_dir: Path, k: int = 2, n: int = 3) -> Path:
+def _load_selected(run_dir: Path):
     import model as model_mod
-
-    run_dir = Path(run_dir)
-    guard_single_evaluation(run_dir)
     rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
     sel = rec["selection"]
     ckpt = dataset.HERE / sel["checkpoint"]
     sha = model_mod.sha256_file(ckpt)
     if sha != sel["checkpoint_sha256"]:
         raise ValueError(f"checkpoint {ckpt} has SHA-256 {sha}, record says {sel['checkpoint_sha256']}")
-
     device = "cuda" if torch.cuda.is_available() else "cpu"
     net = model_mod.VesselDetector()
     net.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
-    net.to(device)
-    cache = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, "test")
-    loader = DataLoader(dataset.WaveformDataset(cache), batch_size=rec["training"]["batch_size"], shuffle=False)
-    scores, labels = train.predict(net, loader, device, amp=True)
+    return rec, net.to(device), device, sha
+
+
+def _score(split: str, net, device: str, batch_size: int):
+    cache = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, split)
+    loader = DataLoader(dataset.WaveformDataset(cache), batch_size=batch_size, shuffle=False)
+    scores, labels = train.predict(net, loader, device)
+    return cache, scores, labels
+
+
+def rescore_validation(run_dir: Path) -> Path:
+    """Float32 validation scores and threshold for the selected checkpoint (selection_fp32.json)."""
+    run_dir = Path(run_dir)
+    if (run_dir / "selection_fp32.json").exists():
+        raise RuntimeError(f"{run_dir / 'selection_fp32.json'} already exists")
+    rec, net, device, sha = _load_selected(run_dir)
+    cache, scores, labels = _score("val", net, device, rec["training"]["batch_size"])
+    train.save_scores_csv(run_dir / "val_scores_fp32.csv", cache, scores, labels)
+    threshold = train.choose_threshold(scores, labels)
+    breakdown.run(run_dir, "val", threshold=threshold, scores_name="val_scores_fp32.csv",
+                  out_name="val_breakdown_fp32.json")
+    out = {
+        "run_id": rec["run_id"],
+        "made_at": runs.now_iso(),
+        "env": runs.envinfo.collect_env(),
+        "why": "Training-time scoring used bfloat16 autocast (a few hundred distinct validation scores, ties at "
+               "the threshold). This re-scores validation in float32, as the exported model will run.",
+        "checkpoint": rec["selection"]["checkpoint"], "checkpoint_sha256": sha,
+        "rule": "threshold = max validation balanced accuracy (train.choose_threshold)",
+        "threshold": threshold,
+        "distinct_scores": int(len(np.unique(scores))),
+        "val_at_threshold": train.window_metrics(scores, labels, threshold),
+        "val_at_0.5": train.window_metrics(scores, labels, 0.5),
+        "bfloat16_selection_threshold": rec["selection"]["threshold"],
+        "val_scores": "val_scores_fp32.csv",
+        "breakdown": "val_breakdown_fp32.json",
+        "reproduce": f".venv/Scripts/python.exe evaluate.py rescore-val {run_dir.relative_to(dataset.HERE).as_posix()}",
+    }
+    return runs.save_json(run_dir / "selection_fp32.json", out)
+
+
+def evaluate_run(run_dir: Path, k: int = 2, n: int = 3) -> Path:
+    run_dir = Path(run_dir)
+    guard_single_evaluation(run_dir)
+    sel_path = run_dir / "selection_fp32.json"
+    if not sel_path.exists():
+        raise RuntimeError(f"run `evaluate.py rescore-val {run_dir}` first (float32 threshold)")
+    selection = json.loads(sel_path.read_text(encoding="utf-8"))
+    rec, net, device, sha = _load_selected(run_dir)
+    cache, scores, labels = _score("test", net, device, rec["training"]["batch_size"])
     train.save_scores_csv(run_dir / "test_scores.csv", cache, scores, labels)  # written first: marks "evaluated"
 
-    threshold = sel["threshold"]
+    threshold = selection["threshold"]
     m_thr = train.window_metrics(scores, labels, threshold)
     m_half = train.window_metrics(scores, labels, 0.5)
-    breakdown.run(run_dir, "test")
+    breakdown.run(run_dir, "test", threshold=threshold)
 
     table = pd.read_csv(run_dir / "test_scores.csv", dtype={"offset_s": str})
     man = pd.DataFrame(dataset.load_manifest())
@@ -172,8 +223,11 @@ def evaluate_run(run_dir: Path, k: int = 2, n: int = 3) -> Path:
         "split": "test",
         "evaluated_at": runs.now_iso(),
         "env": runs.envinfo.collect_env(),
-        "checkpoint": sel["checkpoint"], "checkpoint_sha256": sha,
-        "threshold": threshold, "threshold_from": "validation (record.json selection)",
+        "scoring": "float32 (train.predict)",
+        "previous_test_evaluations": previous_test_evaluations(run_dir),
+        "checkpoint": rec["selection"]["checkpoint"], "checkpoint_sha256": sha,
+        "threshold": threshold, "threshold_from": "selection_fp32.json (validation, float32)",
+        "distinct_scores": int(len(np.unique(scores))),
         "class_counts": np.bincount(labels, minlength=2).tolist(),
         "window_metrics_at_threshold": m_thr,
         "window_metrics_at_0.5": m_half,
@@ -185,18 +239,26 @@ def evaluate_run(run_dir: Path, k: int = 2, n: int = 3) -> Path:
             "Clips of one pass are assumed back to back in time (3 s each); the names do not give absolute times.",
         ],
         "breakdown": "test_breakdown.json",
-        "reproduce": f".venv/Scripts/python.exe evaluate.py {run_dir.relative_to(dataset.HERE).as_posix()} --k {k} --n {n}",
+        "reproduce": f".venv/Scripts/python.exe evaluate.py test {run_dir.relative_to(dataset.HERE).as_posix()} --k {k} --n {n}",
     }
     return runs.save_json(run_dir / "test_evaluation.json", out)
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Evaluate a run on the test split (once)")
-    ap.add_argument("run_dir")
-    ap.add_argument("--k", type=int, default=2)
-    ap.add_argument("--n", type=int, default=3)
+    ap = argparse.ArgumentParser(description="Float32 validation threshold, then the one-time test evaluation")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("rescore-val")
+    r.add_argument("run_dir")
+    t = sub.add_parser("test")
+    t.add_argument("run_dir")
+    t.add_argument("--k", type=int, default=2)
+    t.add_argument("--n", type=int, default=3)
     args = ap.parse_args()
-    print(evaluate_run(Path(args.run_dir).resolve(), args.k, args.n))
+    run_dir = Path(args.run_dir).resolve()
+    if args.cmd == "rescore-val":
+        print(rescore_validation(run_dir))
+    else:
+        print(evaluate_run(run_dir, args.k, args.n))
     return 0
 
 

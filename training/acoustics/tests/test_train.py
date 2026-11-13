@@ -145,3 +145,29 @@ def test_keep_awake_is_a_reentrant_safe_context_manager():
         assert active in (True, False)  # True on Windows, False elsewhere
     with runs.keep_awake():
         pass
+
+
+def test_predict_never_uses_autocast():
+    """Scores must be float32: bfloat16 logits leave only a few hundred distinct scores."""
+    seen = []
+
+    class Probe(Lin):
+        def forward(self, x):
+            seen.append(torch.is_autocast_enabled("cuda") or torch.is_autocast_enabled("cpu"))
+            return super().forward(x)
+
+    _, ordered = toy_loaders()
+    with torch.autocast("cpu", dtype=torch.bfloat16):  # even when the caller has autocast on
+        train.predict(Probe(), ordered, device="cpu")
+    assert seen and not any(seen)
+
+
+def test_scores_csv_round_trips_float32_exactly(tmp_path):
+    import json
+    import pandas as pd
+    scores = np.array([0.9230391979217529, 1e-7, 0.5000001], np.float32)
+    meta = tmp_path / "m.json"
+    meta.write_text(json.dumps({"rows": [{"clip_id": f"c{i}", "offset_s": "0.0"} for i in range(3)]}))
+    train.save_scores_csv(tmp_path / "s.csv", {"meta": meta}, scores, np.array([1, 0, 1]))
+    back = pd.read_csv(tmp_path / "s.csv")["score"].to_numpy().astype(np.float32)
+    np.testing.assert_array_equal(back, scores)
