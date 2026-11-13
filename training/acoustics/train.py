@@ -46,10 +46,15 @@ def class_weights(labels: np.ndarray) -> torch.Tensor:
     return torch.tensor(len(labels) / (2 * counts), dtype=torch.float32)
 
 
-def weighted_bce(logits: torch.Tensor, y: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
-    """Binary cross-entropy, each example weighted by its class weight (weighted mean)."""
+def weighted_bce(logits: torch.Tensor, y: torch.Tensor, weights: torch.Tensor,
+                 smoothing: float = 0.0) -> torch.Tensor:
+    """Binary cross-entropy, each example weighted by its class weight (weighted mean).
+
+    smoothing > 0 trains toward y * (1 - smoothing) + smoothing / 2 instead of 0 / 1,
+    so the model is not pushed to ever more extreme scores."""
     w = weights.to(logits.device)[y.long()]
-    per = F.binary_cross_entropy_with_logits(logits.float(), y.float(), reduction="none")
+    target = y.float() * (1 - smoothing) + smoothing / 2
+    per = F.binary_cross_entropy_with_logits(logits.float(), target, reduction="none")
     return (per * w).sum() / w.sum()
 
 
@@ -60,7 +65,7 @@ def _autocast(device: str, amp: bool):
 # --- one epoch / prediction ----------------------------------------------------
 
 def train_one_epoch(model, loader, optimizer, device: str, weights: torch.Tensor,
-                    amp: bool = False, grad_clip: float | None = None) -> dict:
+                    amp: bool = False, grad_clip: float | None = None, smoothing: float = 0.0) -> dict:
     model.train()
     total, n = 0.0, 0
     for x, y in loader:
@@ -68,7 +73,7 @@ def train_one_epoch(model, loader, optimizer, device: str, weights: torch.Tensor
         optimizer.zero_grad(set_to_none=True)
         with _autocast(device, amp):
             logits = model(x)
-        loss = weighted_bce(logits, y, weights)
+        loss = weighted_bce(logits, y, weights, smoothing)
         loss.backward()
         if grad_clip:
             torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
@@ -136,11 +141,13 @@ def choose_threshold(scores: np.ndarray, labels: np.ndarray) -> float:
 
 def fit(model, train_loader, val_loader, stages: list[dict], device: str, weights: torch.Tensor,
         patience: int, out_dir: Path | None = None, amp: bool = False,
-        weight_decay: float = 0.01, grad_clip: float | None = None, log=print) -> dict:
+        weight_decay: float = 0.01, grad_clip: float | None = None, smoothing: float = 0.0,
+        log=print) -> dict:
     """Train stage by stage, check validation ROC-AUC after every epoch, keep the best.
 
     stage: {"name", "epochs", "lr", optional "trainable": "head" | "all"}.
     Each stage gets a fresh AdamW and a cosine learning-rate decay over its epochs.
+    Validation loss always uses the true 0 / 1 labels (no smoothing).
     Stops when ROC-AUC has not improved for `patience` epochs. On return the
     model holds the best weights, saved to out_dir/best.pt if out_dir is given.
     """
@@ -158,7 +165,7 @@ def fit(model, train_loader, val_loader, stages: list[dict], device: str, weight
                 torch.cuda.reset_peak_memory_stats()
             t0 = time.perf_counter()
             lr = opt.param_groups[0]["lr"]
-            tr = train_one_epoch(model, train_loader, opt, device, weights, amp, grad_clip)
+            tr = train_one_epoch(model, train_loader, opt, device, weights, amp, grad_clip, smoothing)
             sched.step()
             s, y = predict(model, val_loader, device, amp)
             logits = torch.logit(torch.from_numpy(s).double(), eps=1e-7).float()
@@ -340,7 +347,7 @@ def run_train(args) -> int:
     t0 = time.perf_counter()
     out = fit(net, train_loader, val_loader, stages=stages, device=device, weights=weights,
               patience=args.patience, out_dir=ckpt_dir, amp=True, weight_decay=args.weight_decay,
-              grad_clip=args.grad_clip)
+              grad_clip=args.grad_clip, smoothing=args.label_smoothing)
     train_seconds = time.perf_counter() - t0
 
     # Threshold on validation, with the selected (best) weights now loaded.
@@ -362,6 +369,7 @@ def run_train(args) -> int:
         "model": {**model_mod.describe(), "dropout": 0.5},
         "training": {
             "loss": "binary cross-entropy, each example weighted by its class weight N/(2 n_class)",
+            "label_smoothing": args.label_smoothing,
             "class_weights": {"no_vessel": weights[0].item(), "vessel": weights[1].item()},
             "optimizer": "AdamW, fresh per stage", "weight_decay": args.weight_decay,
             "schedule": "cosine decay over each stage's epochs, stepped per epoch",
@@ -420,6 +428,7 @@ def main() -> int:
     t.add_argument("--weight-decay", type=float, default=0.01)
     t.add_argument("--patience", type=int, default=4)
     t.add_argument("--grad-clip", type=float, default=None)
+    t.add_argument("--label-smoothing", type=float, default=0.0)
     t.add_argument("--workers", type=int, default=4)
     t.add_argument("--seed", type=int, default=SEED)
     t.add_argument("--limit", type=int, default=0, help="smoke test: use only this many train and val clips")
@@ -429,7 +438,9 @@ def main() -> int:
     if args.cmd == "overfit":
         return run_overfit(args)
     if args.cmd == "train":
-        return run_train(args)
+        import runs
+        with runs.keep_awake():
+            return run_train(args)
     return 2
 
 

@@ -43,6 +43,21 @@ def test_weighted_bce_uses_the_weight_of_each_label():
     torch.testing.assert_close(train.weighted_bce(logits, y, w), expected)
 
 
+def test_label_smoothing_moves_targets_toward_one_half():
+    logits = torch.tensor([2.0, -2.0])
+    y = torch.tensor([1.0, 0.0])
+    w = torch.tensor([1.0, 1.0])
+    soft = torch.tensor([0.95, 0.05])  # smoothing 0.1: y * 0.9 + 0.05
+    expected = torch.nn.functional.binary_cross_entropy_with_logits(logits, soft)
+    torch.testing.assert_close(train.weighted_bce(logits, y, w, smoothing=0.1), expected)
+
+
+def test_label_smoothing_zero_is_plain_bce():
+    logits, y, w = torch.tensor([0.7]), torch.tensor([1.0]), torch.tensor([1.0, 1.0])
+    torch.testing.assert_close(train.weighted_bce(logits, y, w, smoothing=0.0),
+                               torch.nn.functional.binary_cross_entropy_with_logits(logits, y))
+
+
 # --- metrics ---------------------------------------------------------------------
 
 def test_window_metrics_on_known_confusion():
@@ -123,3 +138,10 @@ def test_run_record_has_env_and_git(tmp_path):
     raw = path.read_bytes()
     assert b"\r\n" not in raw
     assert json.loads(raw)["run_id"] == rec["run_id"]
+
+
+def test_keep_awake_is_a_reentrant_safe_context_manager():
+    with runs.keep_awake() as active:
+        assert active in (True, False)  # True on Windows, False elsewhere
+    with runs.keep_awake():
+        pass

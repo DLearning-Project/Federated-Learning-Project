@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,6 +20,24 @@ def _git_user() -> str | None:
         return out.stdout.strip() or None
     except (OSError, subprocess.SubprocessError):
         return None
+
+
+@contextmanager
+def keep_awake():
+    """Ask Windows not to sleep while the block runs (no settings changed; ends with the
+    block or the process). Closing the lid can still sleep the laptop. Yields whether
+    the request was made."""
+    active = False
+    if sys.platform == "win32":
+        import ctypes
+        es_continuous, es_system_required = 0x80000000, 0x00000001
+        active = bool(ctypes.windll.kernel32.SetThreadExecutionState(es_continuous | es_system_required))
+    try:
+        yield active
+    finally:
+        if active:
+            import ctypes
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
 
 
 def now_iso() -> str:
