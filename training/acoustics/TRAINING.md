@@ -352,6 +352,32 @@ Steps:
      Standby from about 14:20 to 15:00 local during the run (Windows power
      log). Keep the laptop awake during training.
 
+   **Run 2, `20261113-005739_lr3e-5_ls0.1`** (commit `9fc5c9b`, clean):
+   as run 1 but full fine-tuning at learning rate 3e-5 and label smoothing
+   0.1. Stopped after 9 epochs; best epoch 5, validation ROC-AUC 0.943.
+   Threshold 0.923; at it, vessel recall 0.966, no-vessel recall 0.783
+   (balanced accuracy 0.874). Compared with run 1:
+
+   - Validation loss stays between 0.54 and 0.71 instead of climbing past 2,
+     and the threshold is no longer pinned at 1 (1% of vessel windows score
+     below 0.888). Validation ROC-AUC still falls after epoch 5, so the model
+     still starts to overfit; early stopping keeps epoch 5.
+   - The false-alarm pattern is the same: `DATA0045` 83% of its windows,
+     `DATA0040` 27%, `DATA0039` 23%, `DATA0043` none.
+   - Vessel recall at the threshold: near 0.956, medium 0.961, far 0.993.
+   - Epochs 5 and 7 took 12,231 s and 28,216 s (overnight) although the
+     process asked Windows to stay awake, so the request does not cover this
+     laptop's standby (probably the lid or a power-button sleep).
+
+   **`DATA0045` looked at (2026-11-13):** a spectrogram shows steady
+   horizontal lines near 720/780, 1,420, 2,130 and 2,840 Hz for all 5
+   minutes, quieter than a close speedboat pass but clearly above the quiet
+   file `DATA0043`; the operator hears a hum. Steady lines like these are
+   machinery (an idling or distant engine, generator or pump). So at least
+   part of the "false alarms" may be machinery noise inside a file labeled
+   background, not a model error. Open question for KRAKEN: should a
+   stationary engine count as "vessel"?
+
 6. Evaluate the chosen checkpoint on the **test split once**. Never tune
    settings based on test results.
 7. Evaluate the way a buoy would run: slide the model over whole recordings
