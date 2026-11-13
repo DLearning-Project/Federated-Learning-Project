@@ -426,6 +426,25 @@ Steps:
    `DATA0125`, `DATA0126` none). The background is hand-picked clean audio, so
    a real buoy would see more false alarms: about 22 per hour is too many for
    KRAKEN, and the alert rule for KRAKEN is chosen next, on validation.
+
+   **Alert rules compared on validation (2026-11-13, not test).**
+   `evaluate.py rules <run>` scores seven k-of-n rules on run 2's float32
+   validation scores at threshold 0.9387. The record is
+   `val_alert_rules.json`.
+
+   | Rule | Earliest alert | False alarms per hour (events) | Passes detected | Median / 90th pct. time to alert |
+   | --- | --- | --- | --- | --- |
+   | 1 of 1 | 3 s | 65.1 (38) | 61 / 61 | 3 s / 3 s |
+   | 2 of 3 | 6 s | 27.4 (16) | 60 / 61 | 6 s / 9 s |
+   | 3 of 4 | 9 s | 18.9 (11) | 59 / 61 | 9 s / 12 s |
+   | 4 of 5 | 12 s | 10.3 (6) | 57 / 61 | 12 s / 15 s |
+
+   Validation has only 35 minutes of background (0.58 h), so these false
+   alarm rates rest on 6 to 38 events. The KRAKEN SDD requires a detection
+   event within 6 s of the sound reaching the hydrophone (SW-N-01) and an
+   operator alert within 10 s (SRD 4.1.5). With 3 s windows that don't
+   overlap, 4 of 5 can't fire before 12 s. Overlapping windows (a shorter
+   hop) would let a k-of-n rule fire sooner. Not decided yet.
 7. Evaluate the way a buoy would run: slide the model over whole recordings
    (the 5-minute background files and each recording's clip sequence) in
    3-second windows, and raise an alert only when several windows in a row

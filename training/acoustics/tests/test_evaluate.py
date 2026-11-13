@@ -68,3 +68,22 @@ def test_refuses_a_second_test_evaluation(tmp_path):
 def test_previous_evaluations_are_listed(tmp_path):
     (tmp_path / "test_bf16_evaluation.json").write_text("{}", encoding="utf-8")
     assert evaluate.previous_test_evaluations(tmp_path) == ["test_bf16_evaluation.json"]
+
+
+def test_time_to_first_alert_is_measured_from_the_pass_start():
+    # clip order 0.1, 0.9, 0.9 -> 2 of 3 first fires at the 3rd window, i.e. 9 s into the pass
+    rows = [_ship("20220624102345", "No7_M_W", 0, i, s) for i, s in zip((1, 2, 3), (0.1, 0.9, 0.9))]
+    rows += [_ship("20220624110000", "SpeedBoat_F_W", 0, i, s) for i, s in zip((1, 2), (0.9, 0.9))]  # 6 s
+    out = evaluate.vessel_passes(pd.DataFrame(rows), threshold=0.5, k=2, n=3)
+    assert out["seconds_to_alert"] == {"median": 7.5, "p90": pytest.approx(8.7), "max": 9.0}
+    assert out["earliest_possible_s"] == 6.0
+
+
+def test_compare_rules_lists_each_rule_on_the_same_scores():
+    noise = _noise("n/A.WAV", [0.9, 0.9, 0.1, 0.1, 0.9, 0.1])
+    ship = pd.DataFrame([_ship("20220624102345", "No7_M_W", 0, i, 0.9) for i in (1, 2, 3, 4)])
+    out = evaluate.compare_rules(pd.concat([noise, ship]), threshold=0.5, rules=[(1, 1), (2, 3), (4, 5)])
+    assert [r["rule"] for r in out] == ["1 of 1", "2 of 3", "4 of 5"]
+    assert [r["false_alarms_per_hour"] for r in out] == pytest.approx([2 / (18 / 3600), 1 / (18 / 3600), 0.0])
+    assert [r["passes_detected"] for r in out] == [1, 1, 1]
+    assert [r["earliest_possible_s"] for r in out] == [3.0, 6.0, 12.0]
