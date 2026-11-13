@@ -1,0 +1,155 @@
+{
+  "run_id": "20261113-005739_lr3e-5_ls0.1",
+  "split": "test",
+  "scores": "test_scores.csv",
+  "made_at": "2026-11-13T16:34:07+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "d148bf86a9d00ecc2e7747b4708664417dbd5e53",
+    "dirty": true
+  },
+  "threshold": 0.938748836517334,
+  "background_groups": [
+    "noise/DATA0001/DATA0032",
+    "noise/DATA0001/DATA0047",
+    "noise/DATA0001/DATA0125"
+  ],
+  "score_quantiles": {
+    "no_vessel": {
+      "p1": 0.022764805941999998,
+      "p5": 0.02823356009,
+      "p10": 0.03493950069,
+      "p25": 0.05059390795,
+      "p50": 0.1293143035,
+      "p75": 0.771304458,
+      "p90": 0.9359909474,
+      "p95": 0.9554113061999999,
+      "p99": 0.98059059875
+    },
+    "vessel": {
+      "p1": 0.14334375356,
+      "p5": 0.8287394884,
+      "p10": 0.8945576072,
+      "p25": 0.948168099,
+      "p50": 0.970429063,
+      "p75": 0.980530739,
+      "p90": 0.9855853914,
+      "p95": 0.988240886,
+      "p99": 0.99141846156
+    }
+  },
+  "at_threshold": {
+    "false_alarms_by_file": {
+      "noise_target/noise/DATA0001/DATA0032.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.29
+      },
+      "noise_target/noise/DATA0001/DATA0033.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.09
+      },
+      "noise_target/noise/DATA0001/DATA0034.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.21
+      },
+      "noise_target/noise/DATA0001/DATA0047.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.08
+      },
+      "noise_target/noise/DATA0001/DATA0048.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0125.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0126.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      }
+    },
+    "vessel_recall": {
+      "all": {
+        "clips": 1445,
+        "recall": 0.8076124567474049
+      },
+      "by_closest_distance": {
+        "F": {
+          "clips": 158,
+          "recall": 0.7784810126582279
+        },
+        "M": {
+          "clips": 768,
+          "recall": 0.7864583333333334
+        },
+        "N": {
+          "clips": 519,
+          "recall": 0.8477842003853564
+        }
+      },
+      "all_far_weak": {
+        "clips": 158,
+        "recall": 0.7784810126582279
+      }
+    }
+  },
+  "at_0.5": {
+    "false_alarms_by_file": {
+      "noise_target/noise/DATA0001/DATA0032.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.96
+      },
+      "noise_target/noise/DATA0001/DATA0033.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.49
+      },
+      "noise_target/noise/DATA0001/DATA0034.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.58
+      },
+      "noise_target/noise/DATA0001/DATA0047.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.3
+      },
+      "noise_target/noise/DATA0001/DATA0048.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0125.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0126.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      }
+    },
+    "vessel_recall": {
+      "all": {
+        "clips": 1445,
+        "recall": 0.9826989619377162
+      },
+      "by_closest_distance": {
+        "F": {
+          "clips": 158,
+          "recall": 0.8544303797468354
+        },
+        "M": {
+          "clips": 768,
+          "recall": 0.9973958333333334
+        },
+        "N": {
+          "clips": 519,
+          "recall": 1.0
+        }
+      },
+      "all_far_weak": {
+        "clips": 158,
+        "recall": 0.8544303797468354
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe breakdown.py results/runs/20261113-005739_lr3e-5_ls0.1 --split test"
+}

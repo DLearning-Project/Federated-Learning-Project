@@ -16,7 +16,7 @@ The measured results will be shown on the acoustics page of the web app. The
 trained model and preprocessing may later be reused by the KRAKEN buoy project,
 which does not use federated learning.
 
-**No model has been trained yet.** Nothing in this repository is a training
+**Models have been trained (Phase 3, 2026-11-12 to 11-13); see Phase 3 below.** Before that, nothing in this repository was a training
 result. Every number on the web app's acoustics page is either a toy FedAvg
 calculation or a spectrogram computed from audio (see "Done so far").
 
@@ -28,7 +28,7 @@ calculation or a spectrogram computed from audio (see "Done so far").
 | 1 | Reproducible Python environment with GPU PyTorch | Done (2026-10-28, commit `b035139`) |
 | — | Web app: spectrogram explorer (backend + frontend) | Done (backend `cda9c87`, frontend `cc50fc3`) |
 | 2 | Dataset audit and leakage-safe splits | Done (2026-11-03; split balanced by distance 2026-11-09) |
-| 3 | Centralized baseline | In progress (branch `feature/acoustics-phase3`) |
+| 3 | Centralized baseline | Test evaluated 2026-11-13 (run 2); write-up and alert rule for KRAKEN next |
 | 6 | Package the model for KRAKEN (done before 4 and 5, see below) | Not started |
 | 4 | FedAvg, IID and non-IID | Not started |
 | 5 | Show measured results on the web app | Not started |
@@ -380,6 +380,52 @@ Steps:
 
 6. Evaluate the chosen checkpoint on the **test split once**. Never tune
    settings based on test results.
+
+   **Selected model: run 2** (`20261113-005739_lr3e-5_ls0.1`, best epoch 5).
+
+   **Scoring fix (2026-11-13).** Run 1 and 2 scored validation, and the first
+   test evaluation scored test, under bfloat16 autocast. That leaves only a
+   few hundred distinct scores (test: about 500 for 2,145 windows), 6 test
+   windows tied exactly with the threshold, and the CSV's 6-decimal rounding
+   moved some of them across it (window metrics and breakdown disagreed by 4
+   vessel windows). The exported model runs in float32, so its threshold must
+   come from float32 scores anyway. Fix (commit `14aed6d`): `predict` always
+   scores in float32; scores are saved with 9 significant digits;
+   `evaluate.py rescore-val` re-picks the threshold on float32 validation
+   scores (same rule, same checkpoint, no retraining).
+
+   **The test split was therefore evaluated twice**, both on record in the
+   run folder: `test_bf16_*` (bfloat16 scoring, threshold 0.923) and `test_*`
+   (float32, threshold 0.939). Nothing about the model, threshold rule or
+   alert rule was chosen from test results; the second evaluation only fixes
+   the scoring. The float32 one is the result.
+
+   **Float32 validation** (`selection_fp32.json`): threshold 0.9387,
+   ROC-AUC 0.945, vessel recall 0.926, no-vessel recall 0.829.
+
+   **Test result** (`test_evaluation.json`, `test_breakdown.json`,
+   `test_plots.png`):
+
+   | Per 3 s window, at threshold 0.9387 | Test |
+   | --- | --- |
+   | ROC-AUC | 0.939 |
+   | Vessel recall (all / near / medium / far) | 0.808 / 0.848 / 0.786 / 0.778 |
+   | All-far-and-weak recall (158 clips) | 0.778 |
+   | No-vessel recall | 0.904 |
+   | Vessel precision | 0.946 |
+   | Balanced accuracy / macro F1 | 0.856 / 0.829 |
+
+   | Buoy-style, alert rule fixed in advance | 2 of 3 | 1 of 1 |
+   | --- | --- | --- |
+   | False alarms per hour of background (35 min of audio) | 22.3 (13 events) | 48.0 (28) |
+   | Vessel passes detected | 44 / 45 | 45 / 45 |
+
+   The one missed pass is a single clip, which can never satisfy 2 of 3.
+   False alarms come from three of seven background files (`DATA0032` 29% of
+   windows, `DATA0034` 21%, `DATA0033` 9%, `DATA0047` 8%; `DATA0048`,
+   `DATA0125`, `DATA0126` none). The background is hand-picked clean audio, so
+   a real buoy would see more false alarms: about 22 per hour is too many for
+   KRAKEN, and the alert rule for KRAKEN is chosen next, on validation.
 7. Evaluate the way a buoy would run: slide the model over whole recordings
    (the 5-minute background files and each recording's clip sequence) in
    3-second windows, and raise an alert only when several windows in a row
