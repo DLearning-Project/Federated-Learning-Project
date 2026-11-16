@@ -477,14 +477,24 @@ the node reports motorboat.
 
 **Labels.** QiandaoEar22 gives names, not lengths, so `stage2.py` maps names
 (`stage2.MAPPING`). It reuses the stage 1 audio caches through an index (no
-new decoding) and leaves out clips with a ship of unknown size, a UUV, or both
-classes. Record: `results/stage2_labels.json`.
+new decoding). Record: `results/stage2_labels.json`.
 
-**Problem found.** With the names whose size is known, validation and test
-have no "other" clips at all, and train has 189. Most large vessels in the
-dataset carry names the papers don't describe (`QianDao`, `GreenCity`,
-`TheEarl`, `TheKnight`, `No7`), so they were left out. Stage 2 can't be
-trained or evaluated until those names are resolved or the split changes.
+- First mapping (version 1): left out every ship whose size the papers don't
+  give. Validation and test then had no "other" clips at all, and train had
+  189. Most large vessels carry undescribed names (`QianDao`, `GreenCity`,
+  `TheEarl`, `TheKnight`, `No7`).
+- Current mapping (version 2) follows the dataset's own Task 2 ("is the target
+  present?"). A clip is **motorboat** if any named small craft is present
+  (`SpeedBoat`, `MotorBoat`, `FishBoat`, `PoliceBoat`, `CivilianBoats`), even
+  with large ships in it. It is **other** if all its vessels are large or named
+  ships. Named ships count as large craft because the labelers gave small craft
+  their own names; the papers don't state their sizes. Clips without small craft
+  that contain the UUV or an unnamed source are left out. Every split now has
+  both classes. Test has 124 "other" clips, 47 of them with a single vessel.
+- Results are reported for all clips and separately for single-vessel clips
+  (one vessel in the clip), which are closest to one boat passing a buoy.
+- The split is our 30-minute-block split, not the paper's, which appears to be
+  per clip and would put neighbouring clips of one pass in train and test.
 
 ### Phase 4: FedAvg (IID and non-IID)
 

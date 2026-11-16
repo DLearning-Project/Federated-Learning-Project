@@ -1,31 +1,29 @@
 {
-  "made_at": "2026-11-16T16:45:10+00:00",
+  "made_at": "2026-11-16T16:59:17+00:00",
   "code_git": {
     "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
     "branch": "feature/acoustics-phase3",
-    "commit": "e712e3f916752c80fe53e01f089ae2b65937281e",
+    "commit": "b01bb74a04d32f410ac05126fe5636428a1513ad",
     "dirty": true
   },
   "split_manifest_sha256": "b6a43609dd8b17aaa1f3860bb9e7e472d3fa439eade9758a2ae2a8ca21cd5c47",
   "mapping": {
+    "version": 2,
     "definition": "motorboat = powered watercraft under 12 m long; other = vessel 12 m or longer",
-    "motorboat": [
+    "rule": "motorboat if any small-craft name is present (as in the dataset's Task 2 target rule); other if only large or named ships; left out if no small craft and a UUV or an unnamed source",
+    "small_craft": [
       "CivilianBoats",
       "FishBoat",
       "MotorBoat",
       "PoliceBoat",
       "SpeedBoat"
     ],
-    "other": [
+    "large_or_named_ship": [
       "BigPassengerShip",
       "Cargo",
+      "GreenCity",
       "KaiYan",
       "KaiYuan",
-      "WorkShip"
-    ],
-    "left_out_unknown_size": [
-      "",
-      "GreenCity",
       "No5",
       "No7",
       "No7_Slow_Down",
@@ -35,9 +33,13 @@
       "QianDao_M_MS",
       "TheEarl",
       "TheKnight",
+      "WorkShip"
+    ],
+    "unnamed": [
+      "",
       "Unknown"
     ],
-    "left_out_uuv": [
+    "uuv": [
       "UUV"
     ],
     "ignored_non_vessel": [
@@ -45,69 +47,60 @@
       "Car",
       "Helicopter"
     ],
-    "sure": {
-      "motorboat": [
-        "SpeedBoat",
-        "MotorBoat"
-      ],
-      "other": [
-        "KaiYuan",
-        "KaiYan",
-        "BigPassengerShip",
-        "Cargo"
-      ]
-    },
-    "by_name_only": {
-      "motorboat": [
-        "FishBoat",
-        "PoliceBoat",
-        "CivilianBoats"
-      ],
-      "other": [
-        "WorkShip"
-      ]
-    },
-    "evidence": "QiandaoEar22 papers (arXiv 2406.04353, 2406.04354): SpeedBoat is a category of many speedboats; KaiYuan is a passenger ship. Other names are not described; mapped by name."
+    "evidence": "QiandaoEar22 papers (arXiv 2406.04353, 2406.04354): SpeedBoat is a category of many speedboats; KaiYuan is a passenger ship; the SpeedBoat experiment's noise came 'primarily from sightseeing boats and speedboats'. QianDao, GreenCity, TheEarl, TheKnight, No7 and No5 are not described."
   },
   "splits": {
     "train": {
-      "kept": 1518,
-      "motorboat": 1329,
-      "other": 189,
+      "kept": 6778,
+      "motorboat": 4772,
+      "other": 2006,
+      "single_vessel": {
+        "motorboat": 501,
+        "other": 476
+      },
       "reasons": {
-        "motorboat": 1329,
-        "unknown_size": 4615,
-        "mixed": 612,
-        "other": 189,
-        "uuv": 463,
+        "motorboat": 1687,
+        "other": 2006,
+        "motorboat_with_large": 3085,
+        "unknown_source": 233,
+        "uuv": 197,
         "no_vessel_window": 3600
       },
-      "view_key": "a02d15f4ef221f8ed647f4b131415a08052ffe9ec87aa230964ba3b43934df54"
+      "view_key": "dd97308e59db8a41d00a9417784dee65e9a6f702e7090897b880ac035a5c7966"
     },
     "val": {
-      "kept": 111,
-      "motorboat": 111,
-      "other": 0,
+      "kept": 1411,
+      "motorboat": 1093,
+      "other": 318,
+      "single_vessel": {
+        "motorboat": 104,
+        "other": 100
+      },
       "reasons": {
-        "unknown_size": 1276,
-        "motorboat": 111,
-        "mixed": 52,
+        "motorboat": 211,
+        "motorboat_with_large": 882,
+        "other": 318,
+        "unknown_source": 28,
         "no_vessel_window": 700
       },
-      "view_key": "0bbc596355c3e60468b88f259ebd812f4b21ee9e82f433e91746e45b8649ad3b"
+      "view_key": "e79d10d1bd6795609ff2eaefb5b505ac02a8f60b3d708608af75b7579384c87b"
     },
     "test": {
-      "kept": 406,
-      "motorboat": 406,
-      "other": 0,
+      "kept": 1345,
+      "motorboat": 1221,
+      "other": 124,
+      "single_vessel": {
+        "motorboat": 268,
+        "other": 47
+      },
       "reasons": {
-        "unknown_size": 560,
-        "motorboat": 406,
-        "mixed": 40,
-        "uuv": 439,
+        "other": 124,
+        "motorboat": 745,
+        "motorboat_with_large": 476,
+        "uuv": 100,
         "no_vessel_window": 700
       },
-      "view_key": "d49323040d685b16e3fd8a375e23574058533dc868d4159d437cb150b2fc3bbb"
+      "view_key": "e4aea424bc0bc650c0583a279b265153b31ba1276972e46cc9645c6afb70151d"
     }
   }
 }

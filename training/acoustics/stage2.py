@@ -2,11 +2,17 @@
 
 Definition (decided 2026-11-16, see TRAINING.md): a motorboat is a powered
 watercraft under 12 m long (outboard, inboard, sterndrive or jet; gasoline,
-diesel or electric). Other is any vessel 12 m or longer. QiandaoEar22 gives
-names, not lengths, so the definition is applied through the name mapping below.
+diesel or electric). Other is any vessel 12 m or longer.
 
-A vessel clip is kept only if all its vessel sources fall in one class. Left out:
-clips with a ship of unknown size, with a UUV, or with both classes ("mixed").
+QiandaoEar22 gives names, not lengths. Following the dataset's own Task 2
+(target present or absent), the rule is:
+  - motorboat: a named small craft is present, even with large ships in the clip
+    (the node reports motorboat when both are present);
+  - other: vessel sources, none of them small craft. Named ships (QianDao,
+    TheEarl, No7, ...) count as large craft: the labelers gave small craft
+    their own names (SpeedBoat, FishBoat, MotorBoat, ...);
+  - left out: no small craft and a UUV (not a surface boat) or an unnamed
+    source (might be a small boat).
 Non-vessel sources (artificial signals, car, helicopter) are ignored.
 
   .venv/Scripts/python.exe stage2.py     # build the relabeled views and save the label record
@@ -28,19 +34,21 @@ import qiandao
 import runs
 
 MOTORBOAT = {"SpeedBoat", "MotorBoat", "FishBoat", "PoliceBoat", "CivilianBoats"}
-OTHER = {"KaiYuan", "KaiYan", "BigPassengerShip", "Cargo", "WorkShip"}
-UNKNOWN_SIZE = {"QianDao", "QianDao296", "QianDao351", "QianDao_M_MS", "GreenCity", "TheEarl", "TheKnight",
-                "No7", "No7_Slow_Down", "No5", "Unknown", ""}
+LARGE = {"KaiYuan", "KaiYan", "BigPassengerShip", "Cargo", "WorkShip", "QianDao", "QianDao296", "QianDao351",
+         "QianDao_M_MS", "GreenCity", "TheEarl", "TheKnight", "No7", "No7_Slow_Down", "No5"}
+UNNAMED = {"Unknown", ""}
 UUV = {"UUV"}
 IGNORED = set(qiandao.NON_VESSEL_SOURCES)
 MAPPING = {
+    "version": 2,
     "definition": "motorboat = powered watercraft under 12 m long; other = vessel 12 m or longer",
-    "motorboat": sorted(MOTORBOAT), "other": sorted(OTHER), "left_out_unknown_size": sorted(UNKNOWN_SIZE),
-    "left_out_uuv": sorted(UUV), "ignored_non_vessel": sorted(IGNORED),
-    "sure": {"motorboat": ["SpeedBoat", "MotorBoat"], "other": ["KaiYuan", "KaiYan", "BigPassengerShip", "Cargo"]},
-    "by_name_only": {"motorboat": ["FishBoat", "PoliceBoat", "CivilianBoats"], "other": ["WorkShip"]},
+    "rule": "motorboat if any small-craft name is present (as in the dataset's Task 2 target rule); other if "
+            "only large or named ships; left out if no small craft and a UUV or an unnamed source",
+    "small_craft": sorted(MOTORBOAT), "large_or_named_ship": sorted(LARGE), "unnamed": sorted(UNNAMED),
+    "uuv": sorted(UUV), "ignored_non_vessel": sorted(IGNORED),
     "evidence": "QiandaoEar22 papers (arXiv 2406.04353, 2406.04354): SpeedBoat is a category of many speedboats; "
-                "KaiYuan is a passenger ship. Other names are not described; mapped by name.",
+                "KaiYuan is a passenger ship; the SpeedBoat experiment's noise came 'primarily from sightseeing "
+                "boats and speedboats'. QianDao, GreenCity, TheEarl, TheKnight, No7 and No5 are not described.",
 }
 TASK = "motorboat"
 
@@ -49,23 +57,31 @@ def source_names(sources: str) -> list[str]:
     return [part.split(":")[0] for part in sources.split("&")]
 
 
-def clip_class(sources: str) -> tuple[str | None, str]:
-    """(class, reason): class is 'motorboat', 'other' or None (left out, reason says why)."""
+def _vessel_names(sources: str) -> list[str]:
     names = [n for n in source_names(sources) if n not in IGNORED]
     for n in names:
-        if not (n in MOTORBOAT or n in OTHER or n in UNKNOWN_SIZE or n in UUV):
+        if not (n in MOTORBOAT or n in LARGE or n in UNNAMED or n in UUV):
             raise KeyError(f"source name {n!r} is not in the stage 2 mapping")
+    return names
+
+
+def vessel_count(sources: str) -> int:
+    """Vessels in the clip (each listed source except non-vessels)."""
+    return len(_vessel_names(sources))
+
+
+def clip_class(sources: str) -> tuple[str | None, str]:
+    """(class, reason): class is 'motorboat', 'other' or None (left out, reason says why)."""
+    names = _vessel_names(sources)
     if not names:
         return None, "no_vessel_source"
+    if any(n in MOTORBOAT for n in names):
+        return "motorboat", "motorboat_with_large" if any(n in LARGE for n in names) else "motorboat"
     if any(n in UUV for n in names):
         return None, "uuv"
-    if any(n in UNKNOWN_SIZE for n in names):
-        return None, "unknown_size"
-    kinds = {"motorboat" if n in MOTORBOAT else "other" for n in names}
-    if len(kinds) > 1:
-        return None, "mixed"
-    kind = kinds.pop()
-    return kind, kind
+    if any(n in UNNAMED for n in names):
+        return None, "unknown_source"
+    return "other", "other"
 
 
 def relabel(meta_rows: list[dict], manifest: list[dict]) -> tuple[np.ndarray, np.ndarray, dict]:
@@ -114,9 +130,14 @@ def main() -> int:
     for split in ("train", "val", "test"):
         v = view(split)
         labels = np.load(v["labels"])
+        rows = json.loads(Path(v["meta"]).read_text(encoding="utf-8"))["rows"]
+        man = {(r["clip_id"], r["offset_s"]): r for r in dataset.load_manifest() if r["split"] == split}
+        single = np.array([vessel_count(man[(r["clip_id"], r["offset_s"])]["sources"]) == 1 for r in rows])
         out["splits"][split] = {"kept": int(len(labels)), "motorboat": int(labels.sum()),
-                                "other": int(len(labels) - labels.sum()), "reasons": v["counts"],
-                                "view_key": v["key"]}
+                                "other": int(len(labels) - labels.sum()),
+                                "single_vessel": {"motorboat": int((single & (labels == 1)).sum()),
+                                                  "other": int((single & (labels == 0)).sum())},
+                                "reasons": v["counts"], "view_key": v["key"]}
     path = runs.save_json(dataset.HERE / "results" / "stage2_labels.json", out)
     print(json.dumps(out["splits"], indent=1))
     print(path)

@@ -210,8 +210,22 @@ def fit(model, train_loader, val_loader, stages: list[dict], device: str, weight
 
 # --- command-line runs -----------------------------------------------------------
 
-def _data(split: str, augment: bool, seed: int):
+TASKS = {
+    "vessel": {"classes": ["no_vessel", "vessel"],
+               "goal": "Phase 3 step 5: centralized baseline, PANN MobileNetV2 fine-tuned for vessel / no vessel, "
+                       "selected on validation"},
+    "motorboat": {"classes": ["other_vessel", "motorboat"],
+                  "goal": "KRAKEN stage 2: PANN MobileNetV2 fine-tuned for motorboat (under 12 m) / other vessel, "
+                          "on vessel clips only (stage2.py labels), selected on validation"},
+}
+
+
+def _data(split: str, augment: bool, seed: int, task: str = "vessel"):
     import dataset
+    if task == "motorboat":
+        import stage2
+        cache = stage2.view(split)
+        return cache, dataset.WaveformDataset(cache, augment=augment, seed=seed)
     cache = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, split)
     return cache, dataset.WaveformDataset(cache, augment=augment, seed=seed)
 
@@ -320,12 +334,12 @@ def run_train(args) -> int:
     import runs
 
     seed_everything(args.seed)
-    rec = runs.start_record(args.name, goal="Phase 3 step 5: centralized baseline, PANN MobileNetV2 fine-tuned "
-                                            "for vessel / no vessel, selected on validation")
+    task = TASKS[args.task]
+    rec = runs.start_record(args.name, goal=task["goal"])
     out_dir = runs.run_dir(rec, Path(args.runs_dir))
     ckpt_dir = Path(args.checkpoint_dir) / rec["run_id"]
-    train_cache, train_ds = _data("train", augment=True, seed=args.seed)
-    val_cache, val_ds = _data("val", augment=False, seed=args.seed)
+    train_cache, train_ds = _data("train", augment=True, seed=args.seed, task=args.task)
+    val_cache, val_ds = _data("val", augment=False, seed=args.seed, task=args.task)
     if args.limit:
         rng = np.random.default_rng(args.seed)
         train_ds = Subset(train_ds, sorted(rng.choice(len(train_ds), args.limit, replace=False).tolist()))
@@ -365,6 +379,10 @@ def run_train(args) -> int:
 
     rec.update({
         "data": {**_data_record({"train": train_cache, "val": val_cache}),
+                 "task": args.task, "classes": task["classes"],
+                 **({"label_rule": __import__("stage2").MAPPING["rule"],
+                     "stage2_labels": "results/stage2_labels.json", "stage2_view_keys":
+                     {"train": train_cache["key"], "val": val_cache["key"]}} if args.task == "motorboat" else {}),
                  "class_counts": {"train": np.bincount(train_labels, minlength=2).tolist(),
                                   "val": np.bincount(y_val, minlength=2).tolist()},
                  "limit": args.limit or None, "test_split": "not read"},
@@ -374,7 +392,7 @@ def run_train(args) -> int:
         "training": {
             "loss": "binary cross-entropy, each example weighted by its class weight N/(2 n_class)",
             "label_smoothing": args.label_smoothing,
-            "class_weights": {"no_vessel": weights[0].item(), "vessel": weights[1].item()},
+            "class_weights": {task["classes"][0]: weights[0].item(), task["classes"][1]: weights[1].item()},
             "optimizer": "AdamW, fresh per stage", "weight_decay": args.weight_decay,
             "schedule": "cosine decay over each stage's epochs, stepped per epoch",
             "stages": stages, "batch_size": args.batch_size, "early_stopping": {"metric": "val ROC-AUC",
@@ -425,6 +443,8 @@ def main() -> int:
     o.add_argument("--seed", type=int, default=SEED)
     t = sub.add_parser("train")
     t.add_argument("--name", default="baseline")
+    t.add_argument("--task", default="vessel", choices=sorted(TASKS),
+                   help="vessel = stage 1; motorboat = stage 2 (stage2.py labels, vessel clips only)")
     t.add_argument("--batch-size", type=int, default=16)
     t.add_argument("--head-epochs", type=int, default=2)
     t.add_argument("--head-lr", type=float, default=1e-3)

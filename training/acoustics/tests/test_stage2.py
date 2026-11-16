@@ -11,17 +11,31 @@ import stage2
 @pytest.mark.parametrize("sources, expected", [
     ("SpeedBoat:N:S", ("motorboat", "motorboat")),
     ("FishBoat:M:W&MotorBoat:F:W", ("motorboat", "motorboat")),
+    ("SpeedBoat:N:S&KaiYuan:F:W", ("motorboat", "motorboat_with_large")),  # small craft present -> motorboat
+    ("QianDao:N:S&SpeedBoat:F:W", ("motorboat", "motorboat_with_large")),
+    ("SpeedBoat:N:S&UUV:F:W", ("motorboat", "motorboat")),
+    ("SpeedBoat:N:S&Unknown:F:W", ("motorboat", "motorboat")),
+    ("SpeedBoat:N:S&ArtificialSignals", ("motorboat", "motorboat")),     # non-vessel sources are ignored
     ("KaiYuan:M:W&Cargo:F:W", ("other", "other")),
-    ("KaiYan:N:S", ("other", "other")),                           # typo of KaiYuan in the dataset
-    ("SpeedBoat:N:S&ArtificialSignals", ("motorboat", "motorboat")),  # non-vessel sources are ignored
-    ("SpeedBoat:N:S&KaiYuan:F:W", (None, "mixed")),
-    ("QianDao:N:S&SpeedBoat:F:W", (None, "unknown_size")),
-    ("No7", (None, "unknown_size")),                              # bare name, no distance
-    ("SpeedBoat:N:S&UUV:F:W", (None, "uuv")),
+    ("QianDao:N:S", ("other", "other")),                                 # named ships count as large craft
+    ("No7", ("other", "other")),                                         # bare name, no distance
+    ("KaiYan:N:S", ("other", "other")),                                  # typo of KaiYuan in the dataset
+    ("UUV:N:S", (None, "uuv")),
+    ("UUV:N:S&QianDao:M:W", (None, "uuv")),
+    ("Unknown:N:S&Cargo:F:W", (None, "unknown_source")),                 # might be a small boat
+    ("&Cargo:F:W", (None, "unknown_source")),
     ("Car:F:W", (None, "no_vessel_source")),
 ])
-def test_clip_class_follows_the_12_m_mapping(sources, expected):
+def test_clip_class_small_craft_present_or_large_craft_only(sources, expected):
     assert stage2.clip_class(sources) == expected
+
+
+@pytest.mark.parametrize("sources, n", [
+    ("SpeedBoat:N:S", 1), ("SpeedBoat:N:S&ArtificialSignals", 1), ("QianDao:N:S&SpeedBoat:F:W", 2),
+    ("SpeedBoat:N:S&SpeedBoat:F:W", 2),  # two speedboats are two vessels
+])
+def test_vessel_count_ignores_non_vessel_sources(sources, n):
+    assert stage2.vessel_count(sources) == n
 
 
 def test_an_unmapped_name_fails_loudly():
@@ -34,14 +48,14 @@ def test_relabel_keeps_vessel_clips_of_one_class_in_cache_order():
     manifest = [
         {"clip_id": "a", "offset_s": "0.0", "label": "1", "sources": "SpeedBoat:N:S"},
         {"clip_id": "noise", "offset_s": "0.0", "label": "0", "sources": ""},
-        {"clip_id": "b", "offset_s": "0.0", "label": "1", "sources": "QianDao:N:S"},
+        {"clip_id": "b", "offset_s": "0.0", "label": "1", "sources": "UUV:N:S"},
         {"clip_id": "c", "offset_s": "0.0", "label": "1", "sources": "Cargo:M:W"},
         {"clip_id": "d", "offset_s": "0.0", "label": "1", "sources": "SpeedBoat:N:S&Cargo:M:W"},
     ]
     index, labels, counts = stage2.relabel(meta_rows, manifest)
-    assert index.tolist() == [0, 3]
-    assert labels.tolist() == [1, 0]
-    assert counts == {"motorboat": 1, "other": 1, "unknown_size": 1, "mixed": 1, "no_vessel_window": 1}
+    assert index.tolist() == [0, 3, 4]
+    assert labels.tolist() == [1, 0, 1]
+    assert counts == {"motorboat": 1, "other": 1, "uuv": 1, "motorboat_with_large": 1, "no_vessel_window": 1}
 
 
 def test_dataset_with_an_index_reads_the_mapped_rows(tmp_path):
