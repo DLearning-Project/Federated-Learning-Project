@@ -532,6 +532,40 @@ masked are left out (99 in train, none in validation or test).
 Validation has only 111 "no large craft" clips, so the large-craft threshold
 rests on few negatives. Test has only 124 "no small craft" clips (47 of them single-vessel).
 
+**Event close rules compared on validation (2026-11-16, not test).** SDD
+Table 2.5 closes an event when p < `t_off` for `m` windows in a row, or at
+`max_event_s`. `infer.track_events` implements it (open at 4 of 5 >= `t_on`,
+counted since the last close; the closing window is in the event);
+`evaluate.py close-rules` scored `t_off` in {0.5, 0.7, 0.8, 0.9, `t_on`} and
+`m` 1 to 6 on stage 1's float32 validation scores, `t_on` 0.9387,
+`max_event_s` 600 (a cap, not tuned). Record:
+`results/runs/20261113-005739_lr3e-5_ls0.1/val_close_rules.json`. All rules
+detect 57 of 61 passes (the open rule is the same).
+
+| `t_off` | `m` | Passes split (extra events) | Background false events (per hour) | Event open, min per hour of background | Synthetic close, median / max s | Joins still open after 5 min |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.9387 | 1 | 14 (30) | 11 (18.9) | 5.83 | 3 / 6 | 0 |
+| 0.9387 | 2 | 3 (6) | 6 (10.3) | 7.63 | 6 / 72 | 0 |
+| 0.9387 | 3 | 1 (3) | 5 (8.6) | 9.86 | 9 / 84 | 0 |
+| 0.9387 | 4 | 0 (0) | 5 (8.6) | 10.11 | 12 / 87 | 0 |
+| 0.9387 | 5 | 0 (0) | 5 (8.6) | 10.37 | 15 / 90 | 0 |
+| 0.9 | 3 | 0 (0) | 5 (8.6) | 9.94 | 9 / 87 | 0 |
+| 0.9 | 4 | 0 (0) | 5 (8.6) | 10.20 | 12 / 90 | 7 |
+| 0.8 | 4 | 0 (0) | 5 (8.6) | 10.54 | 12 / 93 | 7 |
+| 0.5 | 4 | 0 (0) | 5 (8.6) | 11.57 | 54 / 111 | 7 |
+
+"Synthetic close" joins each validation pass to a validation background file
+and measures from the end of the pass to the end of the closing window; no
+recording in the dataset goes from a vessel to background, so this is only a
+proxy. A `t_off` below `t_on` does not help here: some background files score
+between 0.5 and `t_on`, so a lower `t_off` holds events open on noise (7 joins
+never close within the 5-minute file). The long maxima (72 to 117 s) are joins
+where the background file itself keeps scoring high.
+
+**Decision (2026-11-16): `t_off` = `t_on` (0.9387), `m` = 4, `max_event_s` =
+600.** It is the fastest rule that splits no validation pass and leaves no
+synthetic join open. It goes into `stage1-v1.1.0` (same weights).
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
