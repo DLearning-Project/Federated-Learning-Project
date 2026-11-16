@@ -1,0 +1,109 @@
+{
+  "made_at": "2026-11-16T22:40:42+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "9e1c182036e8adcd4b1cbc92ea8359099cfd7fab",
+    "dirty": true
+  },
+  "rule": {
+    "source": "PORTIA Zenodo 21409381 v2, Single_Vessel_Classification (all three CSVs; PORTIA's split ignored)",
+    "large_classes": [
+      "cargo",
+      "passenger",
+      "tanker",
+      "tug"
+    ],
+    "left_out": [
+      "pilot",
+      "support",
+      "other"
+    ],
+    "max_km": 1.0,
+    "cap_per_ship": 200,
+    "shares": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "seed": 20261116,
+    "split_unit": "ship (primary_mmsi)",
+    "labels": "large_craft 1, small_craft -1 (masked)",
+    "channel": 0
+  },
+  "label_tables_sha256": {
+    "test.csv": "84390968195c10b948c802a3e0f380d078083ac6ce755cae1c3632ef676d5711",
+    "train.csv": "df5e9555f21af3a9feff99808912e95ff04221e1b8501cfca8c7001b00d0a9c5",
+    "val.csv": "b82bf6bb0e599c1ccd97fc2ff5d9a1f5a0bbbfa6fcd5fce28783dce7cecf8b9b"
+  },
+  "selection_csv": "results/portia_selection.csv",
+  "selection_sha256": "ac783850a27eac75ffaa898c120c8d9b89eff4bf5a595d6ad52f4954bfa34f17",
+  "per_split": {
+    "test": {
+      "windows": 603,
+      "ships": 16,
+      "by_class": {
+        "cargo": {
+          "windows": 155,
+          "ships": 8
+        },
+        "passenger": {
+          "windows": 240,
+          "ships": 6
+        },
+        "tanker": {
+          "windows": 8,
+          "ships": 1
+        },
+        "tug": {
+          "windows": 200,
+          "ships": 1
+        }
+      }
+    },
+    "train": {
+      "windows": 2864,
+      "ships": 26,
+      "by_class": {
+        "cargo": {
+          "windows": 723,
+          "ships": 12
+        },
+        "passenger": {
+          "windows": 1134,
+          "ships": 8
+        },
+        "tanker": {
+          "windows": 400,
+          "ships": 2
+        },
+        "tug": {
+          "windows": 607,
+          "ships": 4
+        }
+      }
+    },
+    "val": {
+      "windows": 808,
+      "ships": 15,
+      "by_class": {
+        "cargo": {
+          "windows": 155,
+          "ships": 8
+        },
+        "passenger": {
+          "windows": 253,
+          "ships": 5
+        },
+        "tanker": {
+          "windows": 200,
+          "ships": 1
+        },
+        "tug": {
+          "windows": 200,
+          "ships": 1
+        }
+      }
+    }
+  }
+}
