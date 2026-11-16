@@ -444,7 +444,14 @@ Steps:
    event within 6 s of the sound reaching the hydrophone (SW-N-01) and an
    operator alert within 10 s (SRD 4.1.5). With 3 s windows that don't
    overlap, 4 of 5 can't fire before 12 s. Overlapping windows (a shorter
-   hop) would let a k-of-n rule fire sooner. Not decided yet.
+   hop) would let a k-of-n rule fire sooner.
+
+   **Decision (2026-11-16): 4 of 5 for KRAKEN.** The project lead reads the
+   6 s and 10 s limits as counting from the moment the node decides, not from
+   the first sound. The SDD's wording ("within 6 s of the vessel's sound
+   reaching the hydrophone") reads the other way, so the team should confirm.
+   The rule is a setting in the model package, so changing it needs no
+   retraining.
 7. Evaluate the way a buoy would run: slide the model over whole recordings
    (the 5-minute background files and each recording's clip sequence) in
    3-second windows, and raise an alert only when several windows in a row
