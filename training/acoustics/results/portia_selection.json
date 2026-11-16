@@ -1,10 +1,10 @@
 {
-  "made_at": "2026-11-16T22:40:42+00:00",
+  "made_at": "2026-11-16T22:40:59+00:00",
   "code_git": {
     "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
     "branch": "feature/acoustics-phase3",
-    "commit": "9e1c182036e8adcd4b1cbc92ea8359099cfd7fab",
-    "dirty": true
+    "commit": "fdcb99127c232ed5b197f787c76e70589ca45bd5",
+    "dirty": false
   },
   "rule": {
     "source": "PORTIA Zenodo 21409381 v2, Single_Vessel_Classification (all three CSVs; PORTIA's split ignored)",
