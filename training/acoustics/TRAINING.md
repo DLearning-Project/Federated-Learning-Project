@@ -566,6 +566,38 @@ where the background file itself keeps scoring high.
 600.** It is the fastest rule that splits no validation pass and leaves no
 synthetic join open. It goes into `stage1-v1.1.0` (same weights).
 
+**Stage 2 run 2 (2026-11-16, two outputs, validation only).** Run
+`20261116-182441_stage2_craft_lr3e-5_ls0.1`, code `b6a75e3` (clean), run 1's
+settings with `--task craft`. Head `Linear(1024 -> 2)`; loss = mean over
+outputs of the class-weighted BCE on unmasked labels; best epoch 11 of 15 by
+mean validation ROC-AUC (0.759). Per-output thresholds at the maximum
+validation balanced accuracy. Records: `record.json`,
+`val_craft_breakdown.json` (95% Wilson intervals in brackets),
+`val_event_classification.json`.
+
+| Validation, per 3 s window | Small craft | Large craft |
+| --- | --- | --- |
+| Threshold | 0.5589 | 0.8102 |
+| ROC-AUC | 0.697 | 0.821 |
+| All clips: yes / no recall | 0.562 [0.53, 0.59] / 0.770 [0.72, 0.81] | 0.678 [0.65, 0.70] / 0.883 [0.81, 0.93] |
+| All clips: balanced accuracy | 0.666 | 0.780 |
+| Single-vessel: yes / no recall | 0.894 [0.82, 0.94] / 0.880 [0.80, 0.93] | 0.350 [0.26, 0.45] / 0.923 [0.86, 0.96] |
+| Single-vessel: balanced accuracy | 0.887 | 0.637 |
+
+- Small craft is heard well alone (0.882 recall on `small_only` clips) and
+  poorly under a large ship (0.485 on `both` clips; 0.421 when a large ship
+  is closer than the nearest small craft; 0.294 for far small craft).
+  The same pattern as run 1.
+- **Single-vessel validation clips come from very few passes**, so the
+  Wilson intervals (which treat clips as independent) are too narrow. Per
+  pass (`val_event_classification.json`: stage 1 events with the chosen rule,
+  stage 2 running mean over each event), validation has 61 passes, 57 with
+  an event, and only 4 single-vessel passes: 3 small craft (all 3 right, and
+  1 of 1 "no small craft" right) and **1 large ship, missed** (its 100 clips
+  are the single-vessel large-craft row above).
+- Per pass, all passes: small craft yes 22 of 45, no 8 of 9; large craft yes
+  30 of 52, no 4 of 4.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
