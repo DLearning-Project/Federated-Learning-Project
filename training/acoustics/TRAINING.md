@@ -28,8 +28,8 @@ calculation or a spectrogram computed from audio (see "Done so far").
 | 1 | Reproducible Python environment with GPU PyTorch | Done (2026-10-28, commit `b035139`) |
 | — | Web app: spectrogram explorer (backend + frontend) | Done (backend `cda9c87`, frontend `cc50fc3`) |
 | 2 | Dataset audit and leakage-safe splits | Done (2026-11-03; split balanced by distance 2026-11-09) |
-| 3 | Centralized baseline | Test evaluated 2026-11-13 (run 2); write-up and alert rule for KRAKEN next |
-| 6 | Package the model for KRAKEN (done before 4 and 5, see below) | Not started |
+| 3 | Centralized baseline | Test evaluated 2026-11-13 (run 2); alert rule 4 of 5 chosen 2026-11-16 |
+| 6 | Package the model for KRAKEN (done before 4 and 5, see below) | Stage 1 package v1.0.0 exported 2026-11-16; stage 2 in progress |
 | 4 | FedAvg, IID and non-IID | Not started |
 | 5 | Show measured results on the web app | Not started |
 
@@ -524,6 +524,30 @@ Package the model and preprocessing with a documented input/output contract.
 KRAKEN records with an Aquarian AS-1 at 48 kHz, 24-bit (channel layout to
 confirm from a test recording); input is resampled to 32 kHz with `soxr` like
 the training data. Steps:
+
+**Done 2026-11-16: stage 1 package v1.0.0** (`kraken_package/stage1-v1.0.0/`,
+ignored by Git; ship it as a release). Made by
+`export.py results/runs/20261113-005739_lr3e-5_ls0.1 --version 1.0.0 --k 4 --n 5`,
+record `export_stage1_v1.0.0.json` in the run folder.
+
+- Holds `detector.onnx` (waveform at 32 kHz in, probability out; ONNX
+  metadata holds version and input sample rate, as the SDD asks),
+  `detector_state_dict.pt`, `contract.json` (threshold 0.9387, alert rule 4 of
+  5), synthetic golden input/output, `infer.py` and `SHA256SUMS`.
+- Parity: ONNX Runtime matches PyTorch within 4.8e-7 on the golden input. On
+  all 2,139 validation windows, it differs from the GPU float32 scores by at
+  most 0.0015, and 1 window changes side of the threshold
+  (`export_stage1_v1.0.0_val_parity.json`). The CPU numbers are the deployed
+  ones.
+- Laptop CPU (not a Pi): median 0.020 s per 3 s window on 1 thread. The Pi 4
+  benchmark is still to do; the SDD limit is 2 s per window (SW-N-02).
+- `infer.py <wav> --start-utc <UTC>` scores a recording offline into a CSV
+  (per window: time, score, above, alert, event). It needs only numpy,
+  soundfile, soxr and onnxruntime.
+- Exported with the TorchScript-based exporter (`dynamo=False`), which PyTorch
+  marks deprecated; it is pinned in `requirements.txt` with this PyTorch.
+
+Original plan:
 
 1. `export.py` writes `kraken_package/v<N>/`: PyTorch state_dict and ONNX
    weights (outputs checked to match), `contract.json` (input format, channel

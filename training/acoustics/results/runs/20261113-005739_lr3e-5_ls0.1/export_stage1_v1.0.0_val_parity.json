@@ -1,0 +1,11 @@
+{
+  "made_at": "2026-11-16T17:50:19+00:00",
+  "package": "kraken_package/stage1-v1.0.0",
+  "model_sha256": "9618897fd9a236aeb003e2aef1fdaf46cb8643cc705b9ecbd205556a1560239d",
+  "windows": 2139,
+  "max_abs_diff": 0.0014928877353668213,
+  "mean_abs_diff": 5.0974616897292435e-05,
+  "decisions_changed_at_threshold": 1,
+  "compared_with": "val_scores_fp32.csv (PyTorch, float32, GPU)",
+  "reproduce": ".venv/Scripts/python.exe export.py results/runs/20261113-005739_lr3e-5_ls0.1 --version 1.0.0 --check-val"
+}

@@ -22,6 +22,7 @@ htmlcov/
 # Acoustics training: raw audio and model weights stay out of Git
 training/acoustics/data/
 training/acoustics/checkpoints/
+training/acoustics/kraken_package/
 # Reference papers and dataset documentation (no clear redistribution license; cited in TRAINING.md)
 training/references/
 *.pth
