@@ -15,7 +15,8 @@ QiandaoEar22 gives names, not lengths. Following the dataset's own Task 2
     source (might be a small boat).
 Non-vessel sources (artificial signals, car, helicopter) are ignored.
 
-  .venv/Scripts/python.exe stage2.py     # build the relabeled views and save the label record
+  .venv/Scripts/python.exe stage2.py                          # build the views, save the label record
+  .venv/Scripts/python.exe stage2.py breakdown <run_dir>      # validation accuracy per subgroup
 
 The views reuse the stage 1 audio caches (no new decoding): per split, an index
 into the cached waveforms, the new labels and the matching rows.
@@ -84,6 +85,63 @@ def clip_class(sources: str) -> tuple[str | None, str]:
     return "other", "other"
 
 
+_DIST_ORDER = {"N": 0, "M": 1, "F": 2}
+
+
+def clip_groups(sources: str) -> dict:
+    """Subgroups for reporting: one or several vessels; motorboat alone or with large ships; the
+    nearest small craft's distance (N/M/F); whether a small craft is the nearest vessel."""
+    kind, reason = clip_class(sources)
+    parts = [p.split(":") for p in sources.split("&")]
+    vessels = [p for p in parts if p[0] not in IGNORED]
+    dist = lambda p: _DIST_ORDER.get(p[1], 3) if len(p) > 1 else 3
+    small = [p for p in vessels if p[0] in MOTORBOAT]
+    out = {"vessels": "single" if len(vessels) == 1 else "multiple",
+           "kind": {"motorboat": "motorboat_alone"}.get(reason, reason),
+           "small_craft_distance": None, "small_craft_closest": None}
+    if small:
+        nearest = min(small, key=dist)
+        out["small_craft_distance"] = nearest[1] if len(nearest) > 1 else None
+        out["small_craft_closest"] = dist(nearest) <= min(dist(p) for p in vessels)
+    return out
+
+
+def breakdown(run_dir: Path, split: str = "val", scores_name: str | None = None,
+              threshold: float | None = None, out_name: str | None = None) -> Path:
+    """Accuracy per subgroup at the run's threshold; writes <split>_stage2_breakdown.json."""
+    import pandas as pd
+    run_dir = Path(run_dir)
+    rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
+    threshold = rec["selection"]["threshold"] if threshold is None else threshold
+    scores_name = scores_name or f"{split}_scores.csv"
+    df = pd.read_csv(run_dir / scores_name, dtype={"offset_s": str})
+    man = {(r["clip_id"], r["offset_s"]): r for r in dataset.load_manifest() if r["split"] == split}
+    g = pd.DataFrame([clip_groups(man[(c, o)]["sources"]) for c, o in zip(df["clip_id"], df["offset_s"])])
+    df = pd.concat([df.reset_index(drop=True), g], axis=1)
+    df["correct"] = (df["score"] >= threshold).astype(int) == df["label"]
+
+    def acc(d):
+        return {"clips": int(len(d)), "accuracy": float(d["correct"].mean()) if len(d) else None}
+
+    def both(d):
+        return {"motorboat": acc(d[d["label"] == 1]), "other": acc(d[d["label"] == 0]),
+                "balanced_accuracy": (float((d[d["label"] == 1]["correct"].mean() + d[d["label"] == 0]["correct"].mean()) / 2)
+                                      if d["label"].nunique() == 2 else None)}
+    mb = df[df["label"] == 1]
+    out = {
+        "run_id": rec["run_id"], "split": split, "scores": scores_name, "threshold": threshold,
+        "made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(dataset.HERE),
+        "note": "accuracy = share of clips classified correctly; for motorboat clips this is motorboat recall",
+        "all": both(df),
+        "single_vessel": both(df[df["vessels"] == "single"]),
+        "multiple_vessels": both(df[df["vessels"] == "multiple"]),
+        "motorboat_by_kind": {k: acc(d) for k, d in mb.groupby("kind")},
+        "motorboat_by_small_craft_distance": {k: acc(d) for k, d in mb.groupby("small_craft_distance")},
+        "motorboat_by_small_craft_closest": {str(k): acc(d) for k, d in mb.groupby("small_craft_closest")},
+    }
+    return runs.save_json(run_dir / (out_name or f"{split}_stage2_breakdown.json"), out)
+
+
 def relabel(meta_rows: list[dict], manifest: list[dict]) -> tuple[np.ndarray, np.ndarray, dict]:
     """Index into the cache, labels (1 motorboat, 0 other) and a count of every reason."""
     by_key = {(r["clip_id"], r["offset_s"]): r for r in manifest}
@@ -125,6 +183,10 @@ def view(split: str) -> dict:
 
 
 def main() -> int:
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "breakdown":
+        print(breakdown(Path(sys.argv[2]).resolve(), "val"))
+        return 0
     out = {"made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(dataset.HERE),
            "split_manifest_sha256": dataset.MANIFEST_SHA256, "mapping": MAPPING, "splits": {}}
     for split in ("train", "val", "test"):

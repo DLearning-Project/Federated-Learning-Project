@@ -1,0 +1,81 @@
+{
+  "run_id": "20261116-170126_stage2_lr3e-5_ls0.1",
+  "split": "val",
+  "scores": "val_scores.csv",
+  "threshold": 0.4771445691585541,
+  "made_at": "2026-11-16T17:16:56+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "cf6ecd73655e3c4acbad3203f69bf0302163758d",
+    "dirty": true
+  },
+  "note": "accuracy = share of clips classified correctly; for motorboat clips this is motorboat recall",
+  "all": {
+    "motorboat": {
+      "clips": 1093,
+      "accuracy": 0.6587374199451053
+    },
+    "other": {
+      "clips": 318,
+      "accuracy": 0.7044025157232704
+    },
+    "balanced_accuracy": 0.6815699678341878
+  },
+  "single_vessel": {
+    "motorboat": {
+      "clips": 104,
+      "accuracy": 0.875
+    },
+    "other": {
+      "clips": 100,
+      "accuracy": 0.88
+    },
+    "balanced_accuracy": 0.8775
+  },
+  "multiple_vessels": {
+    "motorboat": {
+      "clips": 989,
+      "accuracy": 0.6359959555106168
+    },
+    "other": {
+      "clips": 218,
+      "accuracy": 0.6238532110091743
+    },
+    "balanced_accuracy": 0.6299245832598956
+  },
+  "motorboat_by_kind": {
+    "motorboat_alone": {
+      "clips": 211,
+      "accuracy": 0.909952606635071
+    },
+    "motorboat_with_large": {
+      "clips": 882,
+      "accuracy": 0.5986394557823129
+    }
+  },
+  "motorboat_by_small_craft_distance": {
+    "F": {
+      "clips": 160,
+      "accuracy": 0.38125
+    },
+    "M": {
+      "clips": 584,
+      "accuracy": 0.6952054794520548
+    },
+    "N": {
+      "clips": 349,
+      "accuracy": 0.7249283667621776
+    }
+  },
+  "motorboat_by_small_craft_closest": {
+    "False": {
+      "clips": 252,
+      "accuracy": 0.49206349206349204
+    },
+    "True": {
+      "clips": 841,
+      "accuracy": 0.7086801426872771
+    }
+  }
+}

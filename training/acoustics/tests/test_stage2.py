@@ -83,3 +83,12 @@ def test_build_view_writes_labels_index_and_meta(tmp_path):
     assert np.load(view["index"]).tolist() == [0, 1]
     assert json.loads(view["meta"].read_text(encoding="utf-8"))["rows"] == rows
     assert view["waves"] == base["waves"] and view["counts"]["motorboat"] == 1
+
+
+def test_groups_describe_who_is_closest():
+    assert stage2.clip_groups("SpeedBoat:N:S") == {"vessels": "single", "kind": "motorboat_alone",
+                                                   "small_craft_distance": "N", "small_craft_closest": True}
+    g = stage2.clip_groups("SpeedBoat:F:W&QianDao:N:S")
+    assert g["kind"] == "motorboat_with_large" and g["small_craft_distance"] == "F"
+    assert g["small_craft_closest"] is False and g["vessels"] == "multiple"
+    assert stage2.clip_groups("QianDao:M:S&Cargo:F:W")["kind"] == "other"
