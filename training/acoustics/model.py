@@ -285,16 +285,21 @@ def normalize_rms(x: torch.Tensor, target_dbfs: float = TARGET_DBFS) -> torch.Te
 
 
 class VesselDetector(nn.Module):
-    """MobileNetV2 backbone (fc_audioset removed) + dropout(0.5) + Linear(1024 -> 1)."""
+    """MobileNetV2 backbone (fc_audioset removed) + dropout(0.5) + Linear(1024 -> outputs).
 
-    def __init__(self, spec_augment: bool = True, dropout: float = 0.5, normalize: bool = True):
+    outputs=1 (stage 1): one logit per clip, shape (batch,). outputs>1 (stage 2):
+    one independent yes/no logit per output, shape (batch, outputs)."""
+
+    def __init__(self, spec_augment: bool = True, dropout: float = 0.5, normalize: bool = True,
+                 outputs: int = 1):
         super().__init__()
+        self.outputs = outputs
         self.normalize = normalize
         self.backbone = MobileNetV2(**FRONT_END, classes_num=527)
         del self.backbone.fc_audioset
         self.backbone.spec_augment = spec_augment
         self.dropout = nn.Dropout(dropout)
-        self.head = nn.Linear(1024, 1)
+        self.head = nn.Linear(1024, outputs)
         init_layer(self.head)
         self.trainable = "all"
 
@@ -326,10 +331,11 @@ class VesselDetector(nn.Module):
         if self.normalize:
             with torch.autocast(device_type=x.device.type, enabled=False):
                 x = normalize_rms(x)
-        return self.head(self.dropout(self.backbone.embed(x))).squeeze(-1)
+        logits = self.head(self.dropout(self.backbone.embed(x)))
+        return logits.squeeze(-1) if self.outputs == 1 else logits
 
 
-def describe() -> dict:
+def describe(outputs: int = 1) -> dict:
     """Model fields for run records."""
     return {
         "implementation": "PANN MobileNetV2 copied from qiuqiangkong/audioset_tagging_cnn pytorch/models.py (MIT)",
@@ -339,7 +345,8 @@ def describe() -> dict:
         "front_end": FRONT_END,
         "input_normalization": f"each window scaled to RMS {TARGET_DBFS} dBFS inside the model "
                                f"(power floor {SILENCE_FLOOR_DBFS} dBFS), so absolute loudness is removed",
-        "head": "fc1 (pretrained, 1280->1024, ReLU) -> dropout 0.5 -> Linear(1024->1), logit",
+        "head": f"fc1 (pretrained, 1280->1024, ReLU) -> dropout 0.5 -> Linear(1024->{outputs}), "
+                + ("logit" if outputs == 1 else "one independent logit per output"),
         "removed": "fc_audioset (1024->527)",
         "fixed_layers": "STFT and log-Mel front end (never trained)",
     }

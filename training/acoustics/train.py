@@ -41,7 +41,12 @@ def seed_everything(seed: int) -> None:
 
 
 def class_weights(labels: np.ndarray) -> torch.Tensor:
-    """[w_no_vessel, w_vessel] = N / (2 * n_class): each class contributes equally to the loss."""
+    """[w_no_vessel, w_vessel] = N / (2 * n_class): each class contributes equally to the loss.
+
+    Labels (n, outputs) with -1 = masked: one row [w_no, w_yes] per output, from its unmasked labels."""
+    labels = np.asarray(labels)
+    if labels.ndim == 2:
+        return torch.stack([class_weights(labels[labels[:, j] >= 0, j]) for j in range(labels.shape[1])])
     counts = np.bincount(np.asarray(labels, dtype=np.int64), minlength=2).astype(np.float64)
     return torch.tensor(len(labels) / (2 * counts), dtype=torch.float32)
 
@@ -51,7 +56,18 @@ def weighted_bce(logits: torch.Tensor, y: torch.Tensor, weights: torch.Tensor,
     """Binary cross-entropy, each example weighted by its class weight (weighted mean).
 
     smoothing > 0 trains toward y * (1 - smoothing) + smoothing / 2 instead of 0 / 1,
-    so the model is not pushed to ever more extreme scores."""
+    so the model is not pushed to ever more extreme scores.
+
+    Two-dimensional y (batch, outputs) with -1 = masked: the mean over outputs of each
+    output's weighted BCE on its unmasked labels (weights: one [w_no, w_yes] row per output).
+    Masked labels add nothing to the loss or the gradient."""
+    if y.dim() == 2:
+        losses = []
+        for j in range(y.shape[1]):
+            keep = y[:, j] >= 0
+            if keep.any():
+                losses.append(weighted_bce(logits[keep, j], y[keep, j], weights[j], smoothing))
+        return torch.stack(losses).mean() if losses else logits.sum() * 0.0
     w = weights.to(logits.device)[y.long()]
     target = y.float() * (1 - smoothing) + smoothing / 2
     per = F.binary_cross_entropy_with_logits(logits.float(), target, reduction="none")
@@ -133,6 +149,24 @@ def window_metrics(scores: np.ndarray, labels: np.ndarray, threshold: float) -> 
     }
 
 
+def output_metrics(scores: np.ndarray, labels: np.ndarray, thresholds, names: list[str]) -> dict:
+    """window_metrics per output on its unmasked rows (label -1 = masked), plus the mean ROC-AUC.
+    In each output's metrics, "vessel" means "yes" (class present) and "no_vessel" means "no"."""
+    out = {}
+    for j, name in enumerate(names):
+        keep = labels[:, j] >= 0
+        out[name] = window_metrics(scores[keep, j], labels[keep, j], thresholds[j])
+    out["mean_roc_auc"] = float(np.mean([out[n]["roc_auc"] for n in names]))
+    out["mean_balanced_accuracy"] = float(np.mean([out[n]["balanced_accuracy"] for n in names]))
+    return out
+
+
+def choose_thresholds(scores: np.ndarray, labels: np.ndarray) -> list[float]:
+    """choose_threshold for each output, on its unmasked rows."""
+    return [choose_threshold(scores[labels[:, j] >= 0, j], labels[labels[:, j] >= 0, j])
+            for j in range(labels.shape[1])]
+
+
 def choose_threshold(scores: np.ndarray, labels: np.ndarray) -> float:
     """The score threshold with the highest balanced accuracy (ties: the lowest threshold)."""
     fpr, tpr, thr = roc_curve(labels, scores)
@@ -174,11 +208,20 @@ def fit(model, train_loader, val_loader, stages: list[dict], device: str, weight
             s, y = predict(model, val_loader, device)
             logits = torch.logit(torch.from_numpy(s).double(), eps=1e-7).float()
             val_loss = weighted_bce(logits, torch.from_numpy(y).float(), weights).item()
-            m = window_metrics(s, y, 0.5)
+            if y.ndim == 2:  # several outputs: select on the mean ROC-AUC
+                names = [str(j) for j in range(y.shape[1])]
+                om = output_metrics(s, y, [0.5] * len(names), names)
+                m = {"roc_auc": om["mean_roc_auc"], "balanced_accuracy": om["mean_balanced_accuracy"]}
+                per_output = {"val_roc_auc_per_output": {n: om[n]["roc_auc"] for n in names},
+                              "val_balanced_accuracy_at_0.5_per_output": {n: om[n]["balanced_accuracy"]
+                                                                          for n in names}}
+            else:
+                m, per_output = window_metrics(s, y, 0.5), {}
             row = {
                 "epoch": epoch, "stage": stage["name"], "lr": lr,
                 "train_loss": tr["loss"], "val_loss": val_loss,
                 "val_roc_auc": m["roc_auc"], "val_balanced_accuracy_at_0.5": m["balanced_accuracy"],
+                **per_output,
                 "seconds": time.perf_counter() - t0,
                 "peak_vram_mb": (torch.cuda.max_memory_allocated() / 2**20) if device.startswith("cuda") else None,
             }
@@ -214,6 +257,10 @@ TASKS = {
     "vessel": {"classes": ["no_vessel", "vessel"],
                "goal": "Phase 3 step 5: centralized baseline, PANN MobileNetV2 fine-tuned for vessel / no vessel, "
                        "selected on validation"},
+    "craft": {"outputs": ["small_craft", "large_craft"],
+              "goal": "KRAKEN stage 2: PANN MobileNetV2 fine-tuned with two independent outputs, small craft "
+                      "present? and large craft present?, on vessel clips only (stage2.py craft labels, -1 = "
+                      "masked), selected on validation"},
     "motorboat": {"classes": ["other_vessel", "motorboat"],
                   "goal": "KRAKEN stage 2: PANN MobileNetV2 fine-tuned for motorboat (under 12 m) / other vessel, "
                           "on vessel clips only (stage2.py labels), selected on validation"},
@@ -222,9 +269,9 @@ TASKS = {
 
 def _data(split: str, augment: bool, seed: int, task: str = "vessel"):
     import dataset
-    if task == "motorboat":
+    if task in ("motorboat", "craft"):
         import stage2
-        cache = stage2.view(split)
+        cache = stage2.view(split, task)
         return cache, dataset.WaveformDataset(cache, augment=augment, seed=seed)
     cache = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, split)
     return cache, dataset.WaveformDataset(cache, augment=augment, seed=seed)
@@ -295,14 +342,22 @@ def run_overfit(args) -> int:
     return 0 if passed else 1
 
 
-def save_scores_csv(path: Path, cache: dict, scores: np.ndarray, labels: np.ndarray) -> Path:
-    """One row per window: clip_id, offset_s, label, score (LF line endings)."""
+def save_scores_csv(path: Path, cache: dict, scores: np.ndarray, labels: np.ndarray,
+                    outputs: list[str] | None = None) -> Path:
+    """One row per window: clip_id, offset_s, label, score (LF line endings).
+
+    With outputs: label_<name> ... then score_<name> ... per output (label -1 = masked)."""
     import csv
     import json
     rows = json.loads(Path(cache["meta"]).read_text(encoding="utf-8"))["rows"]
     assert len(rows) == len(scores) == len(labels)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
+        if outputs:
+            w.writerow(["clip_id", "offset_s", *[f"label_{n}" for n in outputs], *[f"score_{n}" for n in outputs]])
+            for r, y, s in zip(rows, labels, scores):
+                w.writerow([r["clip_id"], r["offset_s"], *[int(v) for v in y], *[f"{float(v):.9g}" for v in s]])
+            return path
         w.writerow(["clip_id", "offset_s", "label", "score"])
         for r, y, s in zip(rows, labels, scores):
             w.writerow([r["clip_id"], r["offset_s"], int(y), f"{float(s):.9g}"])  # float32 round-trips
@@ -349,6 +404,7 @@ def run_train(args) -> int:
     if args.limit:
         train_labels = train_labels[train_ds.indices]
     weights = class_weights(train_labels)
+    outputs = task.get("outputs")
 
     loader_kw = dict(batch_size=args.batch_size, num_workers=args.workers, pin_memory=True,
                      persistent_workers=args.workers > 0)
@@ -357,7 +413,8 @@ def run_train(args) -> int:
     val_loader = DataLoader(val_ds, shuffle=False, **loader_kw)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    net = model_mod.VesselDetector.from_pretrained(spec_augment=True, dropout=0.5).to(device)
+    net = model_mod.VesselDetector.from_pretrained(spec_augment=True, dropout=0.5,
+                                                   outputs=len(outputs) if outputs else 1).to(device)
     stages = [
         {"name": "head", "trainable": "head", "epochs": args.head_epochs, "lr": args.head_lr},
         {"name": "all", "trainable": "all", "epochs": args.epochs, "lr": args.lr},
@@ -370,29 +427,49 @@ def run_train(args) -> int:
 
     # Threshold on validation, with the selected (best) weights now loaded.
     s_val, y_val = predict(net, val_loader, device)
-    threshold = choose_threshold(s_val, y_val)
-    val_at_threshold = window_metrics(s_val, y_val, threshold)
-    val_at_half = window_metrics(s_val, y_val, 0.5)
+    if outputs:
+        thresholds = choose_thresholds(s_val, y_val)
+        threshold = dict(zip(outputs, thresholds))
+        val_at_threshold = output_metrics(s_val, y_val, thresholds, outputs)
+        val_at_half = output_metrics(s_val, y_val, [0.5] * len(outputs), outputs)
+    else:
+        threshold = choose_threshold(s_val, y_val)
+        val_at_threshold = window_metrics(s_val, y_val, threshold)
+        val_at_half = window_metrics(s_val, y_val, 0.5)
     if not args.limit:
-        save_scores_csv(out_dir / "val_scores.csv", val_cache, s_val, y_val)
+        save_scores_csv(out_dir / "val_scores.csv", val_cache, s_val, y_val, outputs=outputs)
+
+    def counts(labels: np.ndarray):
+        if labels.ndim == 2:
+            return {n: {"yes": int((labels[:, j] == 1).sum()), "no": int((labels[:, j] == 0).sum()),
+                        "masked": int((labels[:, j] < 0).sum())} for j, n in enumerate(outputs)}
+        return np.bincount(labels, minlength=2).tolist()
+
+    if outputs:
+        weights_rec = {n: {"no": weights[j, 0].item(), "yes": weights[j, 1].item()} for j, n in enumerate(outputs)}
+    else:
+        weights_rec = {task["classes"][0]: weights[0].item(), task["classes"][1]: weights[1].item()}
     plot_history(out["history"], out["best_epoch"], out_dir / "curves.png")
 
     rec.update({
         "data": {**_data_record({"train": train_cache, "val": val_cache}),
-                 "task": args.task, "classes": task["classes"],
-                 **({"label_rule": __import__("stage2").MAPPING["rule"],
-                     "stage2_labels": "results/stage2_labels.json", "stage2_view_keys":
-                     {"train": train_cache["key"], "val": val_cache["key"]}} if args.task == "motorboat" else {}),
-                 "class_counts": {"train": np.bincount(train_labels, minlength=2).tolist(),
-                                  "val": np.bincount(y_val, minlength=2).tolist()},
+                 "task": args.task, **({"outputs": outputs} if outputs else {"classes": task["classes"]}),
+                 **({"label_rule": __import__("stage2").TASKS[args.task]["rule"],
+                     "stage2_labels": ("results/stage2_craft_labels.json" if args.task == "craft"
+                                       else "results/stage2_labels.json"),
+                     "stage2_view_keys": {"train": train_cache["key"], "val": val_cache["key"]}}
+                    if args.task in ("motorboat", "craft") else {}),
+                 "class_counts": {"train": counts(train_labels), "val": counts(y_val)},
                  "limit": args.limit or None, "test_split": "not read"},
         "augmentation": {**dataset.AUGMENT, "spec_augment": "PANN SpecAugmentation (2 time stripes of up to 64 "
                                                             "frames, 2 frequency stripes of up to 8 mel bins)"},
-        "model": {**model_mod.describe(), "dropout": 0.5},
+        "model": {**model_mod.describe(len(outputs) if outputs else 1), "dropout": 0.5},
         "training": {
-            "loss": "binary cross-entropy, each example weighted by its class weight N/(2 n_class)",
+            "loss": ("binary cross-entropy, each example weighted by its class weight N/(2 n_class)" +
+                     ("; per output on its unmasked labels (weights from its unmasked training labels), "
+                      "then the mean over outputs" if outputs else "")),
             "label_smoothing": args.label_smoothing,
-            "class_weights": {task["classes"][0]: weights[0].item(), task["classes"][1]: weights[1].item()},
+            "class_weights": weights_rec,
             "optimizer": "AdamW, fresh per stage", "weight_decay": args.weight_decay,
             "schedule": "cosine decay over each stage's epochs, stepped per epoch",
             "stages": stages, "batch_size": args.batch_size, "early_stopping": {"metric": "val ROC-AUC",
@@ -410,7 +487,9 @@ def run_train(args) -> int:
             "peak_vram_mb": max((h["peak_vram_mb"] or 0) for h in out["history"]),
         },
         "selection": {
-            "rule": "epoch with the highest validation ROC-AUC; threshold = max validation balanced accuracy",
+            "rule": ("epoch with the highest mean validation ROC-AUC over outputs; per output, threshold = max "
+                     "validation balanced accuracy on its unmasked clips" if outputs else
+                     "epoch with the highest validation ROC-AUC; threshold = max validation balanced accuracy"),
             "best_epoch": out["best_epoch"],
             "best_val_roc_auc": out["best_val_roc_auc"],
             "checkpoint": (out["best_path"].relative_to(HERE).as_posix() if out["best_path"].is_relative_to(HERE)
@@ -428,8 +507,13 @@ def run_train(args) -> int:
         "finished_at": runs.now_iso(),
     })
     runs.save_json(out_dir / "record.json", rec)
-    print(f"best epoch {out['best_epoch']}, val ROC-AUC {out['best_val_roc_auc']:.4f}, threshold {threshold:.4f}, "
-          f"val balanced accuracy {val_at_threshold['balanced_accuracy']:.4f}")
+    if outputs:
+        for n in outputs:
+            print(f"{n}: val ROC-AUC {val_at_threshold[n]['roc_auc']:.4f}, threshold {threshold[n]:.4f}, "
+                  f"val balanced accuracy {val_at_threshold[n]['balanced_accuracy']:.4f}")
+    else:
+        print(f"best epoch {out['best_epoch']}, val ROC-AUC {out['best_val_roc_auc']:.4f}, "
+              f"threshold {threshold:.4f}, val balanced accuracy {val_at_threshold['balanced_accuracy']:.4f}")
     print(f"record: {out_dir / 'record.json'}")
     return 0
 
@@ -444,7 +528,8 @@ def main() -> int:
     t = sub.add_parser("train")
     t.add_argument("--name", default="baseline")
     t.add_argument("--task", default="vessel", choices=sorted(TASKS),
-                   help="vessel = stage 1; motorboat = stage 2 (stage2.py labels, vessel clips only)")
+                   help="vessel = stage 1; motorboat = stage 2 run 1; craft = stage 2 two outputs "
+                        "(small / large craft present?)")
     t.add_argument("--batch-size", type=int, default=16)
     t.add_argument("--head-epochs", type=int, default=2)
     t.add_argument("--head-lr", type=float, default=1e-3)

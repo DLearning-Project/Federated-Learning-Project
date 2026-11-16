@@ -171,3 +171,90 @@ def test_scores_csv_round_trips_float32_exactly(tmp_path):
     train.save_scores_csv(tmp_path / "s.csv", {"meta": meta}, scores, np.array([1, 0, 1]))
     back = pd.read_csv(tmp_path / "s.csv")["score"].to_numpy().astype(np.float32)
     np.testing.assert_array_equal(back, scores)
+
+
+# --- two outputs with masked labels (stage 2 craft: -1 = not known, not graded) ---
+
+def toy_two_output_loaders(n=64, seed=0):
+    """Output 0 depends on feature 0, output 1 on feature 1; some labels masked."""
+    g = torch.Generator().manual_seed(seed)
+    y = torch.stack([torch.tensor([0.0, 1.0]).repeat(n // 2), torch.tensor([1.0, 1.0, 0.0, 0.0]).repeat(n // 4)], 1)
+    x = torch.randn(n, 8, generator=g)
+    x[:, 0] += y[:, 0] * 2.0
+    x[:, 1] += y[:, 1] * 2.0
+    y[::7, 1] = -1.0
+    ds = TensorDataset(x, y)
+    return DataLoader(ds, batch_size=16, shuffle=True, generator=g), DataLoader(ds, batch_size=16)
+
+
+class Lin2(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.fc = torch.nn.Linear(8, 2)
+
+    def forward(self, x):
+        return self.fc(x)
+
+
+def test_class_weights_per_output_ignore_masked_labels():
+    w = train.class_weights(np.array([[0, 1], [0, -1], [0, 0], [1, -1]]))
+    torch.testing.assert_close(w, torch.tensor([[4 / 6, 4 / 2], [2 / 2, 2 / 2]]))
+
+
+def test_masked_bce_is_the_mean_of_each_outputs_weighted_bce():
+    logits = torch.tensor([[0.3, 2.0], [-1.2, -0.5], [0.8, 9.0]])
+    y = torch.tensor([[1.0, 1.0], [0.0, 0.0], [1.0, -1.0]])
+    w = torch.tensor([[0.5, 3.0], [2.0, 1.0]])
+    out0 = train.weighted_bce(logits[:, 0], y[:, 0], w[0])
+    out1 = train.weighted_bce(logits[:2, 1], y[:2, 1], w[1])
+    torch.testing.assert_close(train.weighted_bce(logits, y, w), (out0 + out1) / 2)
+
+
+def test_masked_label_has_no_gradient():
+    logits = torch.tensor([[0.3, 2.0], [-1.2, 9.0]], requires_grad=True)
+    y = torch.tensor([[1.0, 0.0], [0.0, -1.0]])
+    train.weighted_bce(logits, y, torch.ones(2, 2), smoothing=0.1).backward()
+    assert logits.grad[1, 1] == 0 and logits.grad[0, 1] != 0
+
+
+def test_output_metrics_skip_masked_rows_and_use_each_threshold():
+    scores = np.array([[0.1, 0.9], [0.9, 0.2], [0.6, 0.7], [0.2, 0.99]])
+    labels = np.array([[0, 1], [1, 0], [1, 1], [0, -1]])
+    m = train.output_metrics(scores, labels, [0.5, 0.8], ["small", "large"])
+    assert m["small"]["n"] == 4 and m["small"]["balanced_accuracy"] == 1.0
+    assert m["large"]["n"] == 3 and m["large"]["threshold"] == 0.8
+    assert m["large"]["confusion"] == {"tn": 1, "fp": 0, "fn": 1, "tp": 1}
+    assert m["mean_roc_auc"] == pytest.approx(1.0)
+
+
+def test_choose_thresholds_per_output_skip_masked_rows():
+    scores = np.array([[0.1, 0.9], [0.9, 0.2], [0.6, 0.1], [0.2, 0.99]])
+    labels = np.array([[0, 1], [1, 0], [1, -1], [0, 0]])
+    t = train.choose_thresholds(scores, labels)
+    assert len(t) == 2
+    assert train.output_metrics(scores, labels, t, ["a", "b"])["a"]["balanced_accuracy"] == 1.0
+
+
+def test_fit_with_two_outputs_selects_on_mean_auc(tmp_path):
+    torch.manual_seed(0)
+    loader, val = toy_two_output_loaders()
+    model = Lin2()
+    w = train.class_weights(val.dataset.tensors[1].numpy().astype(int))
+    out = train.fit(model, loader, val, stages=[{"name": "all", "epochs": 4, "lr": 0.05}],
+                    device="cpu", weights=w, patience=10, out_dir=tmp_path)
+    aucs = [h["val_roc_auc"] for h in out["history"]]
+    assert out["best_epoch"] == int(np.argmax(aucs)) + 1
+    assert set(out["history"][0]["val_roc_auc_per_output"]) == {"0", "1"}
+    assert max(aucs) > 0.9
+
+
+def test_scores_csv_with_two_outputs(tmp_path):
+    import pandas as pd
+    meta = tmp_path / "m.json"
+    meta.write_text(json.dumps({"rows": [{"clip_id": f"c{i}", "offset_s": "0.0"} for i in range(2)]}))
+    train.save_scores_csv(tmp_path / "s.csv", {"meta": meta}, np.array([[0.1, 0.9], [0.8, 0.3]], np.float32),
+                          np.array([[0, 1], [1, -1]]), outputs=["small_craft", "large_craft"])
+    df = pd.read_csv(tmp_path / "s.csv")
+    assert list(df.columns) == ["clip_id", "offset_s", "label_small_craft", "label_large_craft",
+                                "score_small_craft", "score_large_craft"]
+    assert df["label_large_craft"].tolist() == [1, -1]

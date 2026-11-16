@@ -113,3 +113,11 @@ def test_front_end_stays_float32_under_autocast(dtype):
 def test_set_trainable_rejects_unknown_mode():
     with pytest.raises(ValueError):
         model.VesselDetector().set_trainable("half")
+
+
+def test_detector_with_two_outputs_gives_two_logits_per_clip():
+    det = model.VesselDetector(outputs=2).eval()
+    with torch.no_grad():
+        y = det(torch.randn(3, N) * 0.01)
+    assert y.shape == (3, 2) and det.head.out_features == 2
+    assert "Linear(1024->2)" in model.describe(outputs=2)["head"]
