@@ -258,3 +258,18 @@ def test_scores_csv_with_two_outputs(tmp_path):
     assert list(df.columns) == ["clip_id", "offset_s", "label_small_craft", "label_large_craft",
                                 "score_small_craft", "score_large_craft"]
     assert df["label_large_craft"].tolist() == [1, -1]
+
+
+def test_combine_caches_concatenates_labels_and_rows(tmp_path):
+    parts = []
+    for name, rows, labels in (("q", ["a", "b"], [[1, 0], [0, 1]]), ("p", ["x"], [[-1, 1]])):
+        np.save(tmp_path / f"{name}_labels.npy", np.array(labels))
+        (tmp_path / f"{name}_meta.json").write_text(json.dumps(
+            {"rows": [{"clip_id": r, "offset_s": "0.0"} for r in rows]}), encoding="utf-8")
+        parts.append({"labels": tmp_path / f"{name}_labels.npy", "meta": tmp_path / f"{name}_meta.json",
+                      "waves": tmp_path / f"{name}_waves.npy", "key": name * 64})
+    c = train.combine_caches(parts, tmp_path, "val_test")
+    assert np.load(c["labels"]).tolist() == [[1, 0], [0, 1], [-1, 1]]
+    assert [r["clip_id"] for r in json.loads(c["meta"].read_text(encoding="utf-8"))["rows"]] == ["a", "b", "x"]
+    assert [p["key"] for p in c["parts"]] == ["q" * 64, "p" * 64]
+    assert c["key"] == train.combine_caches(parts, tmp_path, "val_test")["key"]

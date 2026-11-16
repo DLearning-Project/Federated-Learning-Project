@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import json
 import random
 import time
 from pathlib import Path
@@ -261,14 +262,43 @@ TASKS = {
               "goal": "KRAKEN stage 2: PANN MobileNetV2 fine-tuned with two independent outputs, small craft "
                       "present? and large craft present?, on vessel clips only (stage2.py craft labels, -1 = "
                       "masked), selected on validation"},
+    "craft_portia": {"outputs": ["small_craft", "large_craft"],
+                     "goal": "KRAKEN stage 2: as craft, plus PORTIA large-craft windows (portia.py: cargo, "
+                             "passenger, tanker, tug within 1 km, split by ship, 200 per ship; small craft masked)"},
     "motorboat": {"classes": ["other_vessel", "motorboat"],
                   "goal": "KRAKEN stage 2: PANN MobileNetV2 fine-tuned for motorboat (under 12 m) / other vessel, "
                           "on vessel clips only (stage2.py labels), selected on validation"},
 }
 
 
+def combine_caches(parts: list[dict], out_dir: Path, name: str) -> dict:
+    """One labels file and one meta file for several caches read one after another (no audio copied).
+    Returns a cache-like dict; "parts" lists the original caches in order."""
+    out_dir = Path(out_dir)
+    key = hashlib.sha256(json.dumps([p["key"] for p in parts]).encode()).hexdigest()
+    labels = np.concatenate([np.load(p["labels"]) for p in parts])
+    rows = [r for p in parts for r in json.loads(Path(p["meta"]).read_text(encoding="utf-8"))["rows"]]
+    paths = {"labels": out_dir / f"{name}_{key[:8]}_labels.npy", "meta": out_dir / f"{name}_{key[:8]}_meta.json"}
+    np.save(paths["labels"], labels)
+    paths["meta"].write_text(json.dumps({"key": key, "parts": [p["key"] for p in parts], "rows": rows}, indent=1),
+                             encoding="utf-8")
+    return {**paths, "key": key, "waves": parts[0]["waves"],
+            "parts": [{"waves": Path(p["waves"]).name, "key": p["key"], "rows": int(len(np.load(p["labels"])))}
+                      for p in parts]}
+
+
 def _data(split: str, augment: bool, seed: int, task: str = "vessel"):
     import dataset
+    if task == "craft_portia":
+        import pandas as pd
+        import portia
+        import stage2
+        from torch.utils.data import ConcatDataset
+        q = stage2.view(split, "craft")
+        p = portia.build_cache(pd.read_csv(portia.SELECTION_CSV), split)
+        cache = combine_caches([q, p], dataset.CACHE_DIR, f"{split}_craft_portia")
+        ds = ConcatDataset([dataset.WaveformDataset(c, augment=augment, seed=seed) for c in (q, p)])
+        return cache, ds
     if task in ("motorboat", "craft"):
         import stage2
         cache = stage2.view(split, task)
@@ -287,7 +317,8 @@ def _data_record(caches: dict) -> dict:
         "split_manifest": "splits/split_manifest.csv",
         "split_manifest_sha256": dataset.MANIFEST_SHA256,
         "grouping": "30-minute blocks of ship sessions with 5-minute gaps; noise sessions (see splits/split_summary.json)",
-        "caches": {s: {"file": c["waves"].name, "key": c["key"]} for s, c in caches.items()},
+        "caches": {s: ({"parts": c["parts"], "key": c["key"]} if "parts" in c else
+                       {"file": c["waves"].name, "key": c["key"]}) for s, c in caches.items()},
         "preprocessing": dataset.PREPROCESS,
     }
 
@@ -454,11 +485,17 @@ def run_train(args) -> int:
     rec.update({
         "data": {**_data_record({"train": train_cache, "val": val_cache}),
                  "task": args.task, **({"outputs": outputs} if outputs else {"classes": task["classes"]}),
-                 **({"label_rule": __import__("stage2").TASKS[args.task]["rule"],
-                     "stage2_labels": ("results/stage2_craft_labels.json" if args.task == "craft"
+                 **({"label_rule": __import__("stage2").TASKS["craft" if args.task == "craft_portia"
+                                                               else args.task]["rule"],
+                     "stage2_labels": ("results/stage2_craft_labels.json" if args.task in ("craft", "craft_portia")
                                        else "results/stage2_labels.json"),
                      "stage2_view_keys": {"train": train_cache["key"], "val": val_cache["key"]}}
-                    if args.task in ("motorboat", "craft") else {}),
+                    if args.task in ("motorboat", "craft", "craft_portia") else {}),
+                 **({"portia": {"rule": __import__("portia").RULE,
+                                "selection": "results/portia_selection.csv",
+                                "selection_record": "results/portia_selection.json",
+                                "license": "CC BY 4.0 (Zenodo 21409381 v2)"}}
+                    if args.task == "craft_portia" else {}),
                  "class_counts": {"train": counts(train_labels), "val": counts(y_val)},
                  "limit": args.limit or None, "test_split": "not read"},
         "augmentation": {**dataset.AUGMENT, "spec_augment": "PANN SpecAugmentation (2 time stripes of up to 64 "
@@ -529,7 +566,7 @@ def main() -> int:
     t.add_argument("--name", default="baseline")
     t.add_argument("--task", default="vessel", choices=sorted(TASKS),
                    help="vessel = stage 1; motorboat = stage 2 run 1; craft = stage 2 two outputs "
-                        "(small / large craft present?)")
+                        "(small / large craft present?); craft_portia = craft plus PORTIA large craft")
     t.add_argument("--batch-size", type=int, default=16)
     t.add_argument("--head-epochs", type=int, default=2)
     t.add_argument("--head-lr", type=float, default=1e-3)

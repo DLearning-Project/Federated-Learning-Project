@@ -245,7 +245,7 @@ def _load_selected(run_dir: Path):
     if sha != sel["checkpoint_sha256"]:
         raise ValueError(f"checkpoint {ckpt} has SHA-256 {sha}, record says {sel['checkpoint_sha256']}")
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    net = model_mod.VesselDetector()
+    net = model_mod.VesselDetector(outputs=len(rec.get("data", {}).get("outputs") or [None]))
     net.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
     return rec, net.to(device), device, sha
 

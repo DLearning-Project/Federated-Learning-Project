@@ -181,3 +181,17 @@ def test_craft_breakdown_reports_each_output_for_all_and_single_vessel_clips(tmp
     assert large["all"]["yes"]["clips"] == 2 and large["all"]["no"]["clips"] == 1   # masked clip d not graded
     assert small["yes_by_closest"]["False"]["clips"] == 1 and small["yes_by_closest"]["False"]["accuracy"] == 0.0
     assert out["thresholds"] == {"small_craft": 0.5, "large_craft": 0.5}
+
+
+def test_craft_breakdown_skips_rows_from_other_datasets(tmp_path, monkeypatch):
+    import pandas as pd
+    pd.DataFrame([{"clip_id": c, "offset_s": "0.0", "label_small_craft": ys, "label_large_craft": yl,
+                   "score_small_craft": 0.9, "score_large_craft": 0.9}
+                  for c, ys, yl in (("a", 1, 0), ("portia.wav", -1, 1))]).to_csv(tmp_path / "val_scores.csv", index=False)
+    (tmp_path / "record.json").write_text(json.dumps(
+        {"run_id": "r", "selection": {"threshold": {"small_craft": 0.5, "large_craft": 0.5}}}), encoding="utf-8")
+    monkeypatch.setattr(dataset, "load_manifest", lambda: [
+        {"clip_id": "a", "offset_s": "0.0", "split": "val", "sources": "SpeedBoat:N:S"}])
+    out = json.loads(stage2.craft_breakdown(tmp_path, "val").read_text(encoding="utf-8"))
+    assert out["small_craft"]["all"]["yes"]["clips"] == 1 and out["large_craft"]["all"]["yes"]["clips"] == 0
+    assert out["rows_not_in_manifest"] == 1

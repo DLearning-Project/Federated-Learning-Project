@@ -66,3 +66,23 @@ def test_read_window_takes_channel_0_and_checks_rate_and_length(tmp_path):
     sf.write(tmp_path / "sr.wav", x, 48000)
     with pytest.raises(ValueError, match="32000"):
         portia.read_window(tmp_path / "sr.wav")
+
+
+def test_breakdown_reports_large_craft_recall_by_class_ship_and_distance(tmp_path, monkeypatch):
+    import json
+    sel = pd.DataFrame({"window_id": ["a.wav", "b.wav", "c.wav", "d.wav"], "split": "val",
+                        "primary_class": ["cargo", "cargo", "tug", "tug"], "primary_dist": [0.2, 0.8, 0.3, 0.9],
+                        "primary_mmsi": [1.0, 1.0, 2.0, 2.0], "start_utc": "2025-05-16 10:00:00+00:00"})
+    sel.to_csv(tmp_path / "sel.csv", index=False)
+    monkeypatch.setattr(portia, "SELECTION_CSV", tmp_path / "sel.csv")
+    pd.DataFrame({"clip_id": ["q1.wav", "a.wav", "b.wav", "c.wav", "d.wav"], "offset_s": "0.0",
+                  "label_small_craft": [1, -1, -1, -1, -1], "label_large_craft": [0, 1, 1, 1, 1],
+                  "score_small_craft": 0.5, "score_large_craft": [0.9, 0.9, 0.1, 0.9, 0.9]}
+                 ).to_csv(tmp_path / "val_scores.csv", index=False)
+    (tmp_path / "record.json").write_text(json.dumps(
+        {"run_id": "r", "selection": {"threshold": {"small_craft": 0.5, "large_craft": 0.5}}}), encoding="utf-8")
+    out = json.loads(portia.breakdown(tmp_path, "val").read_text(encoding="utf-8"))
+    assert out["windows"] == 4 and out["large_craft_recall"]["accuracy"] == 0.75
+    assert out["by_class"]["cargo"]["accuracy"] == 0.5 and out["by_class"]["tug"]["accuracy"] == 1.0
+    assert out["by_ship"]["1"]["accuracy"] == 0.5 and out["ships"] == 2
+    assert out["by_distance_km"]["0.5-1.0"]["clips"] == 2

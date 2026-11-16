@@ -4,6 +4,8 @@
   .venv/Scripts/python.exe portia.py select     # choose windows, split by ship -> results/portia_selection.*
   .venv/Scripts/python.exe portia.py extract    # pull the chosen WAVs out of the split archive (7-Zip)
   .venv/Scripts/python.exe portia.py cache      # channel 0 into float32 caches + craft labels per split
+  .venv/Scripts/python.exe portia.py breakdown <run_dir>   # large-craft recall on PORTIA val rows of a craft_portia run
+  .venv/Scripts/python.exe portia.py score-run <run_dir>   # score any two-output run on PORTIA val (e.g. run 2)
 
 Rule: PORTIA's Single_Vessel_Classification windows (exactly one AIS-linked
 vessel) of class cargo, passenger, tanker or tug, with the vessel within
@@ -171,6 +173,60 @@ def build_cache(selection: pd.DataFrame, split: str, wav_dir: Path = WAV_DIR, ca
     return {**paths, "key": key}
 
 
+def breakdown(run_dir: Path, split: str = "val", scores_name: str | None = None, thresholds: dict | None = None,
+              out_name: str | None = None) -> Path:
+    """Large-craft recall on the run's PORTIA rows (selection windows of this split) at the run's
+    large-craft threshold, by class, ship and distance band, with 95% Wilson intervals.
+    Writes <split>_portia_breakdown.json."""
+    import runs
+    import stage2
+    run_dir = Path(run_dir)
+    rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
+    thr = (thresholds or rec["selection"]["threshold"])["large_craft"]
+    scores_name = scores_name or f"{split}_scores.csv"
+    sel = pd.read_csv(SELECTION_CSV)
+    sel = sel[sel["split"] == split]
+    df = pd.read_csv(run_dir / scores_name).merge(sel, left_on="clip_id", right_on="window_id", how="inner")
+    df["correct"] = df["score_large_craft"] >= thr
+    df["band"] = np.where(df["primary_dist"] < 0.5, "<0.5", "0.5-1.0")
+
+    def acc(c) -> dict:
+        n, k = int(len(c)), int(c.sum())
+        lo, hi = stage2.wilson(k, n)
+        return {"clips": n, "accuracy": k / n if n else None, "ci95": [lo, hi]}
+
+    out = {"run_id": rec["run_id"], "split": split, "scores": scores_name, "large_craft_threshold": thr,
+           "made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(HERE),
+           "note": "PORTIA windows are all large craft = yes, so accuracy = large-craft recall; small craft is "
+                   "masked. Ships are few, so ci95 (clips treated as independent) is too narrow; see by_ship.",
+           "windows": int(len(df)), "ships": int(df["primary_mmsi"].nunique()),
+           "large_craft_recall": acc(df["correct"]),
+           "by_class": {c: acc(g["correct"]) for c, g in df.groupby("primary_class")},
+           "by_ship": {str(int(m)): {**acc(g["correct"]), "class": g["primary_class"].iloc[0]}
+                       for m, g in df.groupby("primary_mmsi")},
+           "by_distance_km": {b: acc(g["correct"]) for b, g in df.groupby("band")}}
+    return runs.save_json(run_dir / (out_name or f"{split}_portia_breakdown.json"), out)
+
+
+def score_run(run_dir: Path, split: str = "val") -> Path:
+    """Score a two-output run's selected checkpoint on PORTIA's windows of one split (validation for
+    comparing runs; never test outside the one-time evaluation). Writes <split>_portia_scores.csv."""
+    import dataset
+    import evaluate
+    import train
+    from torch.utils.data import DataLoader
+    run_dir = Path(run_dir)
+    if split == "test":
+        raise ValueError("test is scored only by the one-time evaluation")
+    rec, net, device, _ = evaluate._load_selected(run_dir)
+    cache = build_cache(pd.read_csv(SELECTION_CSV), split)
+    loader = DataLoader(dataset.WaveformDataset(cache), batch_size=rec["training"]["batch_size"], shuffle=False)
+    scores, labels = train.predict(net, loader, device)
+    path = run_dir / f"{split}_portia_scores.csv"
+    train.save_scores_csv(path, cache, scores, labels, outputs=rec["data"]["outputs"])
+    return path
+
+
 def survey(tables: dict) -> dict:
     """Why PORTIA's own split is not used, and what each class holds (all splits together)."""
     allw = pd.concat([x.assign(split=s) for s, x in tables.items()])
@@ -223,6 +279,14 @@ def main() -> int:
         print(json.dumps(summary["per_split"], indent=1))
         print(runs.save_json(SELECTION_JSON, summary))
         return 0
+    if cmd == "breakdown" and len(sys.argv) == 3:
+        print(breakdown(Path(sys.argv[2]).resolve(), "val"))
+        return 0
+    if cmd == "score-run" and len(sys.argv) == 3:  # e.g. run 2, trained without PORTIA
+        run_dir = Path(sys.argv[2]).resolve()
+        scores = score_run(run_dir, "val")
+        print(breakdown(run_dir, "val", scores_name=scores.name, out_name="val_portia_breakdown.json"))
+        return 0
     sel = pd.read_csv(SELECTION_CSV)
     if cmd == "extract":
         print(extract(sel))
@@ -232,7 +296,7 @@ def main() -> int:
             c = build_cache(sel, split)
             print(split, c["waves"].name, c["key"][:8])
         return 0
-    raise SystemExit("usage: portia.py survey | select | extract | cache")
+    raise SystemExit("usage: portia.py survey | select | extract | cache | breakdown <run> | score-run <run>")
 
 
 if __name__ == "__main__":

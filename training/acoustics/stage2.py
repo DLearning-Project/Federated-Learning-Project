@@ -219,6 +219,9 @@ def craft_breakdown(run_dir: Path, split: str = "val", scores_name: str | None =
     scores_name = scores_name or f"{split}_scores.csv"
     df = pd.read_csv(run_dir / scores_name, dtype={"offset_s": str})
     man = {(r["clip_id"], r["offset_s"]): r for r in dataset.load_manifest() if r["split"] == split}
+    in_man = [(c, o) in man for c, o in zip(df["clip_id"], df["offset_s"])]
+    others = int(len(df) - sum(in_man))  # rows from other datasets (PORTIA): see portia.py breakdown
+    df = df[in_man].reset_index(drop=True)
     g = pd.DataFrame([craft_groups(man[(c, o)]["sources"]) for c, o in zip(df["clip_id"], df["offset_s"])])
     df = pd.concat([df.reset_index(drop=True), g], axis=1)
 
@@ -228,6 +231,7 @@ def craft_breakdown(run_dir: Path, split: str = "val", scores_name: str | None =
         return {"clips": n, "accuracy": k / n if n else None, "ci95": [lo, hi]}
 
     out = {"run_id": rec["run_id"], "split": split, "scores": scores_name, "thresholds": thresholds,
+           "rows_not_in_manifest": others,
            "made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(dataset.HERE),
            "note": "per output: 'yes' accuracy = recall of clips where the class is present, 'no' accuracy = "
                    "recall of clips where it is absent; masked clips (label -1) are not graded; ci95 = Wilson"}
