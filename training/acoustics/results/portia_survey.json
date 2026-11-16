@@ -1,0 +1,84 @@
+{
+  "made_at": "2026-11-16T22:40:31+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "b43e077f76662a1e015fe9fda60d87bb767e8e17",
+    "dirty": false
+  },
+  "source": "Zenodo 21409381 v2, Single_Vessel_Classification/{train,val,test}.csv",
+  "windows_per_split": {
+    "train": 20740,
+    "val": 10919,
+    "test": 7466
+  },
+  "ships_per_split": {
+    "train": 79,
+    "val": 28,
+    "test": 34
+  },
+  "ships_shared": {
+    "train_val": 15,
+    "train_test": 17,
+    "val_test": 10
+  },
+  "time_to_nearest_train_window": {
+    "val": {
+      "median_s_to_nearest_train_window": 451.0,
+      "share_within_60_s": 0.12061544097444821
+    },
+    "test": {
+      "median_s_to_nearest_train_window": 397.0,
+      "share_within_60_s": 0.17171175997856952
+    }
+  },
+  "by_class_all_splits": {
+    "cargo": {
+      "windows": 3355,
+      "ships": 44,
+      "windows_within_1_km": 1039,
+      "max_windows_one_ship": 585
+    },
+    "other": {
+      "windows": 514,
+      "ships": 9,
+      "windows_within_1_km": 309,
+      "max_windows_one_ship": 347
+    },
+    "passenger": {
+      "windows": 3691,
+      "ships": 21,
+      "windows_within_1_km": 1885,
+      "max_windows_one_ship": 550
+    },
+    "pilot": {
+      "windows": 12773,
+      "ships": 4,
+      "windows_within_1_km": 6925,
+      "max_windows_one_ship": 5055
+    },
+    "support": {
+      "windows": 7239,
+      "ships": 13,
+      "windows_within_1_km": 3868,
+      "max_windows_one_ship": 3772
+    },
+    "tanker": {
+      "windows": 2547,
+      "ships": 5,
+      "windows_within_1_km": 1903,
+      "max_windows_one_ship": 1131
+    },
+    "tug": {
+      "windows": 9006,
+      "ships": 6,
+      "windows_within_1_km": 4989,
+      "max_windows_one_ship": 2819
+    }
+  },
+  "distance_km_quantiles": {
+    "0.1": 0.3699,
+    "0.5": 0.7522,
+    "0.9": 1.3988
+  }
+}
