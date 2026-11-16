@@ -598,6 +598,44 @@ validation balanced accuracy. Records: `record.json`,
 - Per pass, all passes: small craft yes 22 of 45, no 8 of 9; large craft yes
   30 of 52, no 4 of 4.
 
+**Test evaluation postponed (decided 2026-11-16).** Run 2 is not final, so
+the one-time test evaluation waits for the chosen model; the test split
+must not influence the choice.
+
+**PORTIA large craft (decided 2026-11-16).** To give the large-craft output
+solo large ships, stage 2 run 3 adds PORTIA (Port of Valencia, Zenodo
+21409381 v2, CC BY 4.0; 32 kHz, 3 s windows of 96,000 samples, our input as
+is). Fetched with `fetch_portia.py` (MD5-checked; the audio is one 74.7 GB
+split zip, so it cannot be fetched in part; Zenodo serves about 0.4 MB/s per
+connection, so 7 parts download at once). Code: `portia.py`.
+
+- **PORTIA's own split is not used** (`results/portia_survey.json`): train
+  and test share 17 ships, and 17% of test windows start within 60 s of a
+  training window. We split by ship instead: each ship is in one split,
+  balanced per class.
+- **Rule:** single-vessel windows (exactly one AIS vessel) of cargo,
+  passenger, tanker or tug within 1 km; at most 200 windows per ship, spread
+  evenly over its time on record. Pilot (fast launches of unknown length),
+  support and other are left out. Labels: large craft yes, small craft
+  masked (craft without AIS can be heard but are not labelled).
+- **Selection** (`results/portia_selection.json`, `.csv`):
+
+| Split | Windows | Ships | Cargo | Passenger | Tanker | Tug |
+| --- | --- | --- | --- | --- | --- | --- |
+| Train | 2,864 | 26 | 723 (12) | 1,134 (8) | 400 (2) | 607 (4) |
+| Validation | 808 | 15 | 155 (8) | 253 (5) | 200 (1) | 200 (1) |
+| Test | 603 | 16 | 155 (8) | 240 (6) | 8 (1) | 200 (1) |
+
+  (windows, ships in brackets). Tanker and tug rest on one ship each in
+  validation and test.
+- PORTIA adds no "no large craft" examples; those still come only from
+  QiandaoEar22's small-craft clips.
+- Run 3 (`train.py --task craft_portia`) selects the epoch and thresholds on
+  QiandaoEar22 + PORTIA validation together. Results are reported
+  separately (`stage2.py craft-breakdown` for QiandaoEar22 rows,
+  `portia.py breakdown` for PORTIA rows); `portia.py score-run` scores run 2
+  on PORTIA validation for comparison.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
