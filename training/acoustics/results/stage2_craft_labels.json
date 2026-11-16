@@ -1,0 +1,160 @@
+{
+  "made_at": "2026-11-16T18:15:32+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "6aea9ffe5247a261b37e0611319e8d0d4a49c1d0",
+    "dirty": true
+  },
+  "task": "craft",
+  "split_manifest_sha256": "b6a43609dd8b17aaa1f3860bb9e7e472d3fa439eade9758a2ae2a8ca21cd5c47",
+  "mapping": {
+    "version": 1,
+    "outputs": [
+      "small_craft",
+      "large_craft"
+    ],
+    "definition": "small craft = powered watercraft roughly under 12 m (speedboats, fishing boats, small patrol boats, ...); large craft = ferries, tour and passenger boats, work boats, cargo ships. 12 m is a guide for labelling field recordings, not a hard line",
+    "rule": "per output: 1 if a name of that class is present; 0 if every vessel source has a known name and none is of that class; -1 (masked, not graded) if none is of that class but a UUV or unnamed source is present; clips with no known output (only UUV or unnamed sources) are left out",
+    "small_craft": [
+      "CivilianBoats",
+      "FishBoat",
+      "MotorBoat",
+      "PoliceBoat",
+      "SpeedBoat"
+    ],
+    "large_craft": [
+      "BigPassengerShip",
+      "Cargo",
+      "GreenCity",
+      "KaiYan",
+      "KaiYuan",
+      "No5",
+      "No7",
+      "No7_Slow_Down",
+      "QianDao",
+      "QianDao296",
+      "QianDao351",
+      "QianDao_M_MS",
+      "TheEarl",
+      "TheKnight",
+      "WorkShip"
+    ],
+    "unknown_sources": [
+      "",
+      "UUV",
+      "Unknown"
+    ],
+    "ignored_non_vessel": [
+      "ArtificialSignals",
+      "Car",
+      "Helicopter"
+    ],
+    "evidence": "QiandaoEar22 papers (arXiv 2406.04353, 2406.04354): SpeedBoat is a category of many speedboats; KaiYuan is a passenger ship; the SpeedBoat experiment's noise came 'primarily from sightseeing boats and speedboats'. QianDao, GreenCity, TheEarl, TheKnight, No7 and No5 are not described."
+  },
+  "splits": {
+    "train": {
+      "kept": 7109,
+      "small_craft": {
+        "all": {
+          "yes": 4772,
+          "no": 2006,
+          "masked": 331
+        },
+        "single_vessel": {
+          "yes": 501,
+          "no": 476,
+          "masked": 0
+        }
+      },
+      "large_craft": {
+        "all": {
+          "yes": 5422,
+          "no": 1329,
+          "masked": 358
+        },
+        "single_vessel": {
+          "yes": 476,
+          "no": 501,
+          "masked": 0
+        }
+      },
+      "reasons": {
+        "small_only": 1687,
+        "large_only": 2337,
+        "both": 3085,
+        "no_known_label": 99,
+        "no_vessel_window": 3600
+      },
+      "view_key": "7cba11f7d590afac0f0d3f8a605713169deca85e2a3af46b15f37e5b2da56a81"
+    },
+    "val": {
+      "kept": 1439,
+      "small_craft": {
+        "all": {
+          "yes": 1093,
+          "no": 318,
+          "masked": 28
+        },
+        "single_vessel": {
+          "yes": 104,
+          "no": 100,
+          "masked": 0
+        }
+      },
+      "large_craft": {
+        "all": {
+          "yes": 1228,
+          "no": 111,
+          "masked": 100
+        },
+        "single_vessel": {
+          "yes": 100,
+          "no": 104,
+          "masked": 0
+        }
+      },
+      "reasons": {
+        "small_only": 211,
+        "both": 882,
+        "large_only": 346,
+        "no_vessel_window": 700
+      },
+      "view_key": "d2a684d3f344e9f3d761ea343fe143be0918cce15008f130c7eb94725e3305c7"
+    },
+    "test": {
+      "kept": 1445,
+      "small_craft": {
+        "all": {
+          "yes": 1221,
+          "no": 124,
+          "masked": 100
+        },
+        "single_vessel": {
+          "yes": 268,
+          "no": 47,
+          "masked": 0
+        }
+      },
+      "large_craft": {
+        "all": {
+          "yes": 700,
+          "no": 406,
+          "masked": 339
+        },
+        "single_vessel": {
+          "yes": 47,
+          "no": 268,
+          "masked": 0
+        }
+      },
+      "reasons": {
+        "large_only": 224,
+        "small_only": 745,
+        "both": 476,
+        "no_vessel_window": 700
+      },
+      "view_key": "4f8be4b24b29c49402e92ee26202ae1da84456026f5aae5559917079cc012d67"
+    }
+  }
+}

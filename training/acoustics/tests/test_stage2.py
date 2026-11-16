@@ -92,3 +92,55 @@ def test_groups_describe_who_is_closest():
     assert g["kind"] == "motorboat_with_large" and g["small_craft_distance"] == "F"
     assert g["small_craft_closest"] is False and g["vessels"] == "multiple"
     assert stage2.clip_groups("QianDao:M:S&Cargo:F:W")["kind"] == "other"
+
+
+# --- two outputs: small craft present? large craft present? (1 yes, 0 no, -1 masked = not known) ---
+
+@pytest.mark.parametrize("sources, expected", [
+    ("SpeedBoat:N:S", (1, 0)),
+    ("QianDao:N:S", (0, 1)),
+    ("SpeedBoat:N:S&KaiYuan:F:W", (1, 1)),          # both present: both yes
+    ("SpeedBoat:N:S&ArtificialSignals", (1, 0)),    # non-vessel sources are ignored
+    ("SpeedBoat:N:S&Unknown:F:W", (1, -1)),         # the unknown source might be large: large not graded
+    ("Unknown:N:S&Cargo:F:W", (-1, 1)),             # ... or small: small not graded
+    ("&Cargo:F:W", (-1, 1)),                        # unnamed source
+    ("UUV:N:S&QianDao:M:W", (-1, 1)),               # UUV: treated as an unknown source, as in v2
+    ("SpeedBoat:N:S&UUV:F:W", (1, -1)),
+    ("UUV:N:S", None),                              # nothing known: clip left out
+    ("Unknown:N:S", None),
+    ("Car:F:W", None),                              # no vessel source
+])
+def test_craft_labels_mask_what_the_names_cannot_tell(sources, expected):
+    assert stage2.craft_labels(sources) == expected
+
+
+def test_relabel_craft_gives_two_columns_and_skips_unlabelled_clips():
+    meta_rows = [{"clip_id": c, "offset_s": "0.0"} for c in ("a", "noise", "b", "c", "d")]
+    manifest = [
+        {"clip_id": "a", "offset_s": "0.0", "label": "1", "sources": "SpeedBoat:N:S"},
+        {"clip_id": "noise", "offset_s": "0.0", "label": "0", "sources": ""},
+        {"clip_id": "b", "offset_s": "0.0", "label": "1", "sources": "UUV:N:S"},
+        {"clip_id": "c", "offset_s": "0.0", "label": "1", "sources": "Unknown:M:W&Cargo:M:W"},
+        {"clip_id": "d", "offset_s": "0.0", "label": "1", "sources": "SpeedBoat:N:S&Cargo:M:W"},
+    ]
+    index, labels, counts = stage2.relabel(meta_rows, manifest, task="craft")
+    assert index.tolist() == [0, 3, 4]
+    assert labels.tolist() == [[1, 0], [-1, 1], [1, 1]]
+    assert counts == {"small_only": 1, "large_only": 1, "both": 1, "no_known_label": 1, "no_vessel_window": 1}
+
+
+def test_craft_view_and_dataset_return_two_labels(tmp_path):
+    base = {"waves": tmp_path / "train_x_waves.npy", "meta": tmp_path / "train_x_meta.json", "key": "k" * 64}
+    np.save(base["waves"], np.zeros((2, dataset.CLIP_SAMPLES), np.float32))
+    rows = [{"clip_id": "a", "offset_s": "0.0"}, {"clip_id": "c", "offset_s": "0.0"}]
+    (tmp_path / "train_x_meta.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
+    manifest = [{"clip_id": "a", "offset_s": "0.0", "label": "1", "sources": "Cargo:N:S", "split": "train"},
+                {"clip_id": "c", "offset_s": "0.0", "label": "1", "sources": "SpeedBoat:N:S&Unknown",
+                 "split": "train"}]
+    view = stage2.build_view(base, manifest, tmp_path, task="craft")
+    assert "_craft_" in view["labels"].name
+    assert np.load(view["labels"]).tolist() == [[0, 1], [1, -1]]
+    _, y = dataset.WaveformDataset(view)[1]
+    assert y.tolist() == [1.0, -1.0]
+    # the motorboat view of the same rows keeps its own file
+    assert stage2.build_view(base, manifest, tmp_path)["labels"] != view["labels"]

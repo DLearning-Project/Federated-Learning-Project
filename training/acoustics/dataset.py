@@ -165,7 +165,7 @@ def build_cache(manifest: Path, root: Path, cache_dir: Path, split: str,
 
 
 class WaveformDataset(Dataset):
-    """(waveform float32 (96000,), label float32 scalar) from a cache built by build_cache.
+    """(waveform float32 (96000,), label float32: a scalar, or one value per output) from a cache.
 
     augment=True applies a random circular time shift (training only). Each
     DataLoader worker gets its own seeded generator.
@@ -204,7 +204,7 @@ class WaveformDataset(Dataset):
         x = np.array(self.waves[i if self.index is None else self.index[i]], dtype=np.float32)
         if self.augment:
             x = np.roll(x, int(self._generator().integers(0, len(x))))
-        return torch.from_numpy(x), torch.tensor(float(self.labels[i]), dtype=torch.float32)
+        return torch.from_numpy(x), torch.as_tensor(self.labels[i], dtype=torch.float32)
 
 
 def main() -> int:

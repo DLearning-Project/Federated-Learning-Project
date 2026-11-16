@@ -514,6 +514,24 @@ C2 fuses the three nodes). Then: event close rule on validation, one test
 evaluation (all clips and single-vessel clips), `stage2-v1.0.0` package,
 `infer.py` running both stages, GitHub release for the KRAKEN repo.
 
+**Two-output labels (2026-11-16, `stage2.py --task craft`).** Record:
+`results/stage2_craft_labels.json` (`CRAFT_MAPPING` version 1, same name lists).
+Each output is 1 if a name of its class is present, 0 if every vessel source
+has a known name and none is of that class, and **masked** (not graded in the
+loss or the metrics) if none is of that class but a `UUV` or `Unknown` source
+is present, since that source could be either class. The model still hears
+the clip and learns from the other output. Clips where both outputs would be
+masked are left out (99 in train, none in validation or test).
+
+| Split | Clips | Small craft yes / no / masked | Large craft yes / no / masked | Single-vessel clips (small / large) |
+| --- | --- | --- | --- | --- |
+| Train | 7,109 | 4,772 / 2,006 / 331 | 5,422 / 1,329 / 358 | 501 / 476 |
+| Validation | 1,439 | 1,093 / 318 / 28 | 1,228 / 111 / 100 | 104 / 100 |
+| Test | 1,445 | 1,221 / 124 / 100 | 700 / 406 / 339 | 268 / 47 |
+
+Validation has only 111 "no large craft" clips, so the large-craft threshold
+rests on few negatives. Test has only 124 "no small craft" clips (47 of them single-vessel).
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.

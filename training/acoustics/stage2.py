@@ -1,4 +1,10 @@
-"""Stage 2 labels: motorboat (1) or other vessel (0), for clips that stage 1 calls vessel.
+"""Stage 2 labels for clips that stage 1 calls vessel.
+
+Two tasks share the name lists below:
+  - craft (current, decided 2026-11-16): two independent yes/no outputs per clip,
+    "small craft present?" and "large craft present?" (1 yes, 0 no, -1 masked:
+    the names cannot tell, so that output is not graded on that clip);
+  - motorboat (stage 2 run 1): one output, motorboat (1) or other vessel (0).
 
 Definition (decided 2026-11-16, see TRAINING.md): a motorboat is a powered
 watercraft under 12 m long (outboard, inboard, sterndrive or jet; gasoline,
@@ -16,6 +22,7 @@ QiandaoEar22 gives names, not lengths. Following the dataset's own Task 2
 Non-vessel sources (artificial signals, car, helicopter) are ignored.
 
   .venv/Scripts/python.exe stage2.py                          # build the views, save the label record
+  .venv/Scripts/python.exe stage2.py --task craft             # same for the two-output labels
   .venv/Scripts/python.exe stage2.py breakdown <run_dir>      # validation accuracy per subgroup
 
 The views reuse the stage 1 audio caches (no new decoding): per split, an index
@@ -51,7 +58,21 @@ MAPPING = {
                 "KaiYuan is a passenger ship; the SpeedBoat experiment's noise came 'primarily from sightseeing "
                 "boats and speedboats'. QianDao, GreenCity, TheEarl, TheKnight, No7 and No5 are not described.",
 }
-TASK = "motorboat"
+CRAFT_MAPPING = {
+    "version": 1,
+    "outputs": ["small_craft", "large_craft"],
+    "definition": "small craft = powered watercraft roughly under 12 m (speedboats, fishing boats, small patrol "
+                  "boats, ...); large craft = ferries, tour and passenger boats, work boats, cargo ships. 12 m is a "
+                  "guide for labelling field recordings, not a hard line",
+    "rule": "per output: 1 if a name of that class is present; 0 if every vessel source has a known name and none "
+            "is of that class; -1 (masked, not graded) if none is of that class but a UUV or unnamed source is "
+            "present; clips with no known output (only UUV or unnamed sources) are left out",
+    "small_craft": sorted(MOTORBOAT), "large_craft": sorted(LARGE), "unknown_sources": sorted(UNNAMED | UUV),
+    "ignored_non_vessel": sorted(IGNORED),
+    "evidence": MAPPING["evidence"],
+}
+MASKED = -1
+TASKS = {"motorboat": MAPPING, "craft": CRAFT_MAPPING}
 
 
 def source_names(sources: str) -> list[str]:
@@ -83,6 +104,21 @@ def clip_class(sources: str) -> tuple[str | None, str]:
     if any(n in UNNAMED for n in names):
         return None, "unknown_source"
     return "other", "other"
+
+
+def craft_labels(sources: str) -> tuple[int, int] | None:
+    """(small, large), each 1 / 0 / -1 (masked); None if neither is known (clip left out)."""
+    names = _vessel_names(sources)
+    unknown = any(n in UNNAMED or n in UUV for n in names)
+
+    def one(cls: set) -> int:
+        return 1 if any(n in cls for n in names) else (MASKED if unknown else 0)
+    small, large = one(MOTORBOAT), one(LARGE)
+    return None if not names or (small == MASKED and large == MASKED) else (small, large)
+
+
+_CRAFT_REASON = {(1, 1): "both", (1, 0): "small_only", (1, MASKED): "small_only",
+                 (0, 1): "large_only", (MASKED, 1): "large_only"}
 
 
 _DIST_ORDER = {"N": 0, "M": 1, "F": 2}
@@ -142,8 +178,12 @@ def breakdown(run_dir: Path, split: str = "val", scores_name: str | None = None,
     return runs.save_json(run_dir / (out_name or f"{split}_stage2_breakdown.json"), out)
 
 
-def relabel(meta_rows: list[dict], manifest: list[dict]) -> tuple[np.ndarray, np.ndarray, dict]:
-    """Index into the cache, labels (1 motorboat, 0 other) and a count of every reason."""
+def relabel(meta_rows: list[dict], manifest: list[dict],
+            task: str = "motorboat") -> tuple[np.ndarray, np.ndarray, dict]:
+    """Index into the cache, labels and a count of every reason.
+
+    motorboat: labels (n,), 1 motorboat / 0 other. craft: labels (n, 2), columns small, large,
+    each 1 / 0 / -1 (masked)."""
     by_key = {(r["clip_id"], r["offset_s"]): r for r in manifest}
     index, labels, counts = [], [], Counter()
     for i, row in enumerate(meta_rows):
@@ -151,35 +191,56 @@ def relabel(meta_rows: list[dict], manifest: list[dict]) -> tuple[np.ndarray, np
         if str(m["label"]) != "1":
             counts["no_vessel_window"] += 1
             continue
+        if task == "craft":
+            y = craft_labels(m["sources"])
+            counts[_CRAFT_REASON[y] if y else "no_known_label"] += 1
+            if y is not None:
+                index.append(i)
+                labels.append(list(y))
+            continue
         kind, reason = clip_class(m["sources"])
         counts[reason] += 1
         if kind is not None:
             index.append(i)
             labels.append(1 if kind == "motorboat" else 0)
-    return np.array(index, np.int64), np.array(labels, np.int64), dict(counts)
+    labels = np.array(labels, np.int64)
+    if task == "craft":
+        labels = labels.reshape(-1, 2)
+    return np.array(index, np.int64), labels, dict(counts)
 
 
-def build_view(base: dict, manifest: list[dict], out_dir: Path) -> dict:
+def build_view(base: dict, manifest: list[dict], out_dir: Path, task: str = "motorboat") -> dict:
     """Write index, labels and meta for one split next to its stage 1 cache."""
     meta = json.loads(Path(base["meta"]).read_text(encoding="utf-8"))
-    index, labels, counts = relabel(meta["rows"], manifest)
-    key = hashlib.sha256(json.dumps({"base": base["key"], "mapping": MAPPING}, sort_keys=True).encode()).hexdigest()
-    stem = Path(base["waves"]).name.replace("_waves.npy", "") + f"_{TASK}_{key[:8]}"
+    index, labels, counts = relabel(meta["rows"], manifest, task)
+    # The motorboat key is computed as in run 1 (same files); craft adds the task to the key.
+    key_src = {"base": base["key"], "mapping": TASKS[task]} | ({"task": task} if task != "motorboat" else {})
+    key = hashlib.sha256(json.dumps(key_src, sort_keys=True).encode()).hexdigest()
+    stem = Path(base["waves"]).name.replace("_waves.npy", "") + f"_{task}_{key[:8]}"
     out_dir = Path(out_dir)
     paths = {"labels": out_dir / f"{stem}_labels.npy", "index": out_dir / f"{stem}_index.npy",
              "meta": out_dir / f"{stem}_meta.json"}
     np.save(paths["labels"], labels)
     np.save(paths["index"], index)
     rows = [meta["rows"][i] for i in index]
-    paths["meta"].write_text(json.dumps({"key": key, "task": TASK, "base_key": base["key"], "rows": rows},
+    paths["meta"].write_text(json.dumps({"key": key, "task": task, "base_key": base["key"], "rows": rows},
                                         indent=1), encoding="utf-8")
     return {**paths, "waves": base["waves"], "key": key, "counts": counts}
 
 
-def view(split: str) -> dict:
+def view(split: str, task: str = "motorboat") -> dict:
     base = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, split)
     manifest = [r for r in dataset.load_manifest() if r["split"] == split]
-    return build_view(base, manifest, dataset.CACHE_DIR)
+    return build_view(base, manifest, dataset.CACHE_DIR, task)
+
+
+def craft_split_summary(labels: np.ndarray, single: np.ndarray) -> dict:
+    """Per output: yes / no / masked counts, for all clips and single-vessel clips."""
+    def count(col: np.ndarray) -> dict:
+        return {"yes": int((col == 1).sum()), "no": int((col == 0).sum()), "masked": int((col == MASKED).sum())}
+    return {"kept": int(len(labels)),
+            **{name: {"all": count(labels[:, j]), "single_vessel": count(labels[single, j])}
+               for j, name in enumerate(CRAFT_MAPPING["outputs"])}}
 
 
 def main() -> int:
@@ -187,20 +248,29 @@ def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "breakdown":
         print(breakdown(Path(sys.argv[2]).resolve(), "val"))
         return 0
-    out = {"made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(dataset.HERE),
-           "split_manifest_sha256": dataset.MANIFEST_SHA256, "mapping": MAPPING, "splits": {}}
+    if sys.argv[1:] not in ([], ["--task", "craft"]):
+        raise SystemExit("usage: stage2.py [--task craft] | stage2.py breakdown <run_dir>")
+    task = "craft" if sys.argv[1:] else "motorboat"
+    out = {"made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(dataset.HERE), "task": task,
+           "split_manifest_sha256": dataset.MANIFEST_SHA256, "mapping": TASKS[task], "splits": {}}
     for split in ("train", "val", "test"):
-        v = view(split)
+        v = view(split, task)
         labels = np.load(v["labels"])
         rows = json.loads(Path(v["meta"]).read_text(encoding="utf-8"))["rows"]
         man = {(r["clip_id"], r["offset_s"]): r for r in dataset.load_manifest() if r["split"] == split}
-        single = np.array([vessel_count(man[(r["clip_id"], r["offset_s"])]["sources"]) == 1 for r in rows])
+        single = np.array([vessel_count(man[(r["clip_id"], r["offset_s"])]["sources"]) == 1 for r in rows],
+                          bool).reshape(-1)
+        if task == "craft":
+            out["splits"][split] = {**craft_split_summary(labels, single), "reasons": v["counts"],
+                                    "view_key": v["key"]}
+            continue
         out["splits"][split] = {"kept": int(len(labels)), "motorboat": int(labels.sum()),
                                 "other": int(len(labels) - labels.sum()),
                                 "single_vessel": {"motorboat": int((single & (labels == 1)).sum()),
                                                   "other": int((single & (labels == 0)).sum())},
                                 "reasons": v["counts"], "view_key": v["key"]}
-    path = runs.save_json(dataset.HERE / "results" / "stage2_labels.json", out)
+    name = "stage2_craft_labels.json" if task == "craft" else "stage2_labels.json"
+    path = runs.save_json(dataset.HERE / "results" / name, out)
     print(json.dumps(out["splits"], indent=1))
     print(path)
     return 0
