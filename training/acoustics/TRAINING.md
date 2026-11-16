@@ -462,6 +462,30 @@ Steps:
    clips.
 8. Save the run record, metrics, confusion matrix, plots and checkpoint hash.
 
+### Stage 2 for KRAKEN: motorboat or other (started 2026-11-16)
+
+The KRAKEN SDD has two models: stage 1 (vessel present?, recall >= 70%, SRD
+4.1.2) and stage 2 (motorboat or other?, run only while an event is open,
+motorboat accuracy >= 70%, SRD 4.1.3). Phase 3 above is stage 1.
+
+**Definition (decided 2026-11-16).** A motorboat is a powered watercraft
+under 12 m (about 39 ft) long, driven by an outboard, inboard, sterndrive or
+jet engine (gasoline, diesel or electric). Other is any vessel 12 m or longer.
+The 12 m line follows COLREGS Rule 33. Boats without engine noise and
+non-vessels are out of scope; stage 1 handles those. If an event holds both,
+the node reports motorboat.
+
+**Labels.** QiandaoEar22 gives names, not lengths, so `stage2.py` maps names
+(`stage2.MAPPING`). It reuses the stage 1 audio caches through an index (no
+new decoding) and leaves out clips with a ship of unknown size, a UUV, or both
+classes. Record: `results/stage2_labels.json`.
+
+**Problem found.** With the names whose size is known, validation and test
+have no "other" clips at all, and train has 189. Most large vessels in the
+dataset carry names the papers don't describe (`QianDao`, `GreenCity`,
+`TheEarl`, `TheKnight`, `No7`), so they were left out. Stage 2 can't be
+trained or evaluated until those names are resolved or the split changes.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.

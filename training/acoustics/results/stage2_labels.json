@@ -1,0 +1,113 @@
+{
+  "made_at": "2026-11-16T16:45:10+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "e712e3f916752c80fe53e01f089ae2b65937281e",
+    "dirty": true
+  },
+  "split_manifest_sha256": "b6a43609dd8b17aaa1f3860bb9e7e472d3fa439eade9758a2ae2a8ca21cd5c47",
+  "mapping": {
+    "definition": "motorboat = powered watercraft under 12 m long; other = vessel 12 m or longer",
+    "motorboat": [
+      "CivilianBoats",
+      "FishBoat",
+      "MotorBoat",
+      "PoliceBoat",
+      "SpeedBoat"
+    ],
+    "other": [
+      "BigPassengerShip",
+      "Cargo",
+      "KaiYan",
+      "KaiYuan",
+      "WorkShip"
+    ],
+    "left_out_unknown_size": [
+      "",
+      "GreenCity",
+      "No5",
+      "No7",
+      "No7_Slow_Down",
+      "QianDao",
+      "QianDao296",
+      "QianDao351",
+      "QianDao_M_MS",
+      "TheEarl",
+      "TheKnight",
+      "Unknown"
+    ],
+    "left_out_uuv": [
+      "UUV"
+    ],
+    "ignored_non_vessel": [
+      "ArtificialSignals",
+      "Car",
+      "Helicopter"
+    ],
+    "sure": {
+      "motorboat": [
+        "SpeedBoat",
+        "MotorBoat"
+      ],
+      "other": [
+        "KaiYuan",
+        "KaiYan",
+        "BigPassengerShip",
+        "Cargo"
+      ]
+    },
+    "by_name_only": {
+      "motorboat": [
+        "FishBoat",
+        "PoliceBoat",
+        "CivilianBoats"
+      ],
+      "other": [
+        "WorkShip"
+      ]
+    },
+    "evidence": "QiandaoEar22 papers (arXiv 2406.04353, 2406.04354): SpeedBoat is a category of many speedboats; KaiYuan is a passenger ship. Other names are not described; mapped by name."
+  },
+  "splits": {
+    "train": {
+      "kept": 1518,
+      "motorboat": 1329,
+      "other": 189,
+      "reasons": {
+        "motorboat": 1329,
+        "unknown_size": 4615,
+        "mixed": 612,
+        "other": 189,
+        "uuv": 463,
+        "no_vessel_window": 3600
+      },
+      "view_key": "a02d15f4ef221f8ed647f4b131415a08052ffe9ec87aa230964ba3b43934df54"
+    },
+    "val": {
+      "kept": 111,
+      "motorboat": 111,
+      "other": 0,
+      "reasons": {
+        "unknown_size": 1276,
+        "motorboat": 111,
+        "mixed": 52,
+        "no_vessel_window": 700
+      },
+      "view_key": "0bbc596355c3e60468b88f259ebd812f4b21ee9e82f433e91746e45b8649ad3b"
+    },
+    "test": {
+      "kept": 406,
+      "motorboat": 406,
+      "other": 0,
+      "reasons": {
+        "unknown_size": 560,
+        "motorboat": 406,
+        "mixed": 40,
+        "uuv": 439,
+        "no_vessel_window": 700
+      },
+      "view_key": "d49323040d685b16e3fd8a375e23574058533dc868d4159d437cb150b2fc3bbb"
+    }
+  }
+}

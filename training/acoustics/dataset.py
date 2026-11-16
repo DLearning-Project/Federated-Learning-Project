@@ -174,6 +174,8 @@ class WaveformDataset(Dataset):
     def __init__(self, cache: dict, augment: bool = False, seed: int = 0):
         self.waves_path = Path(cache["waves"])
         self.labels = np.load(cache["labels"])
+        # Optional: example i reads cached row index[i] (a relabeled subset, e.g. stage2.py).
+        self.index = np.load(cache["index"]) if cache.get("index") is not None else None
         self.augment = augment
         self.seed = seed
         self._waves = None
@@ -199,7 +201,7 @@ class WaveformDataset(Dataset):
         return self._rng
 
     def __getitem__(self, i: int):
-        x = np.array(self.waves[i], dtype=np.float32)
+        x = np.array(self.waves[i if self.index is None else self.index[i]], dtype=np.float32)
         if self.augment:
             x = np.roll(x, int(self._generator().integers(0, len(x))))
         return torch.from_numpy(x), torch.tensor(float(self.labels[i]), dtype=torch.float32)
