@@ -323,6 +323,78 @@ def compare_rules_on_validation(run_dir: Path, rules=DEFAULT_RULES) -> Path:
     return runs.save_json(run_dir / "val_alert_rules.json", out)
 
 
+def event_classification(stage1: pd.DataFrame, stage2_scores: pd.DataFrame, t_on: float, k: int, n: int,
+                         t_off: float, m: int, max_windows: int, thresholds: dict) -> dict:
+    """Per vessel pass, as the node would run: stage 1 events (infer.track_events) on the pass's windows;
+    stage 2 only on windows inside an event; each output's classification = running mean over the
+    event windows (infer.classify_events), taken at the pass's last event window. A pass's label is
+    its clips' label (one source list per pass); masked labels are not graded. Passes without an event
+    are counted, not graded (stage 2 never runs on them)."""
+    import infer
+    import stage2
+    names = list(thresholds)
+    s2 = stage2_scores.astype({"offset_s": str}).set_index(["clip_id", "offset_s"])
+    thr = np.array([thresholds[nm] for nm in names], float)
+    result = {nm: {g: {"yes": {"passes": 0, "correct": 0}, "no": {"passes": 0, "correct": 0}}
+                   for g in ("all", "single_vessel", "multiple_vessels")} for nm in names}
+    passes = with_event = 0
+    for g in _pass_groups(stage1):
+        keys = list(zip(g["clip_id"], g["offset_s"].astype(str)))
+        if not all(key in s2.index for key in keys):
+            continue  # pass left out of stage 2 (no known label)
+        passes += 1
+        events = infer.track_events(g["score"].to_numpy(), t_on, k, n, t_off, m, max_windows)
+        if not (events > 0).any():
+            continue
+        with_event += 1
+        rows = s2.loc[keys]
+        probs = rows[[f"score_{nm}" for nm in names]].to_numpy(float)
+        inside = events > 0
+        mean = probs[inside].mean(axis=0)  # all event windows of the pass (= running mean at its last one)
+        last_event = events[inside][-1]
+        if (events[inside] != last_event).any():  # a split pass: use the last event's own running mean
+            mean = probs[events == last_event].mean(axis=0)
+        group = "single_vessel" if stage2.vessel_count(g["sources"].iloc[0]) == 1 else "multiple_vessels"
+        for j, nm in enumerate(names):
+            y = int(rows[f"label_{nm}"].iloc[0])
+            if y < 0:
+                continue
+            ok = int((mean[j] >= thr[j]) == bool(y))
+            for grp in ("all", group):
+                cell = result[nm][grp]["yes" if y == 1 else "no"]
+                cell["passes"] += 1
+                cell["correct"] += ok
+    return {"passes": passes, "passes_with_event": with_event, **result}
+
+
+def event_classification_on_validation(stage1_run: Path, stage2_run: Path) -> Path:
+    """event_classification on validation with the stage 1 open and close rules (val_close_rules.json
+    choice) and stage 2's validation thresholds; writes val_event_classification.json in the stage 2 run."""
+    stage1_run, stage2_run = Path(stage1_run), Path(stage2_run)
+    sel = json.loads((stage1_run / "selection_fp32.json").read_text(encoding="utf-8"))
+    rec2 = json.loads((stage2_run / "record.json").read_text(encoding="utf-8"))
+    t1 = _scores_with_manifest(stage1_run / "val_scores_fp32.csv", "val")
+    t2 = pd.read_csv(stage2_run / "val_scores.csv", dtype={"offset_s": str})
+    rule = {"k": 4, "n": 5, "t_off": sel["threshold"], "m": 4, "max_windows": int(MAX_EVENT_S // WINDOW_SECONDS)}
+    res = event_classification(t1, t2, sel["threshold"], rule["k"], rule["n"], rule["t_off"], rule["m"],
+                               rule["max_windows"], rec2["selection"]["threshold"])
+    for nm in rec2["selection"]["threshold"]:
+        for grp in res[nm].values():
+            for cell in grp.values():
+                cell["accuracy"] = cell["correct"] / cell["passes"] if cell["passes"] else None
+    out = {"stage2_run": rec2["run_id"], "stage1_run": sel["run_id"], "split": "val", "made_at": runs.now_iso(),
+           "code_git": runs.envinfo.git_info(dataset.HERE), "t_on": sel["threshold"], "event_rule": rule,
+           "thresholds": rec2["selection"]["threshold"], **res,
+           "notes": ["One pass = one recording's labeled clip sequence with one source list (evaluate._pass_groups).",
+                     "Classification = per output, mean stage 2 probability over the pass's event windows, against "
+                     "the output's validation threshold (contract event_classification rule).",
+                     "Few passes: read these as a check, not a precise rate."],
+           "reproduce": f".venv/Scripts/python.exe evaluate.py event-classes "
+                        f"{stage1_run.relative_to(dataset.HERE).as_posix()} "
+                        f"{stage2_run.relative_to(dataset.HERE).as_posix()}"}
+    return runs.save_json(stage2_run / "val_event_classification.json", out)
+
+
 CLOSE_T_OFF = [0.5, 0.7, 0.8, 0.9]   # plus t_on itself
 CLOSE_M = [1, 2, 3, 4, 5, 6]
 MAX_EVENT_S = 600.0                   # safety cap, not tuned (decided 2026-11-16)
@@ -426,12 +498,17 @@ def main() -> int:
     cr.add_argument("run_dir")
     cr.add_argument("--k", type=int, default=4)
     cr.add_argument("--n", type=int, default=5)
+    ec = sub.add_parser("event-classes", help="stage 2 classification per vessel pass on validation")
+    ec.add_argument("run_dir", help="stage 1 run")
+    ec.add_argument("stage2_run")
     args = ap.parse_args()
     run_dir = Path(args.run_dir).resolve()
     if args.cmd == "rescore-val":
         print(rescore_validation(run_dir))
     elif args.cmd == "rules":
         print(compare_rules_on_validation(run_dir))
+    elif args.cmd == "event-classes":
+        print(event_classification_on_validation(run_dir, Path(args.stage2_run).resolve()))
     elif args.cmd == "close-rules":
         print(compare_close_rules_on_validation(run_dir, args.k, args.n))
     else:

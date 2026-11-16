@@ -1,6 +1,13 @@
-"""Phase 6: export a selected run as a versioned KRAKEN model package (stage 1).
+"""Phase 6: export a selected run as a versioned KRAKEN model package (stage 1 or stage 2).
 
   .venv/Scripts/python.exe export.py results/runs/<run_id> --version 1.0.0 [--k 4 --n 5]
+  .venv/Scripts/python.exe export.py results/runs/<run_id> --version 1.1.0 --t-off 0.9387... --m 4  # + close rule
+  .venv/Scripts/python.exe export.py results/runs/<stage 2 run_id> --version 1.0.0     # a --task craft run
+
+A stage 2 package (kraken_package/stage2-v<version>/) holds classifier.onnx
+(waveform -> two probabilities, small craft and large craft present), its
+state_dict, contract.json (a threshold per output, the event classification
+rule), golden input/output, infer.py and SHA256SUMS. Otherwise as below.
 
 Writes kraken_package/stage1-v<version>/ (ignored by Git; ship it as a release):
 
@@ -65,11 +72,11 @@ def golden_input(window_samples: int = 96000, seed: int = 20261116) -> np.ndarra
     return np.stack(rows).astype(np.float32)
 
 
-def export_onnx(net: torch.nn.Module, path: Path, window_samples: int) -> None:
+def export_onnx(net: torch.nn.Module, path: Path, window_samples: int, output_name: str = "probability") -> None:
     wrapped = Probability(net).eval()
     example = torch.zeros(2, window_samples)
-    torch.onnx.export(wrapped, (example,), str(path), input_names=["waveform"], output_names=["probability"],
-                      dynamic_axes={"waveform": {0: "batch"}, "probability": {0: "batch"}},
+    torch.onnx.export(wrapped, (example,), str(path), input_names=["waveform"], output_names=[output_name],
+                      dynamic_axes={"waveform": {0: "batch"}, output_name: {0: "batch"}},
                       opset_version=OPSET, dynamo=False)
 
 
@@ -108,21 +115,41 @@ def cpu_timing(path: Path, window_samples: int, repeats: int = 20) -> dict:
     return out
 
 
-def write_package(net: torch.nn.Module, out: Path, run_id: str, checkpoint_sha256: str, threshold: float,
-                  k: int, n: int, version: str, window_samples: int = 96000, extra: dict | None = None) -> dict:
+def _input_spec(window_samples: int) -> dict:
+    return {
+        "recording_sample_rate": RECORDING_RATE,
+        "channel": 0,
+        "model_sample_rate": MODEL_RATE,
+        "resampler": "soxr, quality HQ (python-soxr 1.1.0), as in training; the node may stream with "
+                     "soxr.ResampleStream",
+        "window_samples": window_samples, "window_s": window_samples / MODEL_RATE,
+        "hop_samples": window_samples, "hop_s": window_samples / MODEL_RATE,
+        "dtype": "float32, full scale +-1.0",
+        "loudness": "normalized inside the model (RMS to -25 dBFS per window); do not normalize before",
+    }
+
+
+LIMITATIONS = [
+    "Trained on QiandaoEar22 (DigitalHyd SR-1 hydrophone, Qiandao Lake). KRAKEN uses an Aquarian AS-1; "
+    "no performance on AS-1 audio is claimed until the lake recordings are evaluated.",
+    "A tail shorter than one window at the end of a recording is not scored.",
+]
+
+
+def _start(out: Path, net: torch.nn.Module, model_file: str, output_name: str, window_samples: int,
+           meta: dict) -> tuple[Path, torch.nn.Module, float]:
+    """New package folder with the ONNX model (metadata set), its state_dict, golden input/output
+    (ONNX checked against PyTorch) and infer.py. Returns (onnx path, net, max abs difference)."""
     out = Path(out)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"{out} already exists; packages are never overwritten, use a new version")
     out.mkdir(parents=True, exist_ok=True)
     net = net.eval().cpu()
-
-    onnx_path = out / "detector.onnx"
-    export_onnx(net, onnx_path, window_samples)
-    _set_metadata(onnx_path, {"version": version, "stage": 1, "task": "vessel present",
-                              "input_sample_rate": MODEL_RATE, "window_samples": window_samples,
-                              "output": "probability", "source_run": run_id})
-    torch.save(net.state_dict(), out / "detector_state_dict.pt")
-
+    onnx_path = out / model_file
+    export_onnx(net, onnx_path, window_samples, output_name)
+    _set_metadata(onnx_path, {**meta, "input_sample_rate": MODEL_RATE, "window_samples": window_samples,
+                              "output": output_name})
+    torch.save(net.state_dict(), out / model_file.replace(".onnx", "_state_dict.pt"))
     x = golden_input(window_samples)
     with torch.no_grad():
         expected = Probability(net)(torch.from_numpy(x)).numpy().astype(np.float32)
@@ -133,8 +160,45 @@ def write_package(net: torch.nn.Module, out: Path, run_id: str, checkpoint_sha25
     np.save(out / "golden_input.npy", x)
     np.save(out / "golden_output.npy", expected)
     shutil.copy2(HERE / "infer.py", out / "infer.py")
+    return onnx_path, net, max_diff
 
+
+def _finish(out: Path, contract: dict) -> dict:
+    out = Path(out)
+    (out / "contract.json").write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
+    files = sorted(p.name for p in out.iterdir() if p.name != "SHA256SUMS")
+    (out / "SHA256SUMS").write_text("".join(f"{sha256_file(out / f)}  {f}\n" for f in files), encoding="utf-8")
+    return contract
+
+
+def _golden_and_parity(max_diff: float) -> dict:
+    return {"golden": {"input": "golden_input.npy", "output": "golden_output.npy", "tolerance": TOLERANCE,
+                       "note": "synthetic signals; ONNX Runtime output must match golden_output within tolerance"},
+            "parity": {"max_abs_diff": max_diff, "checked_with": "onnxruntime CPUExecutionProvider"},
+            "runtime": {"engine": "onnxruntime", "threads": 0}}
+
+
+def write_package(net: torch.nn.Module, out: Path, run_id: str, checkpoint_sha256: str, threshold: float,
+                  k: int, n: int, version: str, window_samples: int = 96000, extra: dict | None = None,
+                  event_close: dict | None = None) -> dict:
+    """Stage 1 package. event_close = {"t_off", "m", "max_event_s"} adds the SDD Table 2.5 close rule;
+    without it, an event is a run of alerting windows (package 1.0.0)."""
+    onnx_path, net, max_diff = _start(out, net, "detector.onnx", "probability", window_samples,
+                                      {"version": version, "stage": 1, "task": "vessel present", "source_run": run_id})
     logit = float(np.log(threshold / (1 - threshold)))
+    if event_close:
+        window_s = window_samples / MODEL_RATE
+        event = {"opens": "at the window where at least k of the last n windows, counted since the last close, "
+                          "score >= t_on",
+                 "t_on": threshold, "t_off": event_close["t_off"], "m": event_close["m"],
+                 "max_event_s": event_close["max_event_s"],
+                 "max_windows": int(event_close["max_event_s"] // window_s),
+                 "closes": "at the window that makes m windows in a row score < t_off, or at the event's "
+                           "max_windows-th window; the closing window is part of the event",
+                 "implementation": "infer.track_events (SDD Table 2.5)"}
+    else:
+        event = {"opens": "first alerting window", "closes": "first window that no longer alerts",
+                 "note": "a close rule with hysteresis (SDD Table 2.5: t_off for m windows) is not set yet"}
     contract = {
         "package": "kraken-stage1",
         "version": version,
@@ -142,17 +206,7 @@ def write_package(net: torch.nn.Module, out: Path, run_id: str, checkpoint_sha25
         "task": "vessel present in a 3 s window (stage 1 of 2; stage 2 classifies small or large craft)",
         "source_run": run_id,
         "checkpoint_sha256": checkpoint_sha256,
-        "input": {
-            "recording_sample_rate": RECORDING_RATE,
-            "channel": 0,
-            "model_sample_rate": MODEL_RATE,
-            "resampler": "soxr, quality HQ (python-soxr 1.1.0), as in training; the node may stream with "
-                         "soxr.ResampleStream",
-            "window_samples": window_samples, "window_s": window_samples / MODEL_RATE,
-            "hop_samples": window_samples, "hop_s": window_samples / MODEL_RATE,
-            "dtype": "float32, full scale +-1.0",
-            "loudness": "normalized inside the model (RMS to -25 dBFS per window); do not normalize before",
-        },
+        "input": _input_spec(window_samples),
         "model": {"file": "detector.onnx", "sha256": sha256_file(onnx_path), "opset": OPSET,
                   "input_name": "waveform", "input_shape": ["batch", window_samples],
                   "output_name": "probability", "output_shape": ["batch"],
@@ -161,51 +215,106 @@ def write_package(net: torch.nn.Module, out: Path, run_id: str, checkpoint_sha25
                      "threshold_from": "maximum balanced accuracy on the validation split (float32 scoring)"},
         "alert_rule": {"k": k, "n": n,
                        "rule": "alert when at least k of the last n windows score at or above the threshold"},
-        "event": {"opens": "first alerting window", "closes": "first window that no longer alerts",
-                  "note": "a close rule with hysteresis (SDD Table 2.5: t_off for m windows) is not set yet"},
-        "golden": {"input": "golden_input.npy", "output": "golden_output.npy", "tolerance": TOLERANCE,
-                   "note": "synthetic signals; ONNX Runtime output must match golden_output within tolerance"},
-        "parity": {"max_abs_diff": max_diff, "checked_with": "onnxruntime CPUExecutionProvider"},
-        "runtime": {"engine": "onnxruntime", "threads": 0},
-        "limitations": [
-            "Trained on QiandaoEar22 (DigitalHyd SR-1 hydrophone, Qiandao Lake). KRAKEN uses an Aquarian AS-1; "
-            "no performance on AS-1 audio is claimed until the lake recordings are evaluated.",
-            "A tail shorter than one window at the end of a recording is not scored.",
-        ],
+        "event": event,
+        **_golden_and_parity(max_diff),
+        "limitations": list(LIMITATIONS),
         **(extra or {}),
     }
-    (out / "contract.json").write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
-    files = sorted(p.name for p in out.iterdir() if p.name != "SHA256SUMS")
-    (out / "SHA256SUMS").write_text("".join(f"{sha256_file(out / f)}  {f}\n" for f in files), encoding="utf-8")
-    return contract
+    return _finish(out, contract)
+
+
+def write_stage2_package(net: torch.nn.Module, out: Path, run_id: str, checkpoint_sha256: str,
+                         thresholds: dict, version: str, window_samples: int = 96000,
+                         extra: dict | None = None) -> dict:
+    """Stage 2 package: two independent outputs (small craft, large craft present), one threshold each."""
+    names = list(thresholds)
+    onnx_path, net, max_diff = _start(out, net, "classifier.onnx", "probabilities", window_samples,
+                                      {"version": version, "stage": 2, "task": "small craft present, large craft "
+                                       "present", "outputs": ",".join(names), "source_run": run_id})
+    meaning = {"small_craft": "small craft present: powered watercraft roughly under 12 m (speedboats, fishing "
+                              "boats, small patrol boats, ...)",
+               "large_craft": "large craft present: ferries, tour and passenger boats, work boats, cargo ships"}
+    contract = {
+        "package": "kraken-stage2",
+        "version": version,
+        "stage": 2,
+        "task": "two independent yes/no outputs per 3 s window, small craft present? and large craft present?; "
+                "run only on windows inside an open stage 1 event; both can be yes",
+        "source_run": run_id,
+        "checkpoint_sha256": checkpoint_sha256,
+        "input": _input_spec(window_samples),
+        "model": {"file": "classifier.onnx", "sha256": sha256_file(onnx_path), "opset": OPSET,
+                  "input_name": "waveform", "input_shape": ["batch", window_samples],
+                  "output_name": "probabilities", "output_shape": ["batch", len(names)], "outputs": names,
+                  "pytorch_weights": f"classifier_state_dict.pt (model.VesselDetector(outputs={len(names)}))"},
+        "outputs": [{"name": nm, "index": i, "meaning": meaning.get(nm, nm), "threshold": float(t),
+                     "threshold_logit": float(np.log(t / (1 - t))),
+                     "threshold_from": "maximum balanced accuracy on the validation split, unmasked clips "
+                                       "(float32 scoring)"} for i, (nm, t) in enumerate(thresholds.items())],
+        "event_classification": {
+            "rule": "for each output, the mean of its probabilities over the event's windows so far; yes when "
+                    "that mean >= the output's threshold",
+            "updates": "every window while the event is open; the last update is the event's classification",
+            "requires": "a stage 1 package with the same input (rate, window, hop)"},
+        **_golden_and_parity(max_diff),
+        "limitations": list(LIMITATIONS) + [
+            "Labels come from QiandaoEar22 vessel names, not measured lengths; named ships are taken as large "
+            "craft. Counting vessels is out of scope (one hydrophone)."],
+        **(extra or {}),
+    }
+    return _finish(out, contract)
+
+
+def _is_stage2(rec: dict) -> bool:
+    return rec.get("data", {}).get("task") == "craft"
 
 
 def validation_parity(run_dir: Path, version: str) -> Path:
     """Score the cached validation windows with the package's ONNX model and compare with the run's
-    float32 PyTorch validation scores (val_scores_fp32.csv). Validation only; test is not touched."""
+    float32 PyTorch validation scores (stage 1: val_scores_fp32.csv; stage 2: val_scores.csv).
+    Validation only; test is not touched."""
     import pandas as pd
     import dataset
     import infer
     import runs
     run_dir = Path(run_dir)
-    pkg = PACKAGE_ROOT / f"stage1-v{version}"
+    rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
+    stage = 2 if _is_stage2(rec) else 1
+    pkg = PACKAGE_ROOT / f"stage{stage}-v{version}"
     contract, session = infer.load(pkg)
-    cache = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, "val")
+    if stage == 2:
+        import stage2
+        cache = stage2.view("val", "craft")
+        index = np.load(cache["index"])
+    else:
+        cache = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, "val")
+        index = None
     waves = np.load(cache["waves"], mmap_mode="r")
-    onnx_scores = np.concatenate([infer.score(session, contract, np.ascontiguousarray(waves[i:i + 64]))
-                                  for i in range(0, len(waves), 64)])
-    ref = pd.read_csv(run_dir / "val_scores_fp32.csv")["score"].to_numpy(np.float32)
+    rows = np.arange(len(waves)) if index is None else index
+    onnx_scores = np.concatenate([infer.score(session, contract, np.ascontiguousarray(waves[rows[i:i + 64]]))
+                                  for i in range(0, len(rows), 64)])
+    table = pd.read_csv(run_dir / ("val_scores.csv" if stage == 2 else "val_scores_fp32.csv"))
+    if stage == 2:
+        names = contract["model"]["outputs"]
+        ref = table[[f"score_{n}" for n in names]].to_numpy(np.float32)
+        labels = table[[f"label_{n}" for n in names]].to_numpy()
+        thr = np.array([o["threshold"] for o in contract["outputs"]], np.float32)
+        graded = labels >= 0
+        flips = {n: int(np.sum(((onnx_scores[:, j] >= thr[j]) != (ref[:, j] >= thr[j])) & graded[:, j]))
+                 for j, n in enumerate(names)}
+    else:
+        ref = table["score"].to_numpy(np.float32)
+        thr = contract["decision"]["threshold"]
+        flips = int(np.sum((onnx_scores >= thr) != (ref >= thr)))
     diff = np.abs(onnx_scores - ref)
-    thr = contract["decision"]["threshold"]
-    flips = int(np.sum((onnx_scores >= thr) != (ref >= thr)))
-    out = {"made_at": runs.now_iso(), "package": f"kraken_package/stage1-v{version}",
+    out = {"made_at": runs.now_iso(), "package": f"kraken_package/stage{stage}-v{version}",
            "model_sha256": contract["model"]["sha256"], "windows": int(len(ref)),
            "max_abs_diff": float(diff.max()), "mean_abs_diff": float(diff.mean()),
            "decisions_changed_at_threshold": flips,
-           "compared_with": "val_scores_fp32.csv (PyTorch, float32, GPU)",
+           "compared_with": ("val_scores.csv" if stage == 2 else "val_scores_fp32.csv") + " (PyTorch, float32, GPU)",
            "reproduce": f".venv/Scripts/python.exe export.py {run_dir.relative_to(HERE).as_posix()} "
                         f"--version {version} --check-val"}
-    return runs.save_json(run_dir / f"export_stage1_v{version}_val_parity.json", out)
+    return runs.save_json(run_dir / f"export_stage{stage}_v{version}_val_parity.json", out)
 
 
 def main() -> int:
@@ -217,6 +326,9 @@ def main() -> int:
     ap.add_argument("--version", required=True)
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--n", type=int, default=5)
+    ap.add_argument("--t-off", type=float, default=None, help="stage 1: event close threshold (SDD Table 2.5)")
+    ap.add_argument("--m", type=int, default=None, help="stage 1: windows in a row below t_off that close an event")
+    ap.add_argument("--max-event-s", type=float, default=600.0, help="stage 1: longest event before it closes")
     ap.add_argument("--check-val", action="store_true", help="compare the existing package with validation scores")
     args = ap.parse_args()
     run_dir = Path(args.run_dir).resolve()
@@ -225,29 +337,52 @@ def main() -> int:
         print(path.read_text(encoding="utf-8"))
         return 0
     rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
-    sel = json.loads((run_dir / "selection_fp32.json").read_text(encoding="utf-8"))
+    rid = rec["run_id"]
     ckpt = HERE / rec["selection"]["checkpoint"]
     sha = model_mod.sha256_file(ckpt)
     if sha != rec["selection"]["checkpoint_sha256"]:
         raise ValueError(f"{ckpt}: SHA-256 {sha} does not match the run record")
-    net = model_mod.VesselDetector()
-    net.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
-    out = PACKAGE_ROOT / f"stage1-v{args.version}"
-    extra = {"evidence": {
-        "run_record": f"results/runs/{rec['run_id']}/record.json",
-        "threshold_record": f"results/runs/{rec['run_id']}/selection_fp32.json",
-        "test_record": f"results/runs/{rec['run_id']}/test_evaluation.json",
-        "alert_rule_record": f"results/runs/{rec['run_id']}/val_alert_rules.json"}}
-    contract = write_package(net, out, rec["run_id"], sha, sel["threshold"], args.k, args.n, args.version,
-                             window_samples=dataset.CLIP_SAMPLES, extra=extra)
-    timing = cpu_timing(out / "detector.onnx", dataset.CLIP_SAMPLES)
+    if _is_stage2(rec):
+        names = rec["data"]["outputs"]
+        net = model_mod.VesselDetector(outputs=len(names))
+        net.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
+        out = PACKAGE_ROOT / f"stage2-v{args.version}"
+        extra = {"evidence": {
+            "run_record": f"results/runs/{rid}/record.json",
+            "label_record": rec["data"]["stage2_labels"],
+            "validation_breakdown": f"results/runs/{rid}/val_craft_breakdown.json",
+            "test_record": f"results/runs/{rid}/test_craft_evaluation.json"}}
+        contract = write_stage2_package(net, out, rid, sha, {n: rec["selection"]["threshold"][n] for n in names},
+                                        args.version, window_samples=dataset.CLIP_SAMPLES, extra=extra)
+        model_file, cli = "classifier.onnx", ""
+    else:
+        sel = json.loads((run_dir / "selection_fp32.json").read_text(encoding="utf-8"))
+        net = model_mod.VesselDetector()
+        net.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
+        out = PACKAGE_ROOT / f"stage1-v{args.version}"
+        extra = {"evidence": {
+            "run_record": f"results/runs/{rid}/record.json",
+            "threshold_record": f"results/runs/{rid}/selection_fp32.json",
+            "test_record": f"results/runs/{rid}/test_evaluation.json",
+            "alert_rule_record": f"results/runs/{rid}/val_alert_rules.json",
+            **({"close_rule_record": f"results/runs/{rid}/val_close_rules.json"} if args.t_off is not None else {})}}
+        close = ({"t_off": args.t_off, "m": args.m, "max_event_s": args.max_event_s}
+                 if args.t_off is not None else None)
+        if (args.t_off is None) != (args.m is None):
+            raise SystemExit("--t-off and --m go together")
+        contract = write_package(net, out, rid, sha, sel["threshold"], args.k, args.n, args.version,
+                                 window_samples=dataset.CLIP_SAMPLES, extra=extra, event_close=close)
+        model_file = "detector.onnx"
+        cli = f" --k {args.k} --n {args.n}" + (f" --t-off {args.t_off!r} --m {args.m} --max-event-s {args.max_event_s}"
+                                                if close else "")
+    timing = cpu_timing(out / model_file, dataset.CLIP_SAMPLES)
     record = {"made_at": runs.now_iso(), "env": runs.envinfo.collect_env(), "package": str(out.relative_to(HERE)),
               "contract": contract, "sha256sums": (out / "SHA256SUMS").read_text(encoding="utf-8").splitlines(),
               "laptop_cpu_seconds_per_window": timing,
               "note": "timing is on the training laptop's CPU, not a Raspberry Pi 4",
               "reproduce": f".venv/Scripts/python.exe export.py {run_dir.relative_to(HERE).as_posix()} "
-                           f"--version {args.version} --k {args.k} --n {args.n}"}
-    path = runs.save_json(run_dir / f"export_stage1_v{args.version}.json", record)
+                           f"--version {args.version}{cli}"}
+    path = runs.save_json(run_dir / f"export_stage{contract['stage']}_v{args.version}.json", record)
     print(json.dumps({"package": record["package"], "parity_max_abs_diff": contract["parity"]["max_abs_diff"],
                       "timing": timing}, indent=1))
     print(path)

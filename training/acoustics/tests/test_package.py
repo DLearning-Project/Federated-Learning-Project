@@ -103,3 +103,90 @@ def test_infer_refuses_a_tampered_model(tmp_path):
         f.write(b"x")
     with pytest.raises(ValueError, match="SHA-256"):
         infer.load(out)
+
+
+# --- stage 1 with the close rule, stage 2 package, and infer.py running both -----------------
+
+CLOSE = {"t_off": 0.9, "m": 1, "max_event_s": 600.0}
+
+
+def _stage1_with_close(tmp_path, close=CLOSE):
+    out = tmp_path / "s1"
+    export.write_package(_Tiny(), out, run_id="unit", checkpoint_sha256="0" * 64, threshold=0.9,
+                         k=2, n=3, window_samples=1000, version="0.0.2", event_close=close)
+    return out
+
+
+class _Tiny2(torch.nn.Module):
+    """Stands in for VesselDetector(outputs=2): loud windows -> small craft yes, large craft no."""
+    def forward(self, x):
+        z = x[:, :1000].mean(dim=1) * 50
+        return torch.stack([z, -z], dim=1)
+
+
+def _stage2(tmp_path):
+    out = tmp_path / "s2"
+    export.write_stage2_package(_Tiny2(), out, run_id="unit2", checkpoint_sha256="1" * 64,
+                                thresholds={"small_craft": 0.5, "large_craft": 0.5}, version="0.0.1",
+                                window_samples=1000)
+    return out
+
+
+def _wav(tmp_path, pattern):
+    sr = 48000
+    loud = np.full(int(sr * 1000 / 32000), 0.5, np.float32)
+    audio = np.concatenate([loud if c == "L" else np.zeros_like(loud) for c in pattern])
+    wav = tmp_path / "rec.wav"
+    sf.write(wav, audio, sr, subtype="FLOAT")
+    return wav
+
+
+def test_stage1_contract_carries_the_close_rule(tmp_path):
+    c = json.loads((_stage1_with_close(tmp_path) / "contract.json").read_text(encoding="utf-8"))
+    assert c["event"]["t_on"] == 0.9 and c["event"]["t_off"] == 0.9 and c["event"]["m"] == 1
+    assert c["event"]["max_event_s"] == 600.0 and c["event"]["max_windows"] == int(600 / (1000 / 32000))
+
+
+def test_infer_uses_the_close_rule_when_the_contract_has_one(tmp_path):
+    out = _stage1_with_close(tmp_path)
+    csv_path = tmp_path / "s.csv"
+    infer.run(out, _wav(tmp_path, "QLLQQL"), csv_path)
+    rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
+    assert [r["event"] for r in rows] == ["0", "0", "1", "1", "0", "0"]  # closes at the first window < t_off
+
+
+def test_stage2_package_has_two_outputs_and_thresholds(tmp_path):
+    out = _stage2(tmp_path)
+    c = json.loads((out / "contract.json").read_text(encoding="utf-8"))
+    assert c["stage"] == 2 and c["model"]["file"] == "classifier.onnx"
+    assert [o["name"] for o in c["outputs"]] == ["small_craft", "large_craft"]
+    assert c["outputs"][0]["threshold"] == 0.5 and c["model"]["output_shape"] == ["batch", 2]
+    assert np.load(out / "golden_output.npy").shape == (len(export.golden_input(1000)), 2)
+    assert c["parity"]["max_abs_diff"] <= c["golden"]["tolerance"]
+    sums = dict(line.split()[::-1] for line in (out / "SHA256SUMS").read_text().splitlines())
+    assert sums["classifier.onnx"] == export.sha256_file(out / "classifier.onnx") and "infer.py" in sums
+
+
+def test_infer_runs_stage2_only_inside_events_with_a_running_mean(tmp_path):
+    s1, s2 = _stage1_with_close(tmp_path), _stage2(tmp_path)
+    csv_path = tmp_path / "s.csv"
+    summary = infer.run(s1, _wav(tmp_path, "QLLQQL"), csv_path, stage2=s2)
+    rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
+    assert [r["score_small_craft"] == "" for r in rows] == [True, True, False, False, True, True]
+    # window 2 (loud): small ~1, large ~0; window 3 (silent): 0.5 each -> running means 0.75 / 0.25
+    assert float(rows[3]["mean_small_craft"]) == pytest.approx(0.75, abs=1e-3)
+    assert [r["small_craft"] for r in rows] == ["", "", "1", "1", "", ""]
+    assert [r["large_craft"] for r in rows] == ["", "", "0", "0", "", ""]
+    ev = summary["event_list"]
+    assert len(ev) == 1 and ev[0]["windows"] == 2 and ev[0]["small_craft"] == 1 and ev[0]["large_craft"] == 0
+    assert summary["stage2_package_version"] == "0.0.1"
+
+
+def test_infer_refuses_a_stage2_package_with_other_windows(tmp_path):
+    s1 = _stage1_with_close(tmp_path)
+    s2 = tmp_path / "s2"
+    export.write_stage2_package(_Tiny2(), s2, run_id="u", checkpoint_sha256="1" * 64,
+                                thresholds={"small_craft": 0.5, "large_craft": 0.5}, version="0.0.1",
+                                window_samples=2000)
+    with pytest.raises(ValueError, match="window"):
+        infer.run(s1, _wav(tmp_path, "QLLQ"), tmp_path / "s.csv", stage2=s2)

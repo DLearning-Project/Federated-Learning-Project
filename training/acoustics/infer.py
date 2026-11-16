@@ -1,6 +1,7 @@
-"""Score a recording offline with a KRAKEN model package (stage 1: vessel present?).
+"""Score a recording offline with KRAKEN model packages (stage 1, optionally stage 2).
 
-  python infer.py <recording.wav|.flac> [--package DIR] [--out scores.csv] [--start-utc 2026-11-22T17:00:00Z]
+  python infer.py <recording.wav|.flac> [--package DIR] [--stage2 DIR] [--out scores.csv]
+                  [--start-utc 2026-11-22T17:00:00Z]
 
 Standalone: needs only numpy, soundfile, soxr and onnxruntime, and the package
 folder (detector.onnx + contract.json + SHA256SUMS). It is copied into every
@@ -13,10 +14,18 @@ Steps, all set by contract.json:
   3. cut full windows (3 s, hop 3 s; a shorter tail is dropped);
   4. score each window (probability a vessel is present);
   5. above = score >= threshold; alert = at least k of the last n windows
-     above; each run of alert windows is one event.
+     above. Events: if the contract has a close rule (t_off, m, max_event_s;
+     package 1.1.0 on), track_events (SDD Table 2.5); otherwise each run of
+     alert windows is one event (package 1.0.0).
+  6. with --stage2 (a stage 2 package): score each window inside an event for
+     small craft and large craft present; per output, the running mean over
+     the event's windows so far against that output's threshold is the
+     event's classification (the last window gives the final one).
 
 Writes one CSV row per window: window, start_s, end_s, [start_utc], score,
-above, alert, event (0 = no event, else the event number).
+above, alert, event (0 = no event, else the event number), and with --stage2:
+score_<output>, mean_<output>, <output> (blank outside events). The printed
+summary lists every event (start, end, windows, classification).
 """
 from __future__ import annotations
 
@@ -133,44 +142,100 @@ def _utc(start: datetime, seconds: float) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%S.") + f"{t.microsecond // 1000:03d}Z"
 
 
+_SAME_INPUT = ("model_sample_rate", "window_samples", "hop_samples")
+
+
+def classify_events(events: np.ndarray, probs: np.ndarray, thresholds: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Running mean of each output's probabilities over each event's windows so far, and yes/no
+    (mean >= threshold). probs: (windows, outputs), used only where events > 0."""
+    means = np.full(probs.shape, np.nan)
+    for e in np.unique(events[events > 0]):
+        idx = np.flatnonzero(events == e)
+        means[idx] = np.cumsum(probs[idx], axis=0) / np.arange(1, len(idx) + 1)[:, None]
+    return means, means >= thresholds[None, :]
+
+
 def run(package: Path, recording: Path, out_csv: Path, start_utc: str | None = None,
-        channel: int | None = None) -> dict:
+        channel: int | None = None, stage2: Path | None = None) -> dict:
     contract, session = load(package)
     inp = contract["input"]
+    c2 = sess2 = None
+    if stage2 is not None:
+        c2, sess2 = load(stage2)
+        if any(c2["input"][key] != inp[key] for key in _SAME_INPUT):
+            raise ValueError(f"the stage 2 package uses other windows or rate than stage 1 ({_SAME_INPUT})")
     x, sr = read_channel(recording, inp["channel"] if channel is None else channel)
     x = to_model_rate(x, sr, inp["model_sample_rate"])
     wins = windows(x, inp["window_samples"], inp["hop_samples"])
     s = score(session, contract, wins)
-    above = s >= contract["decision"]["threshold"]
+    threshold = contract["decision"]["threshold"]
+    above = s >= threshold
     rule = contract["alert_rule"]
     alerts = alerts_k_of_n(above, rule["k"], rule["n"])
-    events = event_ids(alerts)
+    ev = contract.get("event", {})
+    if "t_off" in ev:
+        events = track_events(s, threshold, rule["k"], rule["n"], ev["t_off"], ev["m"], ev["max_windows"])
+    else:
+        events = event_ids(alerts)
+    names: list[str] = []
+    if c2 is not None:
+        names = [o["name"] for o in c2["outputs"]]
+        thr2 = np.array([o["threshold"] for o in c2["outputs"]], float)
+        probs = np.full((len(s), len(names)), np.nan)
+        inside = np.flatnonzero(events > 0)
+        if len(inside):
+            probs[inside] = score(sess2, c2, np.ascontiguousarray(wins[inside]))
+        means, yes = classify_events(events, probs, thr2)
     start = datetime.fromisoformat(start_utc.replace("Z", "+00:00")).astimezone(timezone.utc) if start_utc else None
     rate, hop, size = inp["model_sample_rate"], inp["hop_samples"], inp["window_samples"]
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["window", "start_s", "end_s"] + (["start_utc"] if start else []) +
-                   ["score", "above", "alert", "event"])
+                   ["score", "above", "alert", "event"] +
+                   [f"score_{n}" for n in names] + [f"mean_{n}" for n in names] + names)
         for i in range(len(s)):
             t0, t1 = i * hop / rate, (i * hop + size) / rate
-            w.writerow([i, f"{t0:.3f}", f"{t1:.3f}"] + ([_utc(start, t0)] if start else []) +
-                       [f"{float(s[i]):.9g}", int(above[i]), int(alerts[i]), int(events[i])])
-    return {"recording": str(recording), "input_sample_rate": sr, "seconds": len(x) / rate,
-            "windows": int(len(s)), "windows_above": int(above.sum()), "events": int(events.max(initial=0)),
-            "package_version": contract["version"], "csv": str(out_csv)}
+            row = [i, f"{t0:.3f}", f"{t1:.3f}"] + ([_utc(start, t0)] if start else []) + \
+                  [f"{float(s[i]):.9g}", int(above[i]), int(alerts[i]), int(events[i])]
+            if names:
+                if events[i] > 0:
+                    row += [f"{float(v):.9g}" for v in probs[i]] + [f"{float(v):.9g}" for v in means[i]] + \
+                           [int(v) for v in yes[i]]
+                else:
+                    row += [""] * (3 * len(names))
+            w.writerow(row)
+    event_list = []
+    for e in np.unique(events[events > 0]):
+        idx = np.flatnonzero(events == e)
+        item = {"event": int(e), "start_s": float(idx[0] * hop / rate),
+                "end_s": float((idx[-1] * hop + size) / rate), "windows": int(len(idx))}
+        if start:
+            item["start_utc"] = _utc(start, item["start_s"])
+        for j, n in enumerate(names):
+            item[f"mean_{n}"] = float(means[idx[-1], j])
+            item[n] = int(yes[idx[-1], j])
+        event_list.append(item)
+    out = {"recording": str(recording), "input_sample_rate": sr, "seconds": len(x) / rate,
+           "windows": int(len(s)), "windows_above": int(above.sum()), "events": int(len(event_list)),
+           "package_version": contract["version"], "csv": str(out_csv), "event_list": event_list}
+    if c2 is not None:
+        out["stage2_package_version"] = c2["version"]
+    return out
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Score a recording with a KRAKEN stage 1 package")
+    ap = argparse.ArgumentParser(description="Score a recording with KRAKEN packages (stage 1, optional stage 2)")
     ap.add_argument("recording")
-    ap.add_argument("--package", default=str(HERE), help="package folder (default: this file's folder)")
+    ap.add_argument("--package", default=str(HERE), help="stage 1 package folder (default: this file's folder)")
+    ap.add_argument("--stage2", default=None, help="stage 2 package folder: classify each event")
     ap.add_argument("--out", default=None, help="CSV path (default: <recording>.scores.csv)")
     ap.add_argument("--start-utc", default=None, help="UTC time of the first sample, e.g. 2026-11-22T17:00:00Z")
     ap.add_argument("--channel", type=int, default=None, help="override the contract's channel")
     args = ap.parse_args()
     rec = Path(args.recording)
     out = Path(args.out) if args.out else rec.with_suffix(rec.suffix + ".scores.csv")
-    print(json.dumps(run(Path(args.package), rec, out, args.start_utc, args.channel), indent=1))
+    print(json.dumps(run(Path(args.package), rec, out, args.start_utc, args.channel,
+                         Path(args.stage2) if args.stage2 else None), indent=1))
     return 0
 
 

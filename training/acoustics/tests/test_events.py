@@ -68,3 +68,20 @@ def test_close_rule_metrics_count_splits_false_events_and_close_delay(monkeypatc
     assert r["synthetic_close_s"]["median"] == pytest.approx(6.0)
     r4 = evaluate.close_rule_metrics(t, T_ON, k=2, n=2, t_off=0.5, m=4, max_windows=200)
     assert r4["passes_split"] == 0 and r4["synthetic_close_s"]["median"] == pytest.approx(12.0)
+
+
+def test_event_classification_per_pass_uses_the_running_mean_over_event_windows(monkeypatch):
+    t1 = _table()
+    monkeypatch.setattr(evaluate, "_pass_groups", lambda df: [
+        g.reset_index(drop=True) for _, g in df[df["label"] == 1].groupby(df["clip_id"].str[:15], sort=True)])
+    ves = t1[t1["label"] == 1]
+    # stage 2 scores: pass 1 small high, large low; pass 2 small low; labels: pass 1 small, pass 2 large
+    first = ves["clip_id"].str.startswith("20210101_000000")
+    t2 = pd.DataFrame({"clip_id": ves["clip_id"], "offset_s": ves["offset_s"],
+                       "label_small_craft": np.where(first, 1, 0), "label_large_craft": np.where(first, 0, 1),
+                       "score_small_craft": np.where(first, 0.9, 0.2), "score_large_craft": np.where(first, 0.1, 0.7)})
+    out = evaluate.event_classification(t1, t2, T_ON, 2, 2, 0.5, 4, 200, {"small_craft": 0.5, "large_craft": 0.5})
+    assert out["passes"] == 2 and out["passes_with_event"] == 2
+    assert out["small_craft"]["all"]["yes"] == {"passes": 1, "correct": 1}
+    assert out["small_craft"]["all"]["no"] == {"passes": 1, "correct": 1}
+    assert out["large_craft"]["single_vessel"]["yes"] == {"passes": 1, "correct": 1}
