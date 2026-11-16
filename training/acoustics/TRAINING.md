@@ -496,6 +496,24 @@ new decoding). Record: `results/stage2_labels.json`.
 - The split is our 30-minute-block split, not the paper's, which appears to be
   per clip and would put neighbouring clips of one pass in train and test.
 
+**Stage 2 run 1 (2026-11-16, single output, validation only).** Run
+`20261116-170126_stage2_lr3e-5_ls0.1`, run 2 settings, `--task motorboat`.
+Validation balanced accuracy 0.682 overall, 0.878 on single-vessel clips; motorboat
+clips with a closer large ship 0.492 (`val_stage2_breakdown.json`). Not test
+evaluated: the "motorboat if present" label asks the model to hear a faint small
+craft under a loud ship.
+
+**Next (decided 2026-11-16): two outputs.** Stage 2 becomes two independent
+yes/no outputs per window, "small craft present?" and "large craft present?",
+each with its own threshold chosen on validation, so a clip with both gets
+both. Small craft = roughly under 12 m (speedboats, ski/wake boats, fishing
+boats, pontoons, jet skis, small patrol boats); large craft = ferries, tour and
+passenger boats, work boats, cargo ships. 12 m is a guide for labelling field
+recordings, not a hard line. Counting vessels is out of scope (one hydrophone;
+C2 fuses the three nodes). Then: event close rule on validation, one test
+evaluation (all clips and single-vessel clips), `stage2-v1.0.0` package,
+`infer.py` running both stages, GitHub release for the KRAKEN repo.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
