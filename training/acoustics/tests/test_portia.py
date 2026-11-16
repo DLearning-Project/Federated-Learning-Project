@@ -86,3 +86,64 @@ def test_breakdown_reports_large_craft_recall_by_class_ship_and_distance(tmp_pat
     assert out["by_class"]["cargo"]["accuracy"] == 0.5 and out["by_class"]["tug"]["accuracy"] == 1.0
     assert out["by_ship"]["1"]["accuracy"] == 0.5 and out["ships"] == 2
     assert out["by_distance_km"]["0.5-1.0"]["clips"] == 2
+
+
+# --- fetching single members of the split archive by byte range ---------------------------
+
+def _zip_bytes(members: dict, force_zip64: bool = False) -> bytes:
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        z.writestr("audio/", b"")
+        for name, data in members.items():
+            with z.open(name, "w", force_zip64=force_zip64) as f:
+                f.write(data)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("force_zip64", [False, True])
+def test_central_directory_lists_members_with_offsets_and_crc(force_zip64):
+    import zlib
+    data = {"audio/a.wav": b"A" * 5000, "audio/b.wav": bytes(range(256)) * 40}
+    raw = _zip_bytes(data, force_zip64)
+    cd_off, cd_size = portia.find_central_directory(raw[-65536:], len(raw))
+    entries = portia.parse_central_directory(raw[cd_off:cd_off + cd_size])
+    assert set(entries) == {"a.wav", "b.wav"}  # directories are skipped, keyed by base name
+    e = entries["b.wav"]
+    assert e["disk"] == 0 and e["crc"] == zlib.crc32(data["audio/b.wav"]) and e["usize"] == 10240
+
+
+def test_read_range_crosses_part_boundaries():
+    blob = bytes(range(256)) * 4
+    parts = [blob[:100], blob[100:700], blob[700:]]
+    reader = portia.PartReader([len(p) for p in parts], lambda i, a, b: parts[i][a:b + 1])
+    assert reader.read(0, 95, 10) == blob[95:105]          # disk 0 offset 95 runs into part 1
+    assert reader.read(1, 650, 120) == blob[750:870]       # disk 1 offset 650 runs into part 2
+    assert reader.read(2, 0, 5) == blob[700:705]
+
+
+def test_fetch_member_unpacks_and_checks_crc_across_parts(tmp_path):
+    data = {"audio/a.wav": b"A" * 5000, "audio/b.wav": bytes(range(256)) * 40}
+    raw = _zip_bytes(data)
+    cd_off, cd_size = portia.find_central_directory(raw[-65536:], len(raw))
+    entries = portia.parse_central_directory(raw[cd_off:cd_off + cd_size])
+    cut = entries["b.wav"]["offset"] + 20          # split inside b.wav's local header
+    parts = [raw[:cut], raw[cut:]]
+    reader = portia.PartReader([len(p) for p in parts], lambda i, a, b: parts[i][a:b + 1])
+    out = portia.fetch_member(reader, entries["b.wav"], tmp_path / "b.wav")
+    assert out.read_bytes() == data["audio/b.wav"]
+    bad = {**entries["a.wav"], "crc": entries["a.wav"]["crc"] ^ 1}
+    with pytest.raises(ValueError, match="CRC"):
+        portia.fetch_member(reader, bad, tmp_path / "a.wav")
+    assert not (tmp_path / "a.wav").exists()
+
+
+def test_channel_check_counts_clipped_samples_per_channel(tmp_path):
+    x = np.zeros((96000, 4), np.float32)
+    x[:960, 0] = 1.0       # 1% clipped on channel 0
+    x[:, 2] = 0.1
+    sf.write(tmp_path / "w.wav", x, 32000, subtype="FLOAT")
+    rows = portia.channel_stats(tmp_path / "w.wav")
+    assert rows[0]["clip_share"] == pytest.approx(0.01) and rows[2]["clip_share"] == 0.0
+    assert rows[2]["rms_dbfs"] == pytest.approx(-20.0, abs=0.01) and set(rows) == {0, 2, 3}

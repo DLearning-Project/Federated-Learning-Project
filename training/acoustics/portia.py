@@ -2,7 +2,9 @@
 
   .venv/Scripts/python.exe portia.py survey     # why PORTIA's own split is not used -> results/portia_survey.json
   .venv/Scripts/python.exe portia.py select     # choose windows, split by ship -> results/portia_selection.*
-  .venv/Scripts/python.exe portia.py extract    # pull the chosen WAVs out of the split archive (7-Zip)
+  .venv/Scripts/python.exe portia.py fetch-selected   # only the chosen WAVs (~3.4 GB) by HTTP byte range; resumes
+  .venv/Scripts/python.exe portia.py channels   # clipping per hydrophone channel -> results/portia_channels.json
+  .venv/Scripts/python.exe portia.py extract    # or: from the full downloaded archive (7-Zip)
   .venv/Scripts/python.exe portia.py cache      # channel 0 into float32 caches + craft labels per split
   .venv/Scripts/python.exe portia.py breakdown <run_dir>   # large-craft recall on PORTIA val rows of a craft_portia run
   .venv/Scripts/python.exe portia.py score-run <run_dir>   # score any two-output run on PORTIA val (e.g. run 2)
@@ -22,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -117,6 +120,192 @@ def read_window(path: Path) -> np.ndarray:
     if len(x) != SAMPLES:
         raise ValueError(f"{path}: {len(x)} samples, expected {SAMPLES}")
     return np.ascontiguousarray(x[:, CHANNEL])
+
+
+# --- fetching only the selected members of the split archive (HTTP byte ranges) ----------------
+# The audio is one zip split into PORTIA_audio.z01 ... .z06 (disks 0-5) and .zip (disk 6, which holds
+# the central directory). Zenodo serves byte ranges, so each selected WAV is read from its disk at its
+# local-header offset, inflated and checked against the CRC-32 in the central directory. Finished
+# files are kept, so an interrupted fetch resumes where it stopped.
+
+def find_central_directory(tail: bytes, total_size: int) -> tuple[int, int]:
+    """(offset, size) of the central directory within the last part, from the part's last bytes."""
+    i = tail.rfind(b"PK\x05\x06")
+    if i < 0:
+        raise ValueError("no end-of-central-directory record in the last bytes")
+    _, _, _, _, _, cd_size, cd_off, _ = struct.unpack("<4s4H2LH", tail[i:i + 22])
+    if cd_off == 0xFFFFFFFF or cd_size == 0xFFFFFFFF:
+        k = tail.rfind(b"PK\x06\x06")
+        if k < 0:
+            raise ValueError("zip64 end record not found in the last bytes")
+        z = struct.unpack("<4sQ2H2L4Q", tail[k:k + 56])
+        cd_size, cd_off = z[8], z[9]
+    return int(cd_off), int(cd_size)
+
+
+def parse_central_directory(cd: bytes) -> dict:
+    """base name -> {name, method, csize, usize, disk, offset, crc}; directories skipped."""
+    out, p = {}, 0
+    while p < len(cd):
+        (sig, _vm, _vn, _fl, method, _t, _d, crc, csize, usize, nlen, xlen, clen, disk, _ia, _ea,
+         loff) = struct.unpack("<4s6H3L5H2L", cd[p:p + 46])
+        if sig != b"PK\x01\x02":
+            raise ValueError(f"bad central directory entry at {p}")
+        name = cd[p + 46:p + 46 + nlen].decode("utf-8")
+        extra = cd[p + 46 + nlen:p + 46 + nlen + xlen]
+        q = 0
+        while q + 4 <= len(extra):
+            hid, hlen = struct.unpack("<2H", extra[q:q + 4])
+            if hid == 1:  # zip64 fields, present only for the values set to their maximum, in this order
+                vals, r = extra[q + 4:q + 4 + hlen], 0
+                if usize == 0xFFFFFFFF:
+                    usize = struct.unpack("<Q", vals[r:r + 8])[0]; r += 8
+                if csize == 0xFFFFFFFF:
+                    csize = struct.unpack("<Q", vals[r:r + 8])[0]; r += 8
+                if loff == 0xFFFFFFFF:
+                    loff = struct.unpack("<Q", vals[r:r + 8])[0]; r += 8
+                if disk == 0xFFFF:
+                    disk = struct.unpack("<L", vals[r:r + 4])[0]
+            q += 4 + hlen
+        if not name.endswith("/"):
+            out[Path(name).name] = {"name": name, "method": method, "csize": csize, "usize": usize,
+                                    "disk": disk, "offset": loff, "crc": crc}
+        p += 46 + nlen + xlen + clen
+    return out
+
+
+class PartReader:
+    """Reads (disk, offset, length) from a split archive whose parts are fetched by fetch(part, a, b),
+    a and b inclusive; a read may run on into the following parts."""
+
+    def __init__(self, sizes: list[int], fetch):
+        self.sizes, self.fetch = list(sizes), fetch
+        self.starts = np.concatenate([[0], np.cumsum(self.sizes)]).tolist()
+
+    def read(self, disk: int, offset: int, length: int) -> bytes:
+        pos, end, chunks = self.starts[disk] + offset, self.starts[disk] + offset + length, []
+        part = disk
+        while pos < end:
+            while pos >= self.starts[part + 1]:
+                part += 1
+            a = pos - self.starts[part]
+            b = min(end, self.starts[part + 1]) - self.starts[part] - 1
+            chunks.append(self.fetch(part, a, b))
+            pos = self.starts[part] + b + 1
+        data = b"".join(chunks)
+        if len(data) != length:
+            raise IOError(f"read {len(data)} bytes, expected {length}")
+        return data
+
+
+def fetch_member(reader: PartReader, e: dict, out_path: Path) -> Path:
+    """Read one member's local header and data, inflate, check size and CRC-32, then write it."""
+    import zlib
+    head = reader.read(e["disk"], e["offset"], 30)
+    sig, nlen, xlen = head[:4], *struct.unpack("<2H", head[26:30])
+    if sig != b"PK\x03\x04":
+        raise ValueError(f"{e['name']}: no local header at disk {e['disk']} offset {e['offset']}")
+    raw = reader.read(e["disk"], e["offset"] + 30 + nlen + xlen, e["csize"])
+    data = zlib.decompressobj(-15).decompress(raw) if e["method"] == 8 else raw
+    if e["method"] not in (0, 8):
+        raise ValueError(f"{e['name']}: compression method {e['method']} not supported")
+    if len(data) != e["usize"] or zlib.crc32(data) != e["crc"]:
+        raise ValueError(f"{e['name']}: size or CRC-32 does not match the central directory")
+    out_path = Path(out_path)
+    tmp = out_path.with_suffix(out_path.suffix + ".part")
+    tmp.write_bytes(data)
+    tmp.replace(out_path)
+    return out_path
+
+
+def _http_fetcher(urls: list[str], retries: int = 5):
+    import time
+    import urllib.request
+
+    def fetch(part: int, a: int, b: int) -> bytes:
+        for attempt in range(retries):
+            try:
+                req = urllib.request.Request(urls[part], headers={"Range": f"bytes={a}-{b}"})
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    if r.status != 206:
+                        raise IOError(f"HTTP {r.status} for a byte range")
+                    data = r.read()
+                if len(data) != b - a + 1:
+                    raise IOError(f"got {len(data)} bytes, asked for {b - a + 1}")
+                return data
+            except Exception:
+                if attempt == retries - 1:
+                    raise
+                time.sleep(5 * (attempt + 1))
+    return fetch
+
+
+def fetch_selected(selection: pd.DataFrame, out_dir: Path = WAV_DIR, jobs: int = 8) -> dict:
+    """Fetch the selected WAVs only (about 3.4 GB of the 74.7 GB archive), resuming over finished files."""
+    from concurrent.futures import ThreadPoolExecutor
+    import fetch_portia
+    record = json.loads((DATA / "zenodo_record.json").read_text(encoding="utf-8"))
+    parts = [f for f in fetch_portia.file_list(record) if fetch_portia.is_audio(f)]  # z01..z06, zip
+    sizes, urls = [f["filesize"] for f in parts], [f["url"] for f in parts]
+    fetch = _http_fetcher(urls)
+    cd_path = DATA / "central_directory.bin"
+    if not cd_path.exists():
+        tail = fetch(len(parts) - 1, sizes[-1] - 65536, sizes[-1] - 1)
+        cd_off, cd_size = find_central_directory(tail, sizes[-1])
+        cd_path.write_bytes(fetch(len(parts) - 1, cd_off, cd_off + cd_size - 1))
+    entries = parse_central_directory(cd_path.read_bytes())
+    missing = sorted(set(selection["window_id"]) - set(entries))
+    if missing:
+        raise KeyError(f"{len(missing)} selected windows not in the archive, e.g. {missing[:3]}")
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    todo = [w for w in selection["window_id"] if not (out_dir / w).exists()]
+    reader = PartReader(sizes, fetch)
+    failed, done = [], [0]
+
+    def one(w):
+        try:
+            fetch_member(reader, entries[w], out_dir / w)
+            done[0] += 1
+            if done[0] % 100 == 0:
+                print(f"  {done[0]} / {len(todo)}", flush=True)
+        except Exception as ex:  # keep going; report at the end
+            failed.append(w)
+            print(f"  FAILED {w}: {ex}", flush=True)
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        list(pool.map(one, todo))
+    have = sum((out_dir / w).exists() for w in selection["window_id"])
+    return {"selected": int(len(selection)), "already_had": int(len(selection) - len(todo)),
+            "fetched": done[0], "failed": failed, "complete": have == len(selection),
+            "bytes_compressed": int(sum(entries[w]["csize"] for w in selection["window_id"]))}
+
+
+HYDROPHONE_CHANNELS = (0, 2, 3)  # channel 1 is an unused, silent input (PORTIA documentation)
+
+
+def channel_stats(path: Path) -> dict:
+    """Per hydrophone channel: share of samples at full scale (|x| >= 0.999) and RMS in dBFS."""
+    import soundfile as sf
+    x, _ = sf.read(str(path), dtype="float64", always_2d=True)
+    return {c: {"clip_share": float((np.abs(x[:, c]) >= 0.999).mean()),
+                "rms_dbfs": float(20 * np.log10(np.sqrt((x[:, c] ** 2).mean()) + 1e-12))}
+            for c in HYDROPHONE_CHANNELS}
+
+
+def channel_check(selection: pd.DataFrame, wav_dir: Path) -> dict:
+    """One window per ship (the middle one in time), fetched if needed: which channel clips least."""
+    one = (selection.sort_values(["primary_mmsi", "start_utc", "window_id"]).groupby("primary_mmsi")
+           .apply(lambda g: g.iloc[len(g) // 2]).reset_index(drop=True))
+    fetched = fetch_selected(one, wav_dir)
+    rows = [{"channel": c, **v} for w in one["window_id"] for c, v in channel_stats(Path(wav_dir) / w).items()]
+    d = pd.DataFrame(rows)
+    per = {int(c): {"windows": int(len(g)), "median_clip_share": float(g["clip_share"].median()),
+                    "p90_clip_share": float(g["clip_share"].quantile(0.9)),
+                    "windows_over_1pct_clipped": int((g["clip_share"] > 0.01).sum()),
+                    "median_rms_dbfs": float(g["rms_dbfs"].median())} for c, g in d.groupby("channel")}
+    return {"windows": one["window_id"].tolist(), "fetch": fetched, "per_channel": per,
+            "rule": "one window per selected ship (middle in time); clipped = |x| >= 0.999"}
 
 
 def _sha(path: Path) -> str:
@@ -288,6 +477,19 @@ def main() -> int:
         print(breakdown(run_dir, "val", scores_name=scores.name, out_name="val_portia_breakdown.json"))
         return 0
     sel = pd.read_csv(SELECTION_CSV)
+    if cmd == "fetch-selected":  # optional: --limit N --out DIR for a trial
+        args = sys.argv[2:]
+        limit = int(args[args.index("--limit") + 1]) if "--limit" in args else 0
+        out = Path(args[args.index("--out") + 1]) if "--out" in args else WAV_DIR
+        print(json.dumps(fetch_selected(sel.head(limit) if limit else sel, out), indent=1))
+        return 0
+    if cmd == "channels":
+        import runs
+        out = {"made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(HERE), **channel_check(sel, WAV_DIR),
+               "chosen_channel": CHANNEL}
+        print(json.dumps(out["per_channel"], indent=1))
+        print(runs.save_json(HERE / "results" / "portia_channels.json", out))
+        return 0
     if cmd == "extract":
         print(extract(sel))
         return 0
@@ -296,7 +498,7 @@ def main() -> int:
             c = build_cache(sel, split)
             print(split, c["waves"].name, c["key"][:8])
         return 0
-    raise SystemExit("usage: portia.py survey | select | extract | cache | breakdown <run> | score-run <run>")
+    raise SystemExit("usage: portia.py survey | select | fetch-selected | channels | extract | cache | breakdown <run> | score-run <run>")
 
 
 if __name__ == "__main__":
