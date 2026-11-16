@@ -208,10 +208,11 @@ def main() -> int:
         print(runs.save_json(HERE / "results" / "portia_survey.json", out))
         return 0
     if cmd == "select":
+        code_git = runs.envinfo.git_info(HERE)  # before writing outputs, which would count as changes
         sel = build_selection(load_tables())
         sel.to_csv(SELECTION_CSV, index=False, lineterminator="\n")
         summary = {
-            "made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(HERE), "rule": RULE,
+            "made_at": runs.now_iso(), "code_git": code_git, "rule": RULE,
             "label_tables_sha256": {p.name: _sha(p) for p in sorted(LABELS.glob("*.csv"))},
             "selection_csv": SELECTION_CSV.relative_to(HERE).as_posix(), "selection_sha256": _sha(SELECTION_CSV),
             "per_split": {s: {"windows": int(len(g)), "ships": int(g["primary_mmsi"].nunique()),
