@@ -144,3 +144,40 @@ def test_craft_view_and_dataset_return_two_labels(tmp_path):
     assert y.tolist() == [1.0, -1.0]
     # the motorboat view of the same rows keeps its own file
     assert stage2.build_view(base, manifest, tmp_path)["labels"] != view["labels"]
+
+
+def test_craft_groups_describe_each_class_and_who_is_closest():
+    g = stage2.craft_groups("SpeedBoat:F:W&QianDao:N:S")
+    assert g == {"vessels": "multiple", "kind": "both",
+                 "small_craft_distance": "F", "small_craft_closest": False,
+                 "large_craft_distance": "N", "large_craft_closest": True}
+    g = stage2.craft_groups("SpeedBoat:N:S")
+    assert g["kind"] == "small_only" and g["large_craft_distance"] is None and g["vessels"] == "single"
+    assert stage2.craft_groups("Unknown:N:S&Cargo:M:W")["kind"] == "large_only"
+
+
+def test_wilson_interval():
+    lo, hi = stage2.wilson(8, 10)
+    assert lo == pytest.approx(0.4902, abs=1e-4) and hi == pytest.approx(0.9433, abs=1e-4)
+    assert stage2.wilson(0, 0) == (None, None)
+
+
+def test_craft_breakdown_reports_each_output_for_all_and_single_vessel_clips(tmp_path, monkeypatch):
+    import pandas as pd
+    rows = [("a", "SpeedBoat:N:S", 1, 0, 0.9, 0.1), ("b", "QianDao:N:S", 0, 1, 0.2, 0.8),
+            ("c", "SpeedBoat:F:W&QianDao:N:S", 1, 1, 0.3, 0.9), ("d", "SpeedBoat:N:S&Unknown:M:W", 1, -1, 0.8, 0.7)]
+    pd.DataFrame([{"clip_id": c, "offset_s": "0.0", "label_small_craft": ys, "label_large_craft": yl,
+                   "score_small_craft": ss, "score_large_craft": sl} for c, _, ys, yl, ss, sl in rows]
+                 ).to_csv(tmp_path / "val_scores.csv", index=False)
+    (tmp_path / "record.json").write_text(json.dumps(
+        {"run_id": "r", "selection": {"threshold": {"small_craft": 0.5, "large_craft": 0.5}}}), encoding="utf-8")
+    monkeypatch.setattr(dataset, "load_manifest", lambda: [
+        {"clip_id": c, "offset_s": "0.0", "split": "val", "sources": s} for c, s, *_ in rows])
+    out = json.loads(stage2.craft_breakdown(tmp_path, "val").read_text(encoding="utf-8"))
+    small, large = out["small_craft"], out["large_craft"]
+    assert small["all"]["yes"]["clips"] == 3 and small["all"]["yes"]["accuracy"] == pytest.approx(2 / 3)
+    assert small["all"]["no"] == {"clips": 1, "accuracy": 1.0, "ci95": pytest.approx(list(stage2.wilson(1, 1)))}
+    assert small["single_vessel"]["yes"]["clips"] == 1 and small["single_vessel"]["balanced_accuracy"] == 1.0
+    assert large["all"]["yes"]["clips"] == 2 and large["all"]["no"]["clips"] == 1   # masked clip d not graded
+    assert small["yes_by_closest"]["False"]["clips"] == 1 and small["yes_by_closest"]["False"]["accuracy"] == 0.0
+    assert out["thresholds"] == {"small_craft": 0.5, "large_craft": 0.5}

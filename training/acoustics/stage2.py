@@ -24,6 +24,7 @@ Non-vessel sources (artificial signals, car, helicopter) are ignored.
   .venv/Scripts/python.exe stage2.py                          # build the views, save the label record
   .venv/Scripts/python.exe stage2.py --task craft             # same for the two-output labels
   .venv/Scripts/python.exe stage2.py breakdown <run_dir>      # validation accuracy per subgroup
+  .venv/Scripts/python.exe stage2.py craft-breakdown <run_dir>  # same, per output, for --task craft runs
 
 The views reuse the stage 1 audio caches (no new decoding): per split, an index
 into the cached waveforms, the new labels and the matching rows.
@@ -178,6 +179,78 @@ def breakdown(run_dir: Path, split: str = "val", scores_name: str | None = None,
     return runs.save_json(run_dir / (out_name or f"{split}_stage2_breakdown.json"), out)
 
 
+def craft_groups(sources: str) -> dict:
+    """Subgroups for the two-output report: one or several vessels; which classes are present;
+    for each class, its nearest member's distance (N/M/F) and whether it is the nearest vessel."""
+    parts = [p.split(":") for p in sources.split("&")]
+    vessels = [p for p in parts if p[0] not in IGNORED]
+    dist = lambda p: _DIST_ORDER.get(p[1], 3) if len(p) > 1 else 3
+    nearest_all = min((dist(p) for p in vessels), default=3)
+    small = [p for p in vessels if p[0] in MOTORBOAT]
+    large = [p for p in vessels if p[0] in LARGE]
+    out = {"vessels": "single" if len(vessels) == 1 else "multiple",
+           "kind": "both" if small and large else ("small_only" if small else "large_only")}
+    for name, members in (("small_craft", small), ("large_craft", large)):
+        nearest = min(members, key=dist) if members else None
+        out[f"{name}_distance"] = nearest[1] if nearest and len(nearest) > 1 and nearest[1] else None
+        out[f"{name}_closest"] = (dist(nearest) <= nearest_all) if nearest else None
+    return out
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float | None, float | None]:
+    """95% Wilson score interval for k successes in n trials."""
+    if n == 0:
+        return None, None
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return centre - half, centre + half
+
+
+def craft_breakdown(run_dir: Path, split: str = "val", scores_name: str | None = None,
+                    thresholds: dict | None = None, out_name: str | None = None) -> Path:
+    """Per output, at its threshold: accuracy on 'yes' and 'no' clips (= recall of each answer) with
+    95% Wilson intervals, for all clips, single-vessel and multiple-vessel clips, and subgroups of the
+    'yes' clips. Masked labels are not graded. Writes <split>_craft_breakdown.json."""
+    import pandas as pd
+    run_dir = Path(run_dir)
+    rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
+    thresholds = thresholds or rec["selection"]["threshold"]
+    scores_name = scores_name or f"{split}_scores.csv"
+    df = pd.read_csv(run_dir / scores_name, dtype={"offset_s": str})
+    man = {(r["clip_id"], r["offset_s"]): r for r in dataset.load_manifest() if r["split"] == split}
+    g = pd.DataFrame([craft_groups(man[(c, o)]["sources"]) for c, o in zip(df["clip_id"], df["offset_s"])])
+    df = pd.concat([df.reset_index(drop=True), g], axis=1)
+
+    def acc(correct) -> dict:
+        n, k = int(len(correct)), int(correct.sum())
+        lo, hi = wilson(k, n)
+        return {"clips": n, "accuracy": k / n if n else None, "ci95": [lo, hi]}
+
+    out = {"run_id": rec["run_id"], "split": split, "scores": scores_name, "thresholds": thresholds,
+           "made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(dataset.HERE),
+           "note": "per output: 'yes' accuracy = recall of clips where the class is present, 'no' accuracy = "
+                   "recall of clips where it is absent; masked clips (label -1) are not graded; ci95 = Wilson"}
+    for name in CRAFT_MAPPING["outputs"]:
+        d = df[df[f"label_{name}"] >= 0].copy()
+        d["correct"] = (d[f"score_{name}"] >= thresholds[name]).astype(int) == d[f"label_{name}"]
+
+        def both(x):
+            yes, no = x[x[f"label_{name}"] == 1]["correct"], x[x[f"label_{name}"] == 0]["correct"]
+            return {"yes": acc(yes), "no": acc(no),
+                    "balanced_accuracy": float((yes.mean() + no.mean()) / 2) if len(yes) and len(no) else None}
+        yes = d[d[f"label_{name}"] == 1]
+        out[name] = {
+            "all": both(d), "single_vessel": both(d[d["vessels"] == "single"]),
+            "multiple_vessels": both(d[d["vessels"] == "multiple"]),
+            "yes_by_kind": {k: acc(x["correct"]) for k, x in yes.groupby("kind")},
+            "yes_by_distance": {k: acc(x["correct"]) for k, x in yes.groupby(f"{name}_distance")},
+            "yes_by_closest": {str(k): acc(x["correct"]) for k, x in yes.groupby(f"{name}_closest")},
+            "no_by_kind": {k: acc(x["correct"]) for k, x in d[d[f"label_{name}"] == 0].groupby("kind")},
+        }
+    return runs.save_json(run_dir / (out_name or f"{split}_craft_breakdown.json"), out)
+
+
 def relabel(meta_rows: list[dict], manifest: list[dict],
             task: str = "motorboat") -> tuple[np.ndarray, np.ndarray, dict]:
     """Index into the cache, labels and a count of every reason.
@@ -247,6 +320,9 @@ def main() -> int:
     import sys
     if len(sys.argv) == 3 and sys.argv[1] == "breakdown":
         print(breakdown(Path(sys.argv[2]).resolve(), "val"))
+        return 0
+    if len(sys.argv) == 3 and sys.argv[1] == "craft-breakdown":
+        print(craft_breakdown(Path(sys.argv[2]).resolve(), "val"))
         return 0
     if sys.argv[1:] not in ([], ["--task", "craft"]):
         raise SystemExit("usage: stage2.py [--task craft] | stage2.py breakdown <run_dir>")

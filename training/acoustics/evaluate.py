@@ -77,6 +77,73 @@ def _pass_key(row) -> tuple:
     return p["recording_ts"], row["sources"], p["n"], p["idx"]
 
 
+def _pass_groups(df: pd.DataFrame) -> list[pd.DataFrame]:
+    """Each vessel pass's windows in time order (same grouping as vessel_passes)."""
+    ves = df[df["label"] == 1].copy()
+    ves[["_rec", "_src", "_n", "_idx"]] = ves.apply(_pass_key, axis=1, result_type="expand")
+    return [g.sort_values("_idx").reset_index(drop=True)
+            for _, g in ves.groupby(["_rec", "_src", "_n"], sort=True)]
+
+
+def _background_groups(df: pd.DataFrame) -> list[pd.DataFrame]:
+    noise = df[df["label"] == 0].assign(_t=lambda d: d["offset_s"].astype(float))
+    return [g.sort_values("_t").reset_index(drop=True) for _, g in noise.groupby("clip_id", sort=True)]
+
+
+def close_rule_metrics(df: pd.DataFrame, t_on: float, k: int, n: int, t_off: float, m: int,
+                       max_windows: int) -> dict:
+    """One event rule (infer.track_events) on validation-style scores.
+
+    passes: events per pass; a pass with more than one event was split by a dip.
+    background: false events and how long they stay open (stage 2 runs while an event is open).
+    synthetic_close_s: each pass followed by a background file (pass i -> file i mod count); seconds
+    from the end of the pass to the window that closes its event (None if it is still open at the end
+    of the file). The join is synthetic: no recording in the data goes from a vessel to background."""
+    import infer
+    passes, bgs = _pass_groups(df), _background_groups(df)
+    rows, delays, still_open = [], [], 0
+    for i, g in enumerate(passes):
+        e = infer.track_events(g["score"].to_numpy(), t_on, k, n, t_off, m, max_windows)
+        rows.append({"events": int(len(set(e[e > 0].tolist()))), "windows": int(len(g)),
+                     "windows_in_event": int((e > 0).sum()),
+                     "closest_distance": g["closest_distance"].iloc[0]})
+        if e[-1] == 0:
+            continue
+        bg = bgs[i % len(bgs)]["score"].to_numpy()
+        joined = infer.track_events(np.concatenate([g["score"].to_numpy(), bg]), t_on, k, n, t_off, m, max_windows)
+        last = len(g) - 1
+        after = joined[last + 1:] == joined[last]
+        if after.all():
+            still_open += 1
+        else:
+            # windows after the pass still in the event (the closing window is one of them), times 3 s:
+            # from the end of the pass to the end of the closing window
+            delays.append(int(np.argmin(after)) * WINDOW_SECONDS)
+    p = pd.DataFrame(rows)
+    bg_events = bg_windows = bg_in_event = 0
+    for g in bgs:
+        e = infer.track_events(g["score"].to_numpy(), t_on, k, n, t_off, m, max_windows)
+        bg_events += int(len(set(e[e > 0].tolist())))
+        bg_windows += len(g)
+        bg_in_event += int((e > 0).sum())
+    hours = bg_windows * WINDOW_SECONDS / 3600
+    d = np.array(delays, float)
+    return {
+        "t_on": t_on, "k": k, "n": n, "t_off": t_off, "m": m, "max_windows": max_windows,
+        "passes": int(len(p)), "passes_detected": int((p["events"] > 0).sum()),
+        "passes_split": int((p["events"] > 1).sum()),
+        "extra_events_in_passes": int((p["events"] - 1).clip(lower=0).sum()),
+        "share_of_pass_windows_in_event": float(p["windows_in_event"].sum() / p["windows"].sum()),
+        "background": {"events": bg_events, "windows": bg_windows, "hours": hours,
+                       "false_events_per_hour": bg_events / hours if hours else float("nan"),
+                       "windows_in_event": bg_in_event,
+                       "minutes_open_per_hour": (bg_in_event * WINDOW_SECONDS / 60) / hours if hours else float("nan")},
+        "synthetic_close_s": ({"median": float(np.median(d)), "p90": float(np.percentile(d, 90)),
+                               "max": float(d.max()), "joins": int(len(d))} if len(d) else None),
+        "synthetic_still_open_at_file_end": still_open,
+    }
+
+
 def vessel_passes(df: pd.DataFrame, threshold: float, k: int, n: int) -> dict:
     ves = df[df["label"] == 1].copy()
     keys = ves.apply(_pass_key, axis=1, result_type="expand")
@@ -256,6 +323,45 @@ def compare_rules_on_validation(run_dir: Path, rules=DEFAULT_RULES) -> Path:
     return runs.save_json(run_dir / "val_alert_rules.json", out)
 
 
+CLOSE_T_OFF = [0.5, 0.7, 0.8, 0.9]   # plus t_on itself
+CLOSE_M = [1, 2, 3, 4, 5, 6]
+MAX_EVENT_S = 600.0                   # safety cap, not tuned (decided 2026-11-16)
+
+
+def compare_close_rules_on_validation(run_dir: Path, k: int = 4, n: int = 5) -> Path:
+    """Event close rules (t_off, m) on the stage 1 float32 validation scores, open rule k of n at the
+    float32 validation threshold; writes val_close_rules.json (no test data)."""
+    run_dir = Path(run_dir)
+    selection = json.loads((run_dir / "selection_fp32.json").read_text(encoding="utf-8"))
+    t_on = selection["threshold"]
+    table = _scores_with_manifest(run_dir / "val_scores_fp32.csv", "val")
+    max_windows = int(MAX_EVENT_S // WINDOW_SECONDS)
+    grid = [close_rule_metrics(table, t_on, k, n, t_off, m, max_windows)
+            for t_off in sorted({*CLOSE_T_OFF, t_on}) for m in CLOSE_M]
+    out = {
+        "run_id": selection["run_id"], "split": "val", "made_at": runs.now_iso(),
+        "code_git": runs.envinfo.git_info(dataset.HERE),
+        "scores": "val_scores_fp32.csv", "t_on": t_on, "t_on_from": "selection_fp32.json",
+        "open_rule": f"{k} of {n}", "max_event_s": MAX_EVENT_S, "window_seconds": WINDOW_SECONDS,
+        "rule": "infer.track_events: open when k of the last n windows (since the last close) >= t_on; close at "
+                "the window that makes m in a row < t_off, or at max_event_s; the closing window is in the event",
+        "grid": grid,
+        "notes": [
+            "passes_split: passes that a dip in the scores splits into more than one event (each extra event "
+            "would be a new detection at C2).",
+            "background: false events and minutes per hour with an event open; stage 2 runs during those minutes.",
+            "synthetic_close_s: each validation pass joined to a validation background file (pass i -> file i mod "
+            "count); seconds from the end of the pass to the end of the closing window. Synthetic: no recording "
+            "in the dataset goes from a vessel to background, and real vessels fade out gradually.",
+            "Background files are hand-picked clean recordings, so false events are optimistic for a real buoy.",
+            "max_event_s is a safety cap, not tuned: passes in the data are far shorter.",
+        ],
+        "reproduce": f".venv/Scripts/python.exe evaluate.py close-rules "
+                     f"{run_dir.relative_to(dataset.HERE).as_posix()} --k {k} --n {n}",
+    }
+    return runs.save_json(run_dir / "val_close_rules.json", out)
+
+
 def evaluate_run(run_dir: Path, k: int = 2, n: int = 3) -> Path:
     run_dir = Path(run_dir)
     guard_single_evaluation(run_dir)
@@ -316,12 +422,18 @@ def main() -> int:
     t.add_argument("--n", type=int, default=3)
     ru = sub.add_parser("rules", help="compare k-of-n alert rules on validation")
     ru.add_argument("run_dir")
+    cr = sub.add_parser("close-rules", help="compare event close rules (t_off, m) on validation")
+    cr.add_argument("run_dir")
+    cr.add_argument("--k", type=int, default=4)
+    cr.add_argument("--n", type=int, default=5)
     args = ap.parse_args()
     run_dir = Path(args.run_dir).resolve()
     if args.cmd == "rescore-val":
         print(rescore_validation(run_dir))
     elif args.cmd == "rules":
         print(compare_rules_on_validation(run_dir))
+    elif args.cmd == "close-rules":
+        print(compare_close_rules_on_validation(run_dir, args.k, args.n))
     else:
         print(evaluate_run(run_dir, args.k, args.n))
     return 0

@@ -92,6 +92,36 @@ def event_ids(alerts: np.ndarray) -> np.ndarray:
     return np.where(a, np.cumsum(starts), 0)
 
 
+def track_events(scores: np.ndarray, t_on: float, k: int, n: int, t_off: float, m: int,
+                 max_windows: int) -> np.ndarray:
+    """Event number per window (0 = no event), SDD Table 2.5.
+
+    Listening: an event opens at the window where at least k of the last n windows (counted since
+    the previous close) score >= t_on. Tracking: the event closes at the window that makes m
+    windows in a row score < t_off, or at its max_windows-th window; the closing window belongs
+    to the event. After a close the window history starts again, so old windows cannot reopen it."""
+    scores = np.asarray(scores, float)
+    out = np.zeros(len(scores), np.int64)
+    history: list[bool] = []
+    event, open_len, below = 0, 0, 0
+    for i, p in enumerate(scores):
+        if open_len == 0:
+            history.append(bool(p >= t_on))
+            if sum(history[-n:]) >= k:
+                event += 1
+                open_len, below = 1, 0
+                out[i] = event
+                if open_len >= max_windows:
+                    open_len, history = 0, []
+            continue
+        out[i] = event
+        open_len += 1
+        below = below + 1 if p < t_off else 0
+        if below >= m or open_len >= max_windows:
+            open_len, below, history = 0, 0, []
+    return out
+
+
 def score(session, contract: dict, wins: np.ndarray, batch: int = 32) -> np.ndarray:
     name = contract["model"]["input_name"]
     out = [session.run(None, {name: wins[i:i + batch]})[0] for i in range(0, len(wins), batch)]
