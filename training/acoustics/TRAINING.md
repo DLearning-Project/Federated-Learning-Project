@@ -848,6 +848,23 @@ craft balanced accuracy per pass (a pass = one recording):
   per window on its test sessions. v1.1 ships as experimental; the lake
   passes are the route to 70% (v1.2).
 
+- **Fine-tuning PANN on HearMyShip instead of freezing it** (`stage2_finetune.py`,
+  `results/stage2_cv/finetune_hms.json`, run 2 settings, early stopping on
+  20% of the training days): by day on HearMyShip, small craft 0.901 (folds
+  0.85 to 0.93), large craft 0.894; trained on all of HearMyShip and scored on
+  QiandaoEar22 train + val, small craft 0.603, large craft 0.761. About the
+  same as the frozen network (0.895 by day; 0.577 to 0.663 cross-site), so
+  v1.1 keeps the frozen network: retraining for a site stays a few seconds
+  of classifier fitting.
+- **Lake Balaton, both packaged stages on AS-1 recordings**
+  (`balaton_check.py`, `results/balaton_stage_check.json`; descriptions only,
+  no pass times): stage 1 opened no event on 21 minutes of background
+  (Zamárdi, Hajógyár marina) but also none on a 9.5-minute catamaran file or
+  the public-ship file, and 3 on the 14.4-minute ferry file: on the AS-1 the
+  0.9387 threshold may be too strict. Stage 2 (main) called all 16 catamaran
+  events small craft. `balaton_spectrograms.py` makes pages for labelling
+  pass times by eye; labels go in `data/balaton/` (Audacity label export).
+
   About 20 to 40 labelled passes from a site (half small, half large craft)
   reached 0.77 to 0.82 on that site's held-out days; adding other-site data
   made small local sets worse. This is one site and may not carry over
