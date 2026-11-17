@@ -1,0 +1,63 @@
+"""Tests for stage2_cv.py: block-grouped folds, per-pass metrics, and that a block shortcut scores at chance."""
+import numpy as np
+import pandas as pd
+import pytest
+
+import stage2_cv
+
+
+def table(n_groups=20, clips=12, seed=0):
+    """Each group (block) has 2 passes of `clips` windows; within a group, labels are mixed by pass."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for g in range(n_groups):
+        for p in range(2):
+            y = (g + p) % 2
+            for i in range(clips):
+                rows.append({"group": f"g{g}", "pass_id": f"g{g}p{p}", "small": y, "large": 1 - y,
+                             "single": p == 0, "noise": rng.standard_normal()})
+    return pd.DataFrame(rows)
+
+
+def test_folds_keep_each_group_in_one_fold_and_both_classes_in_each():
+    t = table()
+    folds = stage2_cv.make_folds(t, n_folds=5, seed=0)
+    assert len(folds) == 5
+    seen = []
+    for train_idx, test_idx in folds:
+        assert not set(t.loc[train_idx, "group"]) & set(t.loc[test_idx, "group"])
+        assert set(t.loc[test_idx, "small"]) == {0, 1}
+        seen += list(test_idx)
+    assert sorted(seen) == list(range(len(t)))
+
+
+def test_pass_metrics_average_probabilities_per_pass():
+    t = pd.DataFrame({"pass_id": ["a", "a", "b", "b", "c"], "small": [1, 1, 0, 0, 1],
+                      "single": [True, True, False, False, True]})
+    p = np.array([0.9, 0.3, 0.2, 0.7, 0.4])   # pass a mean 0.6 -> yes (right), b 0.45 -> no (right), c 0.4 -> no (wrong)
+    m = stage2_cv.pass_metrics(t, p, "small", threshold=0.5)
+    assert m["all"]["yes"] == {"passes": 2, "correct": 1} and m["all"]["no"] == {"passes": 1, "correct": 1}
+    assert m["all"]["balanced_accuracy"] == pytest.approx(0.75)
+    assert m["single_vessel"]["yes"] == {"passes": 2, "correct": 1}
+
+
+def test_masked_labels_are_left_out():
+    t = table()
+    t.loc[:5, "small"] = -1
+    X = np.c_[t["small"].clip(lower=0) + 0.1 * t["noise"]]
+    out = stage2_cv.cross_validate(X, t, "small", n_folds=5, seed=0)
+    assert out["windows"] == len(t) - 6
+
+
+def test_a_block_shortcut_scores_at_chance_and_a_real_signal_does_not():
+    t = table(n_groups=40)
+    rng = np.random.default_rng(1)
+    # shortcut: a random code per group, plus the group's majority label is only learnable within groups
+    group_code = {g: rng.standard_normal(8) for g in t["group"].unique()}
+    shortcut = np.stack([group_code[g] for g in t["group"]]) + 0.01 * rng.standard_normal((len(t), 8))
+    real = np.c_[t["small"] + 0.8 * rng.standard_normal(len(t))]
+    chance = stage2_cv.cross_validate(shortcut, t, "small", n_folds=5, seed=0)
+    good = stage2_cv.cross_validate(real, t, "small", n_folds=5, seed=0)
+    assert abs(chance["per_window"]["roc_auc"] - 0.5) < 0.15
+    assert good["per_window"]["roc_auc"] > 0.75 and good["per_pass"]["all"]["balanced_accuracy"] > 0.9
+    assert len(good["per_fold"]) == 5 and "balanced_accuracy_per_pass" in good["per_fold"][0]
