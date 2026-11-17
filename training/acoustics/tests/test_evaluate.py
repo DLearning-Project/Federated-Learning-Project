@@ -87,3 +87,10 @@ def test_compare_rules_lists_each_rule_on_the_same_scores():
     assert [r["false_alarms_per_hour"] for r in out] == pytest.approx([2 / (18 / 3600), 1 / (18 / 3600), 0.0])
     assert [r["passes_detected"] for r in out] == [1, 1, 1]
     assert [r["earliest_possible_s"] for r in out] == [3.0, 6.0, 12.0]
+
+
+@pytest.mark.parametrize("existing", ["test_scores.csv", "test_portia_scores.csv", "test_craft_evaluation.json"])
+def test_craft_test_evaluation_runs_only_once(tmp_path, existing):
+    (tmp_path / existing).write_text("x", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="already"):
+        evaluate.evaluate_craft_test(tmp_path, tmp_path)

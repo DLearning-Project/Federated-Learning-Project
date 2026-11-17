@@ -370,11 +370,16 @@ def event_classification(stage1: pd.DataFrame, stage2_scores: pd.DataFrame, t_on
 def event_classification_on_validation(stage1_run: Path, stage2_run: Path) -> Path:
     """event_classification on validation with the stage 1 open and close rules (val_close_rules.json
     choice) and stage 2's validation thresholds; writes val_event_classification.json in the stage 2 run."""
+    return _event_classification_record(stage1_run, stage2_run, "val", "val_scores_fp32.csv", "val_scores.csv")
+
+
+def _event_classification_record(stage1_run: Path, stage2_run: Path, split: str, stage1_scores: str,
+                                 stage2_scores: str) -> Path:
     stage1_run, stage2_run = Path(stage1_run), Path(stage2_run)
     sel = json.loads((stage1_run / "selection_fp32.json").read_text(encoding="utf-8"))
     rec2 = json.loads((stage2_run / "record.json").read_text(encoding="utf-8"))
-    t1 = _scores_with_manifest(stage1_run / "val_scores_fp32.csv", "val")
-    t2 = pd.read_csv(stage2_run / "val_scores.csv", dtype={"offset_s": str})
+    t1 = _scores_with_manifest(stage1_run / stage1_scores, split)
+    t2 = pd.read_csv(stage2_run / stage2_scores, dtype={"offset_s": str})
     rule = {"k": 4, "n": 5, "t_off": sel["threshold"], "m": 4, "max_windows": int(MAX_EVENT_S // WINDOW_SECONDS)}
     res = event_classification(t1, t2, sel["threshold"], rule["k"], rule["n"], rule["t_off"], rule["m"],
                                rule["max_windows"], rec2["selection"]["threshold"])
@@ -382,7 +387,8 @@ def event_classification_on_validation(stage1_run: Path, stage2_run: Path) -> Pa
         for grp in res[nm].values():
             for cell in grp.values():
                 cell["accuracy"] = cell["correct"] / cell["passes"] if cell["passes"] else None
-    out = {"stage2_run": rec2["run_id"], "stage1_run": sel["run_id"], "split": "val", "made_at": runs.now_iso(),
+    out = {"stage2_run": rec2["run_id"], "stage1_run": sel["run_id"], "split": split,
+           "scores": {"stage1": stage1_scores, "stage2": stage2_scores}, "made_at": runs.now_iso(),
            "code_git": runs.envinfo.git_info(dataset.HERE), "t_on": sel["threshold"], "event_rule": rule,
            "thresholds": rec2["selection"]["threshold"], **res,
            "notes": ["One pass = one recording's labeled clip sequence with one source list (evaluate._pass_groups).",
@@ -392,7 +398,57 @@ def event_classification_on_validation(stage1_run: Path, stage2_run: Path) -> Pa
            "reproduce": f".venv/Scripts/python.exe evaluate.py event-classes "
                         f"{stage1_run.relative_to(dataset.HERE).as_posix()} "
                         f"{stage2_run.relative_to(dataset.HERE).as_posix()}"}
-    return runs.save_json(stage2_run / "val_event_classification.json", out)
+    return runs.save_json(stage2_run / f"{split}_event_classification.json", out)
+
+
+CRAFT_TEST_FILES = ("test_scores.csv", "test_portia_scores.csv", "test_craft_evaluation.json")
+
+
+def evaluate_craft_test(stage1_run: Path, stage2_run: Path) -> Path:
+    """The one-time test evaluation of a two-output stage 2 run, with settings fixed on validation:
+    QiandaoEar22 test per window (thresholds from validation) and per pass (stage 1 test scores,
+    open 4 of 5, close t_off = t_on and m = 4, running mean), and PORTIA test (report only).
+    Refuses if any test output already exists; test_scores.csv is written first."""
+    import portia
+    import stage2
+    from torch.utils.data import DataLoader
+    stage1_run, stage2_run = Path(stage1_run), Path(stage2_run)
+    done = [f for f in CRAFT_TEST_FILES if (stage2_run / f).exists()]
+    if done:
+        raise RuntimeError(f"{stage2_run.name} was already test-evaluated ({', '.join(done)})")
+    rec, net, device, sha = _load_selected(stage2_run)
+    names, thr = rec["data"]["outputs"], rec["selection"]["threshold"]
+    bs = rec["training"]["batch_size"]
+
+    cache = stage2.view("test", "craft")
+    scores, labels = train.predict(net, DataLoader(dataset.WaveformDataset(cache), batch_size=bs, shuffle=False),
+                                   device)
+    train.save_scores_csv(stage2_run / "test_scores.csv", cache, scores, labels, outputs=names)  # marks evaluated
+    pcache = portia.build_cache(pd.read_csv(portia.SELECTION_CSV), "test")
+    ps, pl = train.predict(net, DataLoader(dataset.WaveformDataset(pcache), batch_size=bs, shuffle=False), device)
+    train.save_scores_csv(stage2_run / "test_portia_scores.csv", pcache, ps, pl, outputs=names)
+
+    thresholds = [thr[n] for n in names]
+    window = train.output_metrics(scores, labels, thresholds, names)
+    stage2.craft_breakdown(stage2_run, "test", scores_name="test_scores.csv")
+    _event_classification_record(stage1_run, stage2_run, "test", "test_scores.csv", "test_scores.csv")
+    portia.breakdown(stage2_run, "test", scores_name="test_portia_scores.csv", out_name="test_portia_breakdown.json")
+    out = {
+        "run_id": rec["run_id"], "split": "test", "evaluated_at": runs.now_iso(), "env": runs.envinfo.collect_env(),
+        "scoring": "float32 (train.predict)", "checkpoint": rec["selection"]["checkpoint"],
+        "checkpoint_sha256": sha, "thresholds": thr, "thresholds_from": "record.json selection (validation)",
+        "stage1_run": stage1_run.name,
+        "event_rule": {"open": "4 of 5 >= t_on", "t_off": "t_on", "m": 4, "max_event_s": MAX_EVENT_S},
+        "window_metrics_at_thresholds": window,
+        "breakdown": "test_craft_breakdown.json", "per_pass": "test_event_classification.json",
+        "portia": "test_portia_breakdown.json (report only: the run was not trained on PORTIA)",
+        "notes": ["Settings (model, thresholds, event rules) were all fixed on validation before this evaluation.",
+                  "Masked labels (-1) are not graded.",
+                  "Single-vessel results rest on few passes; see the per-pass record."],
+        "reproduce": f".venv/Scripts/python.exe evaluate.py craft-test {stage1_run.relative_to(dataset.HERE).as_posix()} "
+                     f"{stage2_run.relative_to(dataset.HERE).as_posix()}",
+    }
+    return runs.save_json(stage2_run / "test_craft_evaluation.json", out)
 
 
 CLOSE_T_OFF = [0.5, 0.7, 0.8, 0.9]   # plus t_on itself
@@ -498,6 +554,9 @@ def main() -> int:
     cr.add_argument("run_dir")
     cr.add_argument("--k", type=int, default=4)
     cr.add_argument("--n", type=int, default=5)
+    ct = sub.add_parser("craft-test", help="the one-time test evaluation of a stage 2 two-output run")
+    ct.add_argument("run_dir", help="stage 1 run")
+    ct.add_argument("stage2_run")
     ec = sub.add_parser("event-classes", help="stage 2 classification per vessel pass on validation")
     ec.add_argument("run_dir", help="stage 1 run")
     ec.add_argument("stage2_run")
@@ -507,6 +566,8 @@ def main() -> int:
         print(rescore_validation(run_dir))
     elif args.cmd == "rules":
         print(compare_rules_on_validation(run_dir))
+    elif args.cmd == "craft-test":
+        print(evaluate_craft_test(run_dir, Path(args.stage2_run).resolve()))
     elif args.cmd == "event-classes":
         print(event_classification_on_validation(run_dir, Path(args.stage2_run).resolve()))
     elif args.cmd == "close-rules":
