@@ -203,3 +203,81 @@ def test_experimental_status_copies_the_test_result_from_the_records(tmp_path):
     assert "do not use" in s["warning"] and "SRD 4.1.3" in s["warning"]
     assert s["test_result"]["per_window"]["small_craft"] == {"roc_auc": 0.499, "balanced_accuracy": 0.526}
     assert s["test_result"]["per_pass"]["large_craft"]["yes"] == {"correct": 26, "passes": 33}
+
+
+# --- stage 2 v1.1: frozen embedding (ONNX) + physics features + linear classifiers ---------------
+
+W = 96000
+
+
+class _Emb(torch.nn.Module):
+    """Stands in for the PANN embedding: (batch, samples) -> (batch, 4)."""
+    def forward(self, x):
+        a = x[:, :1000].mean(dim=1)
+        return torch.stack([a * 10, x.abs().mean(dim=1), x.std(dim=1), a * -3], dim=1)
+
+
+def _linear_classifier(dims, seed=0):
+    rng = np.random.default_rng(seed)
+    def one():
+        return {"mean": rng.standard_normal(dims).tolist(), "scale": (1 + rng.random(dims)).tolist(),
+                "coef": (0.1 * rng.standard_normal(dims)).tolist(), "intercept": 0.0}
+    sets = {s: {"small_craft": one(), "large_craft": one()} for s in ("main", "comparison")}
+    return {"features": "test", "outputs": ["small_craft", "large_craft"], "threshold": 0.5, "weight_sets": sets,
+            "main": "main"}
+
+
+def _stage2_linear(tmp_path):
+    out = tmp_path / "s2lin"
+    export.write_stage2_linear_package(_Emb(), out, run_id="unit-v11", classifier=_linear_classifier(4 + 126),
+                                       version="0.1.0", window_samples=W)
+    return out
+
+
+def _stage1_full(tmp_path):
+    out = tmp_path / "s1full"
+    export.write_package(_Tiny(), out, run_id="unit", checkpoint_sha256="0" * 64, threshold=0.9, k=2, n=3,
+                         window_samples=W, version="0.0.3", event_close={"t_off": 0.9, "m": 1, "max_event_s": 600.0})
+    return out
+
+
+def test_linear_stage2_package_holds_embedding_features_and_classifier(tmp_path):
+    out = _stage2_linear(tmp_path)
+    c = json.loads((out / "contract.json").read_text(encoding="utf-8"))
+    assert c["kind"] == "embedding+physics+linear" and c["model"]["file"] == "embedding.onnx"
+    assert c["model"]["output_shape"] == ["batch", 4] and c["features"]["file"] == "craft_features.py"
+    assert c["classifier"]["weight_sets"] == ["main", "comparison"]
+    sums = dict(line.split()[::-1] for line in (out / "SHA256SUMS").read_text().splitlines())
+    for f in ("embedding.onnx", "craft_features.py", "classifier.json", "infer.py", "contract.json"):
+        assert f in sums
+    golden = np.load(out / "golden_output.npy")
+    assert golden.shape == (len(export.golden_input(W)), 2)
+    contract, session = infer.load(out)
+    got = infer.stage2_probabilities(contract, session, out, export.golden_input(W))["main"]
+    np.testing.assert_allclose(got, golden, atol=1e-4)
+
+
+def test_infer_runs_the_linear_stage2_and_logs_the_comparison_weights(tmp_path):
+    s1, s2 = _stage1_full(tmp_path), _stage2_linear(tmp_path)
+    sr = 48000
+    loud = np.full(int(sr * 3), 0.5, np.float32) + 0.01 * np.random.default_rng(0).standard_normal(int(sr * 3)).astype(np.float32)
+    quiet = np.zeros_like(loud)
+    wav = tmp_path / "rec.wav"
+    sf.write(wav, np.concatenate([quiet, loud, loud, quiet, quiet]), sr, subtype="FLOAT")
+    csv_path = tmp_path / "s.csv"
+    summary = infer.run(s1, wav, csv_path, stage2=s2)
+    rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
+    assert {"score_small_craft", "small_craft", "score_small_craft_comparison", "small_craft_comparison"} <= set(rows[0])
+    assert [r["event"] for r in rows] == ["0", "0", "1", "1", "0"]
+    assert rows[0]["score_small_craft"] == "" and rows[2]["score_small_craft"] != ""
+    ev = summary["event_list"][0]
+    assert {"small_craft", "large_craft", "small_craft_comparison", "large_craft_comparison"} <= set(ev)
+
+
+def test_linear_stage2_refuses_a_changed_classifier_file(tmp_path):
+    s1, s2 = _stage1_full(tmp_path), _stage2_linear(tmp_path)
+    with open(s2 / "classifier.json", "a", encoding="utf-8") as f:
+        f.write(" ")
+    contract, session = infer.load(s2)
+    with pytest.raises(ValueError, match="SHA-256"):
+        infer.stage2_probabilities(contract, session, s2, export.golden_input(W)[:1])

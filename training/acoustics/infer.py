@@ -143,6 +143,39 @@ def _utc(start: datetime, seconds: float) -> str:
 
 
 _SAME_INPUT = ("model_sample_rate", "window_samples", "hop_samples")
+LINEAR_KIND = "embedding+physics+linear"
+
+
+def linear_probability(params: dict, X: np.ndarray) -> np.ndarray:
+    """Standardize with the training mean and scale, then a logistic regression: P(yes)."""
+    z = (np.asarray(X, np.float64) - np.asarray(params["mean"])) / np.asarray(params["scale"])
+    return 1.0 / (1.0 + np.exp(-(z @ np.asarray(params["coef"]) + params["intercept"])))
+
+
+def _checked(package: Path, entry: dict) -> Path:
+    path = Path(package) / entry["file"]
+    got = sha256_file(path)
+    if got != entry["sha256"]:
+        raise ValueError(f"{path.name} has SHA-256 {got}, contract.json says {entry['sha256']}")
+    return path
+
+
+def stage2_probabilities(contract: dict, session, package: Path, wins: np.ndarray) -> dict:
+    """{weight set: probabilities (windows, outputs)}. An ONNX classifier (v1.0.0) gives one set, "main".
+    The linear kind (v1.1.0 on): ONNX embedding + craft_features.physics_features, then every weight set
+    in classifier.json; "main" is the answer, the others are logged for comparison."""
+    if contract.get("kind") != LINEAR_KIND:
+        return {"main": score(session, contract, wins)}
+    import importlib.util
+    feat_path = _checked(package, contract["features"])
+    clf = json.loads(_checked(package, contract["classifier"]).read_text(encoding="utf-8"))
+    spec = importlib.util.spec_from_file_location("kraken_craft_features", feat_path)
+    cf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cf)
+    X = np.concatenate([score(session, contract, wins), cf.physics_features(wins)], axis=1)
+    names = [o["name"] for o in contract["outputs"]]
+    order = [clf["main"]] + [k for k in clf["weight_sets"] if k != clf["main"]]
+    return {k: np.stack([linear_probability(clf["weight_sets"][k][n], X) for n in names], axis=1) for k in order}
 
 
 def classify_events(events: np.ndarray, probs: np.ndarray, thresholds: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -178,26 +211,32 @@ def run(package: Path, recording: Path, out_csv: Path, start_utc: str | None = N
     else:
         events = event_ids(alerts)
     names: list[str] = []
+    sets: dict = {}  # weight set -> (column suffix, probs, means, yes); "main" first, suffix ""
     if c2 is not None:
         names = [o["name"] for o in c2["outputs"]]
         thr2 = np.array([o["threshold"] for o in c2["outputs"]], float)
-        probs = np.full((len(s), len(names)), np.nan)
         inside = np.flatnonzero(events > 0)
-        if len(inside):
-            probs[inside] = score(sess2, c2, np.ascontiguousarray(wins[inside]))
-        means, yes = classify_events(events, probs, thr2)
+        found = stage2_probabilities(c2, sess2, stage2, np.ascontiguousarray(wins[inside])) if len(inside) else \
+            {"main": np.zeros((0, len(names)))}
+        for k, p in found.items():
+            probs = np.full((len(s), len(names)), np.nan)
+            probs[inside] = p
+            means, yes = classify_events(events, probs, thr2)
+            sets[k] = ("" if k == "main" else f"_{k}", probs, means, yes)
     start = datetime.fromisoformat(start_utc.replace("Z", "+00:00")).astimezone(timezone.utc) if start_utc else None
     rate, hop, size = inp["model_sample_rate"], inp["hop_samples"], inp["window_samples"]
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["window", "start_s", "end_s"] + (["start_utc"] if start else []) +
                    ["score", "above", "alert", "event"] +
-                   [f"score_{n}" for n in names] + [f"mean_{n}" for n in names] + names)
+                   [c for suf, *_ in sets.values() for c in
+                    [f"score_{n}{suf}" for n in names] + [f"mean_{n}{suf}" for n in names] +
+                    [f"{n}{suf}" for n in names]])
         for i in range(len(s)):
             t0, t1 = i * hop / rate, (i * hop + size) / rate
             row = [i, f"{t0:.3f}", f"{t1:.3f}"] + ([_utc(start, t0)] if start else []) + \
                   [f"{float(s[i]):.9g}", int(above[i]), int(alerts[i]), int(events[i])]
-            if names:
+            for _, probs, means, yes in sets.values():
                 if events[i] > 0:
                     row += [f"{float(v):.9g}" for v in probs[i]] + [f"{float(v):.9g}" for v in means[i]] + \
                            [int(v) for v in yes[i]]
@@ -211,9 +250,10 @@ def run(package: Path, recording: Path, out_csv: Path, start_utc: str | None = N
                 "end_s": float((idx[-1] * hop + size) / rate), "windows": int(len(idx))}
         if start:
             item["start_utc"] = _utc(start, item["start_s"])
-        for j, n in enumerate(names):
-            item[f"mean_{n}"] = float(means[idx[-1], j])
-            item[n] = int(yes[idx[-1], j])
+        for suf, _, means, yes in sets.values():
+            for j, n in enumerate(names):
+                item[f"mean_{n}{suf}"] = float(means[idx[-1], j])
+                item[f"{n}{suf}"] = int(yes[idx[-1], j])
         event_list.append(item)
     out = {"recording": str(recording), "input_sample_rate": sr, "seconds": len(x) / rate,
            "windows": int(len(s)), "windows_above": int(above.sum()), "events": int(len(event_list)),

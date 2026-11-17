@@ -265,6 +265,95 @@ def write_stage2_package(net: torch.nn.Module, out: Path, run_id: str, checkpoin
     return _finish(out, contract)
 
 
+class Embedding(torch.nn.Module):
+    """The frozen PANN embedding the v1.1 classifiers were trained on: RMS-normalize, then backbone.embed
+    (fc1 output, 1024 values). Same as stage2_cv.feat_pann_frozen."""
+
+    def __init__(self, net: torch.nn.Module):
+        super().__init__()
+        self.net = net
+
+    def forward(self, x):
+        import model as model_mod
+        return self.net.backbone.embed(model_mod.normalize_rms(x))
+
+
+def write_stage2_linear_package(embedder: torch.nn.Module, out: Path, run_id: str, classifier: dict, version: str,
+                                window_samples: int = 96000, extra: dict | None = None) -> dict:
+    """Stage 2 v1.1 kind: embedding.onnx (waveform -> embedding) + craft_features.py (DEMON, LOFAR) +
+    classifier.json (linear weight sets; "main" answers, the others are logged for comparison)."""
+    import infer
+    out = Path(out)
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f"{out} already exists; packages are never overwritten, use a new version")
+    out.mkdir(parents=True, exist_ok=True)
+    embedder = embedder.eval().cpu()
+    onnx_path = out / "embedding.onnx"
+    torch.onnx.export(embedder, (torch.zeros(2, window_samples),), str(onnx_path), input_names=["waveform"],
+                      output_names=["embedding"], dynamic_axes={"waveform": {0: "batch"}, "embedding": {0: "batch"}},
+                      opset_version=OPSET, dynamo=False)
+    _set_metadata(onnx_path, {"version": version, "stage": 2, "task": "embedding for small / large craft",
+                              "input_sample_rate": MODEL_RATE, "window_samples": window_samples,
+                              "output": "embedding", "source_run": run_id})
+    x = golden_input(window_samples)
+    with torch.no_grad():
+        emb_torch = embedder(torch.from_numpy(x)).numpy()
+    import onnxruntime as ort
+    emb_onnx = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"]).run(None, {"waveform": x})[0]
+    emb_diff = float(np.max(np.abs(emb_onnx - emb_torch)))
+    shutil.copy2(HERE / "craft_features.py", out / "craft_features.py")
+    shutil.copy2(HERE / "infer.py", out / "infer.py")
+    (out / "classifier.json").write_text(json.dumps(classifier), encoding="utf-8")
+    import craft_features
+    X = np.concatenate([emb_torch, craft_features.physics_features(x)], axis=1)
+    names = classifier["outputs"]
+    main = classifier["weight_sets"][classifier["main"]]
+    golden = np.stack([infer.linear_probability(main[n], X) for n in names], axis=1).astype(np.float32)
+    np.save(out / "golden_input.npy", x)
+    np.save(out / "golden_output.npy", golden)
+    meaning = {"small_craft": "small craft present: powered craft under 12 m (motorboats)",
+               "large_craft": "large craft present: any vessel 12 m or longer"}
+    contract = {
+        "package": "kraken-stage2", "version": version, "stage": 2, "kind": infer.LINEAR_KIND,
+        "task": "two yes/no outputs per 3 s window, small craft present? and large craft present?; run only on "
+                "windows inside an open stage 1 event",
+        "source_run": run_id,
+        "input": _input_spec(window_samples),
+        "model": {"file": "embedding.onnx", "sha256": sha256_file(onnx_path), "opset": OPSET,
+                  "input_name": "waveform", "input_shape": ["batch", window_samples],
+                  "output_name": "embedding", "output_shape": ["batch", int(emb_torch.shape[1])],
+                  "what": "PANN MobileNetV2, AudioSet-pretrained and not fine-tuned; fc1 output; RMS-normalized "
+                          "inside, so do not normalize before"},
+        "features": {"file": "craft_features.py", "sha256": sha256_file(out / "craft_features.py"),
+                     "function": "physics_features (DEMON 99 values, then LOFAR 27)",
+                     "order": "embedding, then physics_features", "requires": ["numpy", "scipy"]},
+        "classifier": {"file": "classifier.json", "sha256": sha256_file(out / "classifier.json"),
+                       "kind": "per output: standardize (mean, scale) then logistic regression (coef, intercept)",
+                       "main": classifier["main"], "weight_sets": [classifier["main"]] +
+                       [k for k in classifier["weight_sets"] if k != classifier["main"]]},
+        "outputs": [{"name": n, "index": i, "meaning": meaning.get(n, n), "threshold": float(classifier["threshold"])}
+                    for i, n in enumerate(names)],
+        "event_classification": {
+            "rule": "for each output, the mean of its probabilities over the event's windows so far; yes when that "
+                    "mean >= the threshold",
+            "updates": "every window while the event is open; the last update is the event's classification",
+            "comparison": "weight sets other than main are scored the same way and logged with a suffix "
+                          "(e.g. small_craft_comparison); only main is the answer",
+            "requires": "a stage 1 package with the same input (rate, window, hop)"},
+        "golden": {"input": "golden_input.npy", "output": "golden_output.npy (main weight set)", "tolerance": TOLERANCE,
+                   "note": "synthetic signals; the packaged pipeline must reproduce golden_output within tolerance"},
+        "parity": {"embedding_max_abs_diff": emb_diff, "checked_with": "onnxruntime CPUExecutionProvider"},
+        "runtime": {"engine": "onnxruntime + numpy/scipy", "threads": 0},
+        "limitations": list(LIMITATIONS),
+        **(extra or {}),
+    }
+    _finish(out, contract)
+    got = infer.stage2_probabilities(contract, infer.load(out)[1], out, x)["main"]
+    if float(np.max(np.abs(got - golden))) > TOLERANCE:
+        raise AssertionError("the packaged pipeline does not reproduce the golden output")
+    return contract
+
+
 def experimental_status(run_dir: Path) -> dict:
     """Contract fields for a stage 2 package that failed its test: the test result, copied from the
     run's test records (per window and per pass), and a warning."""
@@ -366,6 +455,38 @@ def main() -> int:
     sha = model_mod.sha256_file(ckpt)
     if sha != rec["selection"]["checkpoint_sha256"]:
         raise ValueError(f"{ckpt}: SHA-256 {sha} does not match the run record")
+    if (run_dir / "classifier.json").exists():  # stage 2 v1.1 kind (stage2_v11.py)
+        import stage2_v11
+        clf = json.loads((run_dir / "classifier.json").read_text(encoding="utf-8"))
+        net = model_mod.VesselDetector.from_pretrained(spec_augment=False)
+        out = PACKAGE_ROOT / f"stage2-v{args.version}"
+        t = json.loads((run_dir / "test_v11_evaluation.json").read_text(encoding="utf-8"))
+        extra = {
+            "status": "experimental",
+            "warning": "Does not reach 70% at a site it was not trained on (QiandaoEar22 test: small craft per pass "
+                       "balanced accuracy below 0.6). Intended to be retrained from labelled passes at the KRAKEN "
+                       "site (v1.2). Do not use for operator decisions.",
+            "results": {
+                "cross_validation_hearmyship_by_day": "results/stage2_cv/hms__pann_frozen+demon+lofar.json",
+                "test_qiandaoear22_second_use": {s: {o: {"per_window_roc_auc": t["results"][s]["per_window"][o]["roc_auc"],
+                                                         "per_pass_balanced_accuracy":
+                                                             t["results"][s]["per_pass_all_windows"][o]["all"]["balanced_accuracy"]}
+                                                     for o in ("small_craft", "large_craft")}
+                                                 for s in ("main", "comparison")}},
+            "evidence": {"run_record": f"results/runs/{rec['run_id']}/record.json",
+                         "test_record": f"results/runs/{rec['run_id']}/test_v11_evaluation.json"}}
+        contract = write_stage2_linear_package(Embedding(net), out, rec["run_id"], clf, args.version,
+                                               window_samples=dataset.CLIP_SAMPLES, extra=extra)
+        timing = cpu_timing(out / "embedding.onnx", dataset.CLIP_SAMPLES)
+        record = {"made_at": runs.now_iso(), "env": runs.envinfo.collect_env(),
+                  "package": str(out.relative_to(HERE)), "contract": contract,
+                  "sha256sums": (out / "SHA256SUMS").read_text(encoding="utf-8").splitlines(),
+                  "laptop_cpu_seconds_per_window_embedding": timing,
+                  "note": "timing is the embedding only, on the training laptop's CPU, not a Raspberry Pi 4",
+                  "reproduce": f".venv/Scripts/python.exe export.py {run_dir.relative_to(HERE).as_posix()} "
+                               f"--version {args.version}"}
+        print(runs.save_json(run_dir / f"export_stage2_v{args.version}.json", record))
+        return 0
     if _is_stage2(rec):
         names = rec["data"]["outputs"]
         net = model_mod.VesselDetector(outputs=len(names))
