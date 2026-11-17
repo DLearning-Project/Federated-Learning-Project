@@ -651,6 +651,34 @@ connection, so 7 parts download at once). Code: `portia.py`.
   `portia.py breakdown` for PORTIA rows); `portia.py score-run` scores run 2
   on PORTIA validation for comparison.
 
+**Stage 2 run 3 (2026-11-17, QiandaoEar22 + PORTIA, validation only).** Run
+`20261117-021908_stage2_craft_portia_lr3e-5_ls0.1`, code `8aca0e8` (clean),
+run 2's settings with `--task craft_portia`; best epoch 13 of 17 by mean
+validation ROC-AUC; thresholds small 0.5180, large 0.8364, chosen on
+QiandaoEar22 + PORTIA validation together. Records in the run folder:
+`val_craft_breakdown.json` (QiandaoEar22 rows), `val_portia_breakdown.json`,
+`val_event_classification.json`.
+
+| Validation, each at its own thresholds | Run 2 | Run 3 |
+| --- | --- | --- |
+| QiandaoEar22 small craft, balanced accuracy (all / single-vessel) | 0.666 / 0.887 | 0.684 / 0.927 |
+| Small craft yes, with a large ship in the clip | 0.485 | 0.684 |
+| Small craft no (clips with only large craft) | 0.770 | 0.632 |
+| QiandaoEar22 large craft, balanced accuracy (all / single-vessel) | 0.780 / 0.637 | 0.722 / 0.633 |
+| QiandaoEar22 large craft yes, all clips | 0.678 | 0.606 |
+| PORTIA large-craft recall (807 windows, 15 ships) | 0.829 | 0.976 |
+| Per pass: small craft yes / no (of 45 / 9) | 22 / 8 | 35 / 4 |
+| Per pass: large craft yes / no (of 52 / 4) | 30 / 4 | 26 / 4 |
+
+- Small craft improves, most under a large ship, but more large-only clips
+  are called small craft (no recall 0.770 to 0.632).
+- Large craft gets worse on QiandaoEar22 and the single solo large-ship
+  validation pass is still missed. The PORTIA gain is in-domain (same port
+  and hydrophone, other ships) and every PORTIA window is "large craft yes",
+  so part of it may be the model recognising PORTIA audio rather than large
+  ships; it does not carry over to QiandaoEar22's large craft.
+- Each run is one seed; differences of a few points may be run-to-run noise.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
