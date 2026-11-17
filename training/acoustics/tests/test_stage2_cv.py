@@ -108,3 +108,14 @@ def test_transfer_trains_on_one_table_and_scores_passes_of_the_other():
     assert out["per_pass"]["all"]["balanced_accuracy"] > 0.9
     flipped = stage2_cv.transfer(Xa, a, 1 - Xb, b, "small")       # a feature that means the opposite elsewhere
     assert flipped["per_pass"]["all"]["balanced_accuracy"] < 0.2
+
+
+def test_per_site_normalisation_removes_a_site_offset_without_test_labels():
+    a, b = table(n_groups=20, seed=0), table(n_groups=10, seed=1)
+    rng = np.random.default_rng(5)
+    Xa = np.c_[a["small"] + 0.5 * rng.standard_normal(len(a))]
+    Xb = np.c_[3.0 * (b["small"] + 0.5 * rng.standard_normal(len(b))) + 10.0]   # other gain and offset
+    plain = stage2_cv.transfer(Xa, a, Xb, b, "small")
+    normed = stage2_cv.transfer(Xa, a, Xb, b, "small", per_site_norm=True)
+    assert plain["per_pass"]["all"]["balanced_accuracy"] <= 0.6
+    assert normed["per_pass"]["all"]["balanced_accuracy"] > 0.9

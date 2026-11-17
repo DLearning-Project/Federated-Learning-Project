@@ -122,9 +122,19 @@ def cross_validate_passes(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: i
             "oof_probability": p, "pass_ids": pt["pass_id"].tolist()}
 
 
+def site_normalise(X: np.ndarray) -> np.ndarray:
+    """z-score each feature with this site's own mean and spread (no labels needed)."""
+    X = np.asarray(X, np.float64)
+    return (X - X.mean(axis=0)) / (X.std(axis=0) + 1e-9)
+
+
 def transfer(Xa: np.ndarray, a: pd.DataFrame, Xb: np.ndarray, b: pd.DataFrame, label: str,
-             make_model=classifier) -> dict:
-    """Train on every labelled window of dataset a, score dataset b: a new site, hydrophone and fleet."""
+             make_model=classifier, per_site_norm: bool = False) -> dict:
+    """Train on every labelled window of dataset a, score dataset b: a new site, hydrophone and fleet.
+    per_site_norm: z-score each dataset's features with its own statistics first (all its windows,
+    unlabelled), as a node could from its own recordings."""
+    if per_site_norm:
+        Xa, Xb = site_normalise(Xa), site_normalise(Xb)
     ka, kb = (a[label] >= 0).to_numpy(), (b[label] >= 0).to_numpy()
     m = make_model().fit(np.asarray(Xa)[ka], a.loc[ka, label].to_numpy())
     bb = b[kb].reset_index(drop=True)
@@ -134,7 +144,7 @@ def transfer(Xa: np.ndarray, a: pd.DataFrame, Xb: np.ndarray, b: pd.DataFrame, l
             "per_pass": pass_metrics(bb, p, label)}
 
 
-def run_transfer(name: str, train_data: str, test_data: str, model: str = "lr") -> Path:
+def run_transfer(name: str, train_data: str, test_data: str, model: str = "lr", per_site_norm: bool = False) -> Path:
     import runs
     code_git = runs.envinfo.git_info(HERE)
     (la, sa), (lb, sb) = DATASETS[train_data], DATASETS[test_data]
@@ -142,14 +152,17 @@ def run_transfer(name: str, train_data: str, test_data: str, model: str = "lr") 
     b, vb = lb()
     Xa, ka = features(name, a, va, sa)
     Xb, kb = features(name, b, vb, sb)
-    res = {o: transfer(Xa, a, Xb, b, o, make_model=MODELS[model]) for o in ("small", "large")}
-    tag = f"transfer__{train_data}_to_{test_data}__{name}" + ("" if model == "lr" else f"__{model}")
+    res = {o: transfer(Xa, a, Xb, b, o, make_model=MODELS[model], per_site_norm=per_site_norm)
+           for o in ("small", "large")}
+    tag = (f"transfer__{train_data}_to_{test_data}__{name}" + ("" if model == "lr" else f"__{model}")
+           + ("__sitenorm" if per_site_norm else ""))
     out = {"made_at": runs.now_iso(), "code_git": code_git, "features": name, "train": train_data,
            "test": test_data, "feature_keys": [ka, kb], "classifier": MODEL_TEXT[model], "threshold": THRESHOLD,
+           "per_site_norm": per_site_norm,
            "note": "trained on all labelled windows of the train dataset; per pass on the test dataset",
            "small_craft": res["small"], "large_craft": res["large"],
            "reproduce": f".venv/Scripts/python.exe stage2_cv.py transfer {name} {train_data} {test_data} "
-                        f"--model {model}"}
+                        f"--model {model}" + (" --per-site-norm" if per_site_norm else "")}
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     return runs.save_json(OUT_DIR / f"{tag}.json", out)
 
@@ -416,9 +429,10 @@ def main() -> int:
     tr.add_argument("train_data", choices=sorted(DATASETS))
     tr.add_argument("test_data", choices=sorted(DATASETS))
     tr.add_argument("--model", default="lr", choices=sorted(MODELS))
+    tr.add_argument("--per-site-norm", action="store_true", help="z-score each dataset's features by itself")
     args = ap.parse_args()
     if args.cmd == "transfer":
-        path = run_transfer(args.features, args.train_data, args.test_data, args.model)
+        path = run_transfer(args.features, args.train_data, args.test_data, args.model, args.per_site_norm)
         d = json.loads(path.read_text(encoding="utf-8"))
         for o in ("small_craft",):
             pp = d[o]["per_pass"]
