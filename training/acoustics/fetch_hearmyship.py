@@ -36,8 +36,9 @@ def sound_url(sound: str) -> str:
     parts = [p for p in sound.replace("\\", "/").split("/") if p]
     if parts[:2] == ["data", "sounds-and-images"]:
         parts = parts[2:]
-    # the server does not decode %28 / %29, so parentheses ("Sail Boat (with motor)") stay as they are
-    return f"{BASE}/data/sounds-and-images/" + "/".join(urllib.parse.quote(p, safe="()") for p in parts)
+    # the server does not decode %28 / %29, so parentheses ("Sail Boat (with motor)") stay as they are;
+    # some names are stored already encoded ("Tourboat_%231_..."), so "%" is not encoded again
+    return f"{BASE}/data/sounds-and-images/" + "/".join(urllib.parse.quote(p, safe="()%") for p in parts)
 
 
 def local_name(sound: str) -> str:
