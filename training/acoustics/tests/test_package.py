@@ -190,3 +190,16 @@ def test_infer_refuses_a_stage2_package_with_other_windows(tmp_path):
                                 window_samples=2000)
     with pytest.raises(ValueError, match="window"):
         infer.run(s1, _wav(tmp_path, "QLLQ"), tmp_path / "s.csv", stage2=s2)
+
+
+def test_experimental_status_copies_the_test_result_from_the_records(tmp_path):
+    w = {n: {"roc_auc": a, "balanced_accuracy": b} for n, a, b in
+         (("small_craft", 0.499, 0.526), ("large_craft", 0.528, 0.54))}
+    (tmp_path / "test_craft_evaluation.json").write_text(json.dumps({"window_metrics_at_thresholds": w}))
+    cell = {"all": {"yes": {"passes": 33, "correct": 26}, "no": {"passes": 6, "correct": 4}}}
+    (tmp_path / "test_event_classification.json").write_text(json.dumps({"small_craft": cell, "large_craft": cell}))
+    s = export.experimental_status(tmp_path)
+    assert s["status"] == "experimental"
+    assert "do not use" in s["warning"] and "SRD 4.1.3" in s["warning"]
+    assert s["test_result"]["per_window"]["small_craft"] == {"roc_auc": 0.499, "balanced_accuracy": 0.526}
+    assert s["test_result"]["per_pass"]["large_craft"]["yes"] == {"correct": 26, "passes": 33}

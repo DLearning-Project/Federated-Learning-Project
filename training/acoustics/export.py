@@ -265,6 +265,28 @@ def write_stage2_package(net: torch.nn.Module, out: Path, run_id: str, checkpoin
     return _finish(out, contract)
 
 
+def experimental_status(run_dir: Path) -> dict:
+    """Contract fields for a stage 2 package that failed its test: the test result, copied from the
+    run's test records (per window and per pass), and a warning."""
+    run_dir = Path(run_dir)
+    t = json.loads((run_dir / "test_craft_evaluation.json").read_text(encoding="utf-8"))
+    e = json.loads((run_dir / "test_event_classification.json").read_text(encoding="utf-8"))
+    w = t["window_metrics_at_thresholds"]
+    names = [n for n in ("small_craft", "large_craft") if n in w]
+    return {
+        "status": "experimental",
+        "warning": "Failed its one-time test evaluation on QiandaoEar22 test (both outputs at chance per window, "
+                   "ROC-AUC about 0.5; SRD 4.1.3 not met). For data collection and pipeline testing only: do not "
+                   "use for operator decisions.",
+        "test_result": {
+            "per_window": {n: {"roc_auc": w[n]["roc_auc"], "balanced_accuracy": w[n]["balanced_accuracy"]}
+                           for n in names},
+            "per_pass": {n: {k: {"correct": c["correct"], "passes": c["passes"]} for k, c in e[n]["all"].items()}
+                         for n in names},
+            "records": ["test_craft_evaluation.json", "test_event_classification.json"]},
+    }
+
+
 def _is_stage2(rec: dict) -> bool:
     return rec.get("data", {}).get("task") == "craft"
 
@@ -330,6 +352,8 @@ def main() -> int:
     ap.add_argument("--m", type=int, default=None, help="stage 1: windows in a row below t_off that close an event")
     ap.add_argument("--max-event-s", type=float, default=600.0, help="stage 1: longest event before it closes")
     ap.add_argument("--check-val", action="store_true", help="compare the existing package with validation scores")
+    ap.add_argument("--experimental", action="store_true",
+                    help="stage 2: mark the package experimental and copy its (failed) test result into the contract")
     args = ap.parse_args()
     run_dir = Path(args.run_dir).resolve()
     if args.check_val:
@@ -352,9 +376,11 @@ def main() -> int:
             "label_record": rec["data"]["stage2_labels"],
             "validation_breakdown": f"results/runs/{rid}/val_craft_breakdown.json",
             "test_record": f"results/runs/{rid}/test_craft_evaluation.json"}}
+        if args.experimental:
+            extra = {**experimental_status(run_dir), **extra}
         contract = write_stage2_package(net, out, rid, sha, {n: rec["selection"]["threshold"][n] for n in names},
                                         args.version, window_samples=dataset.CLIP_SAMPLES, extra=extra)
-        model_file, cli = "classifier.onnx", ""
+        model_file, cli = "classifier.onnx", " --experimental" if args.experimental else ""
     else:
         sel = json.loads((run_dir / "selection_fp32.json").read_text(encoding="utf-8"))
         net = model_mod.VesselDetector()
