@@ -1,0 +1,291 @@
+{
+  "made_at": "2026-11-17T18:15:36+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "17e915f92218228e4e511ed8cc5f87c5016bfc7e",
+    "dirty": true
+  },
+  "features": "demon+lofar",
+  "data": [
+    "qiandao",
+    "hms"
+  ],
+  "feature_keys": {
+    "qiandao": "c8b22133230e8fcb2aeb2847f47c5f4fd4a1dcf9ee1ae2aaefb789beeef27707",
+    "hms": "ffdcad7ec34aefa5b27413db58d88c916852d8c23c99c5ed8cc2c1699bb89221"
+  },
+  "per_site_norm": false,
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "folds": 5,
+  "seed": 20261117,
+  "threshold": 0.5,
+  "note": "one classifier trained on QiandaoEar22 (train+val) and HearMyShip together; folds hold out whole QiandaoEar22 blocks and HearMyShip days; per-site results compare with the single-site CV",
+  "small_craft": {
+    "label": "small",
+    "windows": 13922,
+    "passes": 1244,
+    "groups": 56,
+    "per_site": {
+      "qiandao": {
+        "windows": 8189,
+        "passes": 287,
+        "per_window": {
+          "roc_auc": 0.6657580266260512,
+          "yes_recall": 0.6639386189258312,
+          "no_recall": 0.5826161790017211,
+          "balanced_accuracy": 0.6232773989637761
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 207,
+              "correct": 151
+            },
+            "no": {
+              "passes": 80,
+              "correct": 50
+            },
+            "balanced_accuracy": 0.6772342995169083
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 17,
+              "correct": 14
+            },
+            "no": {
+              "passes": 11,
+              "correct": 1
+            },
+            "balanced_accuracy": 0.4572192513368984
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 190,
+              "correct": 137
+            },
+            "no": {
+              "passes": 69,
+              "correct": 49
+            },
+            "balanced_accuracy": 0.7155987795575897
+          }
+        }
+      },
+      "hms": {
+        "windows": 5733,
+        "passes": 957,
+        "per_window": {
+          "roc_auc": 0.8145077451027668,
+          "yes_recall": 0.7703313253012049,
+          "no_recall": 0.7095483133218983,
+          "balanced_accuracy": 0.7399398193115516
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 665,
+              "correct": 536
+            },
+            "no": {
+              "passes": 292,
+              "correct": 211
+            },
+            "balanced_accuracy": 0.7643088886600062
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 665,
+              "correct": 536
+            },
+            "no": {
+              "passes": 292,
+              "correct": 211
+            },
+            "balanced_accuracy": 0.7643088886600062
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 0,
+              "correct": 0
+            },
+            "no": {
+              "passes": 0,
+              "correct": 0
+            },
+            "balanced_accuracy": null
+          }
+        }
+      }
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 872,
+          "correct": 687
+        },
+        "no": {
+          "passes": 372,
+          "correct": 261
+        },
+        "balanced_accuracy": 0.7447284699615271
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 682,
+          "correct": 550
+        },
+        "no": {
+          "passes": 303,
+          "correct": 212
+        },
+        "balanced_accuracy": 0.7530607899499627
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 190,
+          "correct": 137
+        },
+        "no": {
+          "passes": 69,
+          "correct": 49
+        },
+        "balanced_accuracy": 0.7155987795575897
+      }
+    }
+  },
+  "large_craft": {
+    "label": "large",
+    "windows": 13823,
+    "passes": 1250,
+    "groups": 56,
+    "per_site": {
+      "qiandao": {
+        "windows": 8090,
+        "passes": 293,
+        "per_window": {
+          "roc_auc": 0.7616579991645781,
+          "yes_recall": 0.8365413533834587,
+          "no_recall": 0.3819444444444444,
+          "balanced_accuracy": 0.6092428989139516
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 247,
+              "correct": 215
+            },
+            "no": {
+              "passes": 46,
+              "correct": 14
+            },
+            "balanced_accuracy": 0.5873965851082557
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 11,
+              "correct": 6
+            },
+            "no": {
+              "passes": 17,
+              "correct": 6
+            },
+            "balanced_accuracy": 0.44919786096256686
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 236,
+              "correct": 209
+            },
+            "no": {
+              "passes": 29,
+              "correct": 8
+            },
+            "balanced_accuracy": 0.5807276446522501
+          }
+        }
+      },
+      "hms": {
+        "windows": 5733,
+        "passes": 957,
+        "per_window": {
+          "roc_auc": 0.8229012390327463,
+          "yes_recall": 0.5111492281303602,
+          "no_recall": 0.9086345381526104,
+          "balanced_accuracy": 0.7098918831414853
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 292,
+              "correct": 143
+            },
+            "no": {
+              "passes": 665,
+              "correct": 624
+            },
+            "balanced_accuracy": 0.7140359460294572
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 292,
+              "correct": 143
+            },
+            "no": {
+              "passes": 665,
+              "correct": 624
+            },
+            "balanced_accuracy": 0.7140359460294572
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 0,
+              "correct": 0
+            },
+            "no": {
+              "passes": 0,
+              "correct": 0
+            },
+            "balanced_accuracy": null
+          }
+        }
+      }
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 539,
+          "correct": 358
+        },
+        "no": {
+          "passes": 711,
+          "correct": 638
+        },
+        "balanced_accuracy": 0.7807603286807627
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 303,
+          "correct": 149
+        },
+        "no": {
+          "passes": 682,
+          "correct": 630
+        },
+        "balanced_accuracy": 0.7077514203033206
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 236,
+          "correct": 209
+        },
+        "no": {
+          "passes": 29,
+          "correct": 8
+        },
+        "balanced_accuracy": 0.5807276446522501
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py combined demon+lofar"
+}

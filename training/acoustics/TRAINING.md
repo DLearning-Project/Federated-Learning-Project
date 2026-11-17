@@ -813,6 +813,21 @@ craft balanced accuracy per pass (a pass = one recording):
 | 80 | 0.846 | 0.855 | 0.719 | 0.738 |
 | all | 0.886 | 0.894 | 0.876 | 0.873 |
 
+- **One classifier on both datasets** (`stage2_cv.py combined`; folds hold
+  out QiandaoEar22 blocks and HearMyShip days; per pass, per site):
+
+| Features (LR) | Output | QiandaoEar22 alone -> combined | HearMyShip alone -> combined |
+| --- | --- | --- | --- |
+| `pann_frozen+demon+lofar` | small craft | 0.601 -> 0.643 | 0.895 -> 0.868 |
+| | large craft | 0.749 -> 0.712 | 0.895 -> 0.854 |
+| same, per-site normalised | small craft | 0.601 -> 0.619 | 0.895 -> 0.876 |
+| `pann_frozen` | small craft | 0.619 -> 0.629 | 0.886 -> 0.866 |
+| `demon+lofar` | small craft | 0.662 -> 0.677 | 0.836 -> 0.764 |
+
+  Combining raises QiandaoEar22 a little and lowers HearMyShip a little;
+  QiandaoEar22 stays under 0.70. Both sites are in training, so this does
+  not measure a new site.
+
   About 20 to 40 labelled passes from a site (half small, half large craft)
   reached 0.77 to 0.82 on that site's held-out days; adding other-site data
   made small local sets worse. This is one site and may not carry over
