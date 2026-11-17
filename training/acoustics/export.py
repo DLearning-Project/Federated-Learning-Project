@@ -380,6 +380,40 @@ def _is_stage2(rec: dict) -> bool:
     return rec.get("data", {}).get("task") == "craft"
 
 
+def linear_parity(run_dir: Path, version: str, per_dataset: int = 300, seed: int = 20261117) -> Path:
+    """The packaged v1.1 pipeline (ONNX embedding, packaged features, classifier.json) against the
+    training-time features and classifier, on real windows: random HearMyShip and QiandaoEar22 val windows."""
+    import infer
+    import runs
+    import stage2_cv
+    import stage2_v11
+    run_dir = Path(run_dir)
+    pkg = PACKAGE_ROOT / f"stage2-v{version}"
+    contract, session = infer.load(pkg)
+    clf = json.loads((run_dir / "classifier.json").read_text(encoding="utf-8"))
+    rng = np.random.default_rng(seed)
+    out = {"made_at": runs.now_iso(), "package": f"kraken_package/stage2-v{version}",
+           "compared_with": "stage2_cv cached features (GPU PyTorch embedding) + stage2_v11.predict", "datasets": {}}
+    for name, loader in (("hms", stage2_cv.load_table_hms), ("qiandao_val", lambda: stage2_cv.load_table(("val",)))):
+        t, views = loader()
+        splits = tuple(t["split"].unique())
+        X, _ = stage2_cv.features(stage2_v11.FEATURES, t, views, splits)
+        rows = np.sort(rng.choice(len(t), min(per_dataset, len(t)), replace=False))
+        waves = np.concatenate(list(stage2_cv.iter_waves(t.iloc[rows], views, splits)))
+        got = infer.stage2_probabilities(contract, session, pkg, waves)
+        res = {}
+        for set_name, probs in got.items():
+            ref = np.stack([stage2_v11.predict(clf["weight_sets"][set_name][o], X[rows]) for o in clf["outputs"]], 1)
+            res[set_name] = {"max_abs_diff": float(np.max(np.abs(probs - ref))),
+                             "mean_abs_diff": float(np.mean(np.abs(probs - ref))),
+                             "decisions_changed_at_0.5": int(np.sum((probs >= 0.5) != (ref >= 0.5))),
+                             "windows": int(len(rows)) * len(clf["outputs"])}
+        out["datasets"][name] = res
+    out["reproduce"] = (f".venv/Scripts/python.exe export.py {run_dir.relative_to(HERE).as_posix()} "
+                        f"--version {version} --check-val")
+    return runs.save_json(run_dir / f"export_stage2_v{version}_parity.json", out)
+
+
 def validation_parity(run_dir: Path, version: str) -> Path:
     """Score the cached validation windows with the package's ONNX model and compare with the run's
     float32 PyTorch validation scores (stage 1: val_scores_fp32.csv; stage 2: val_scores.csv).
@@ -446,7 +480,7 @@ def main() -> int:
     args = ap.parse_args()
     run_dir = Path(args.run_dir).resolve()
     if args.check_val:
-        path = validation_parity(run_dir, args.version)
+        path = (linear_parity if (run_dir / "classifier.json").exists() else validation_parity)(run_dir, args.version)
         print(path.read_text(encoding="utf-8"))
         return 0
     rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
