@@ -61,3 +61,20 @@ def test_a_block_shortcut_scores_at_chance_and_a_real_signal_does_not():
     assert abs(chance["per_window"]["roc_auc"] - 0.5) < 0.15
     assert good["per_window"]["roc_auc"] > 0.75 and good["per_pass"]["all"]["balanced_accuracy"] > 0.9
     assert len(good["per_fold"]) == 5 and "balanced_accuracy_per_pass" in good["per_fold"][0]
+
+
+def test_demon_finds_the_modulation_rate_of_amplitude_modulated_noise():
+    rng = np.random.default_rng(0)
+    t = np.arange(96000) / 32000
+    for rate in (6.0, 80.0):
+        x = (1 + 0.8 * np.sin(2 * np.pi * rate * t)) * rng.standard_normal(96000)
+        spec, freqs = stage2_cv.demon_spectrum(x[None].astype(np.float32), band=(2000, 8000))
+        peak = freqs[np.argmax(spec[0][freqs > 1.0]) + np.sum(freqs <= 1.0)]
+        assert abs(peak - rate) < 1.0, (rate, peak)
+
+
+def test_demon_and_lofar_features_have_fixed_size_and_are_finite():
+    x = np.random.default_rng(1).standard_normal((3, 96000)).astype(np.float32) * 0.01
+    d, l = stage2_cv.demon_features(x), stage2_cv.lofar_features(x)
+    assert d.shape[0] == 3 and l.shape[0] == 3 and np.isfinite(d).all() and np.isfinite(l).all()
+    assert np.allclose(stage2_cv.demon_features(x * 100), d, atol=1e-4)   # level-independent
