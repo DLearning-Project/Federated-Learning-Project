@@ -1,0 +1,37 @@
+{
+  "made_at": "2026-11-17T18:50:03+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "2a7a46be30f39d7d32d63b07343eca21b558dd68",
+    "dirty": false
+  },
+  "purpose": "pipeline check only: stage1-v1.1.0 + stage2-v1.1.0 with the infer.py from the stage 2 package; not evidence of accuracy",
+  "recording": "same as results/kraken_two_stage_check.json (validation background DATA0039 + validation pass CivilianBoats:M:M, small craft), 48 kHz; not committed",
+  "summary": {
+    "input_sample_rate": 48000,
+    "seconds": 273.0,
+    "windows": 91,
+    "windows_above": 85,
+    "events": 1,
+    "package_version": "1.1.0",
+    "event_list": [
+      {
+        "event": 1,
+        "start_s": 21.0,
+        "end_s": 273.0,
+        "windows": 84,
+        "mean_small_craft": 0.3820293565368935,
+        "small_craft": 0,
+        "mean_large_craft": 0.6179706434631067,
+        "large_craft": 1,
+        "mean_small_craft_comparison": 0.8117239562479939,
+        "small_craft_comparison": 1,
+        "mean_large_craft_comparison": 0.5081255417221107,
+        "large_craft_comparison": 1
+      }
+    ],
+    "stage2_package_version": "1.1.0"
+  },
+  "note": "the stage 1 v1.1.0 package's own infer.py predates the v1.1 stage 2 kind and fails on it; use the stage 2 package's infer.py"
+}
