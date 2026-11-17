@@ -736,6 +736,34 @@ conditions) rather than craft size, and validation, closer to the training
 sessions, overstated it. SRD 4.1.3 (motorboat accuracy >= 70%) is not met on
 test. No model is re-selected on these results.
 
+**Stage 2 v1.1 search (from 2026-11-17).** Target, decided by the project
+lead: SRD 4.1.3 as balanced accuracy of the small-craft (motorboat) answer
+per vessel pass, >= 0.70. Candidates are compared by block-grouped
+cross-validation (`stage2_cv.py`): QiandaoEar22 train + val clips (test
+stays out), 5 folds stratified by small craft, no 30-minute block (`group`)
+in two folds: 8,189 windows, 33 blocks, 287 passes (207 with small craft,
+80 without; only 28 single-vessel passes). A pass's answer is its mean
+probability >= 0.5. Then one disclosed second look at the test split for
+the chosen candidate. Records: `results/stage2_cv/<candidate>.json`.
+
+| Candidate | Small craft per pass, BA (single-vessel) | Folds |
+| --- | --- | --- |
+| `logmel_stats` (64 log-mel bands, mean and std), LR | 0.583 (0.564) | 0.48 to 0.73 |
+| `pann_frozen` (pretrained PANN embedding, not fine-tuned), LR | 0.619 (0.727) | 0.59 to 0.69 |
+| `demon` (envelope spectra, 3 bands, 0.5 to 400 Hz), LR | 0.633 (0.532) | 0.48 to 0.70 |
+| `lofar` (20 Hz to 1 kHz shape and tonality), LR | 0.596 (0.564) | 0.45 to 0.75 |
+| `demon+lofar`, LR | **0.662** (0.535) | 0.51 to 0.76 |
+| `pann_frozen+demon+lofar`, LR | 0.601 (0.682) | 0.50 to 0.69 |
+| `demon+lofar`, gradient boosting | 0.653 (0.682) | 0.54 to 0.79 |
+| `demon+lofar`, LR on whole passes (mean features) | 0.591 (0.476) | 0.50 to 0.70 |
+| `demon+lofar`, boosting on whole passes | 0.575 (0.591) | 0.49 to 0.66 |
+
+- None reaches 0.70. The best (0.662) is the best of 9 tries, so it is an
+  optimistic estimate; folds range widely.
+- Errors are mostly on passes without small craft (large ships only):
+  43 of 80 right for `demon+lofar` LR; small craft present: 163 of 207.
+- Single-vessel results rest on 28 passes and are not reliable.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
