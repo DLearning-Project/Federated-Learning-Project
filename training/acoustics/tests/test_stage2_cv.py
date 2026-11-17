@@ -78,3 +78,21 @@ def test_demon_and_lofar_features_have_fixed_size_and_are_finite():
     d, l = stage2_cv.demon_features(x), stage2_cv.lofar_features(x)
     assert d.shape[0] == 3 and l.shape[0] == 3 and np.isfinite(d).all() and np.isfinite(l).all()
     assert np.allclose(stage2_cv.demon_features(x * 100), d, atol=1e-4)   # level-independent
+
+
+def test_pass_level_cv_averages_features_per_pass_and_keeps_groups_apart():
+    t = table(n_groups=40)
+    rng = np.random.default_rng(2)
+    X = np.c_[t["small"] + 1.5 * rng.standard_normal(len(t))]      # noisy per window, clean per pass mean
+    win = stage2_cv.cross_validate(X, t, "small", n_folds=5, seed=0)
+    per_pass = stage2_cv.cross_validate_passes(X, t, "small", n_folds=5, seed=0)
+    assert per_pass["passes"] == t["pass_id"].nunique()
+    assert per_pass["per_pass"]["all"]["balanced_accuracy"] >= win["per_pass"]["all"]["balanced_accuracy"]
+    assert per_pass["per_pass"]["all"]["balanced_accuracy"] > 0.8   # pass-mean noise sd 1.5 / sqrt(12)
+
+
+def test_gradient_boosting_model_runs():
+    t = table(n_groups=20)
+    X = np.c_[t["small"] + 0.5 * np.random.default_rng(3).standard_normal(len(t))]
+    out = stage2_cv.cross_validate(X, t, "small", n_folds=5, seed=0, make_model=stage2_cv.MODELS["hgb"])
+    assert out["per_window"]["roc_auc"] > 0.7

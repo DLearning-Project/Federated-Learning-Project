@@ -76,6 +76,52 @@ def classifier():
     return make_pipeline(StandardScaler(), LogisticRegression(C=C, class_weight="balanced", max_iter=5000))
 
 
+def classifier_hgb():
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    return HistGradientBoostingClassifier(learning_rate=0.05, max_iter=200, max_leaf_nodes=15, min_samples_leaf=10,
+                                          l2_regularization=1.0, class_weight="balanced", random_state=SEED)
+
+
+MODELS = {"lr": classifier, "hgb": classifier_hgb}
+MODEL_TEXT = {"lr": f"StandardScaler + LogisticRegression(C={C}, class_weight=balanced)",
+              "hgb": "HistGradientBoostingClassifier(learning_rate=0.05, max_iter=200, max_leaf_nodes=15, "
+                     "min_samples_leaf=10, l2_regularization=1.0, class_weight=balanced)"}
+
+
+def pass_table(X: np.ndarray, t: pd.DataFrame, label: str) -> tuple[np.ndarray, pd.DataFrame]:
+    """One row per pass: the mean of its windows' features, its label, group and single flag."""
+    keep = (t[label] >= 0).to_numpy()
+    t = t[keep].reset_index(drop=True)
+    X = np.asarray(X)[keep]
+    codes, uniq = pd.factorize(t["pass_id"], sort=True)
+    sums = np.zeros((len(uniq), X.shape[1]))
+    np.add.at(sums, codes, X)
+    means = sums / np.bincount(codes)[:, None]
+    first = t.groupby("pass_id", sort=True).first().loc[uniq]
+    pt = pd.DataFrame({"pass_id": uniq, "group": first["group"].to_numpy(), label: first[label].to_numpy(),
+                       "single": first["single"].to_numpy()})
+    return means, pt
+
+
+def cross_validate_passes(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: int = N_FOLDS, seed: int = SEED,
+                          make_model=classifier) -> dict:
+    """Classify whole passes from their mean window features (the node: mean over the event's windows).
+    Same block-grouped folds; per-pass metrics only (there are no per-window answers)."""
+    Xp, pt = pass_table(X, t, label)
+    p = np.full(len(pt), np.nan)
+    per_fold = []
+    for k, (tr, te) in enumerate(make_folds(pt, n_folds, seed, label)):
+        m = make_model().fit(Xp[tr], pt.loc[tr, label].to_numpy())
+        p[te] = m.predict_proba(Xp[te])[:, 1]
+        pm = pass_metrics(pt.loc[te], p[te], label)
+        per_fold.append({"fold": k, "test_groups": int(pt.loc[te, "group"].nunique()),
+                         "balanced_accuracy_per_pass": pm["all"]["balanced_accuracy"], "passes": int(len(te))})
+    return {"label": label, "unit": "pass (mean window features)", "groups": int(pt["group"].nunique()),
+            "passes": int(len(pt)), "per_pass": pass_metrics(pt, p, label),
+            "per_pass_roc_auc": _window_metrics(pt[label].to_numpy(), p)["roc_auc"], "per_fold": per_fold,
+            "oof_probability": p, "pass_ids": pt["pass_id"].tolist()}
+
+
 def cross_validate(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: int = N_FOLDS, seed: int = SEED,
                    make_model=classifier) -> dict:
     """Out-of-fold probabilities for one output, then per-window, per-pass and per-fold metrics."""
@@ -263,27 +309,38 @@ def features(name: str, t: pd.DataFrame, views: list, splits) -> tuple[np.ndarra
     return np.load(path), key
 
 
-def run(name: str, splits=("train", "val")) -> Path:
+def run(name: str, model: str = "lr", unit: str = "window", splits=("train", "val")) -> Path:
+    """unit "window": classify windows, a pass's answer is its mean probability; unit "pass": classify
+    each pass from its mean window features."""
     import runs
     code_git = runs.envinfo.git_info(HERE)
     t, views = load_table(splits)
     X, key = features(name, t, views, splits)
-    res = {o: cross_validate(X, t, o) for o in ("small", "large")}
-    oof = {o: res[o].pop("oof_probability") for o in res}
+    make = MODELS[model]
+    tag = name + ("" if model == "lr" else f"__{model}") + ("" if unit == "window" else "__pass")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    keep = {o: (t[o] >= 0).to_numpy() for o in oof}
-    pd.DataFrame({"clip_id": t["clip_id"], "offset_s": t["offset_s"], "group": t["group"], "pass_id": t["pass_id"],
-                  "small": t["small"], "large": t["large"],
-                  **{f"oof_{o}": _scatter(oof[o], keep[o]) for o in oof}}
-                 ).to_csv(OUT_DIR / f"{name}_oof.csv", index=False, lineterminator="\n")
+    if unit == "pass":
+        res = {o: cross_validate_passes(X, t, o, make_model=make) for o in ("small", "large")}
+        for o in res:
+            pd.DataFrame({"pass_id": res[o].pop("pass_ids"), f"oof_{o}": res[o].pop("oof_probability")}
+                         ).to_csv(OUT_DIR / f"{tag}_{o}_oof.csv", index=False, lineterminator="\n")
+        oof_files = [f"{tag}_small_oof.csv", f"{tag}_large_oof.csv"]
+    else:
+        res = {o: cross_validate(X, t, o, make_model=make) for o in ("small", "large")}
+        oof = {o: res[o].pop("oof_probability") for o in res}
+        keep = {o: (t[o] >= 0).to_numpy() for o in oof}
+        pd.DataFrame({"clip_id": t["clip_id"], "offset_s": t["offset_s"], "group": t["group"],
+                      "pass_id": t["pass_id"], "small": t["small"], "large": t["large"],
+                      **{f"oof_{o}": _scatter(oof[o], keep[o]) for o in oof}}
+                     ).to_csv(OUT_DIR / f"{tag}_oof.csv", index=False, lineterminator="\n")
+        oof_files = [f"{tag}_oof.csv"]
     out = {"made_at": runs.now_iso(), "code_git": code_git, "features": name, "feature_dims": int(X.shape[1]),
            "feature_key": key, "splits": list(splits), "folds": N_FOLDS, "seed": SEED, "threshold": THRESHOLD,
-           "classifier": f"StandardScaler + LogisticRegression(C={C}, class_weight=balanced)",
-           "target": "small craft balanced accuracy per pass (mean probability >= 0.5)",
-           "small_craft": res["small"], "large_craft": res["large"],
-           "oof_scores": f"{name}_oof.csv",
-           "reproduce": f".venv/Scripts/python.exe stage2_cv.py run {name}"}
-    return runs.save_json(OUT_DIR / f"{name}.json", out)
+           "classifier": MODEL_TEXT[model], "unit": unit,
+           "target": "small craft balanced accuracy per pass",
+           "small_craft": res["small"], "large_craft": res["large"], "oof_scores": oof_files,
+           "reproduce": f".venv/Scripts/python.exe stage2_cv.py run {name} --model {model} --unit {unit}"}
+    return runs.save_json(OUT_DIR / f"{tag}.json", out)
 
 
 def _scatter(values: np.ndarray, keep: np.ndarray) -> np.ndarray:
@@ -293,17 +350,23 @@ def _scatter(values: np.ndarray, keep: np.ndarray) -> np.ndarray:
 
 
 def main() -> int:
-    if len(sys.argv) == 3 and sys.argv[1] == "run":
-        path = run(sys.argv[2])
-        d = json.loads(path.read_text(encoding="utf-8"))
-        s = d["small_craft"]
-        print(f"{sys.argv[2]}: small craft per pass BA {s['per_pass']['all']['balanced_accuracy']:.3f} "
-              f"(single-vessel {s['per_pass']['single_vessel']['balanced_accuracy']}), "
-              f"per window AUC {s['per_window']['roc_auc']:.3f}; folds "
-              f"{[None if f['balanced_accuracy_per_pass'] is None else round(f['balanced_accuracy_per_pass'], 3) for f in s['per_fold']]}")
-        print(path)
-        return 0
-    raise SystemExit("usage: stage2_cv.py run <" + "|".join(FEATURES) + ">[+<more>]")
+    import argparse
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("features", help="|".join(FEATURES) + ", or several joined with +")
+    r.add_argument("--model", default="lr", choices=sorted(MODELS))
+    r.add_argument("--unit", default="window", choices=["window", "pass"])
+    args = ap.parse_args()
+    path = run(args.features, args.model, args.unit)
+    s = json.loads(path.read_text(encoding="utf-8"))["small_craft"]
+    folds = [None if f["balanced_accuracy_per_pass"] is None else round(f["balanced_accuracy_per_pass"], 3)
+             for f in s["per_fold"]]
+    single = s["per_pass"]["single_vessel"]["balanced_accuracy"]
+    print(f"{path.stem}: small craft per pass BA {s['per_pass']['all']['balanced_accuracy']:.3f} "
+          f"(single-vessel {single if single is None else round(single, 3)}); folds {folds}")
+    print(path)
+    return 0
 
 
 if __name__ == "__main__":
