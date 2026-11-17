@@ -785,6 +785,39 @@ confirmed our non-commercial use is fine. Code: `fetch_hearmyship.py`,
 - Lake Balaton: the repository is back but returns 503 on several files; 12
   of its 18 recordings are downloaded and verified so far.
 
+**HearMyShip results (2026-11-17; records in `results/stage2_cv/`).** Small
+craft balanced accuracy per pass (a pass = one recording):
+
+| Features (LR) | HearMyShip, folds by day | HearMyShip -> QiandaoEar22 | QiandaoEar22 -> HearMyShip | Same, per-site normalised (H->Q / Q->H) |
+| --- | --- | --- | --- | --- |
+| `pann_frozen+demon+lofar` | **0.895** (folds 0.86 to 0.92) | 0.577 | 0.570 | 0.652 / 0.550 |
+| `pann_frozen` | 0.886 | 0.603 | 0.530 | 0.663 / 0.622 |
+| `demon+lofar` | 0.836 | 0.535 | 0.514 | 0.627 / 0.496 |
+| `demon` | 0.817 | 0.628 | 0.469 | 0.629 / 0.456 |
+| `logmel_stats` | 0.835 | 0.582 | 0.487 | 0.586 / 0.524 |
+
+- **Within one site, 70% is reached** on days the classifier never saw (957
+  single-vessel passes, 23 days). **Across sites it is not**: trained at one
+  site and tested at the other, every candidate is near chance (0.47 to
+  0.63); z-scoring each site's features by its own statistics (no labels)
+  lifts the best to 0.663. A model trained elsewhere should not be expected
+  to reach 70% at the KRAKEN lake.
+- **Labelled passes from the same site** (HearMyShip, held-out days,
+  per-site normalised, balanced draws, 5 folds x 5 draws):
+
+| Labelled passes | `pann_frozen` | `pann_frozen+demon+lofar` | `pann_frozen` + all of QiandaoEar22 | `pann_frozen+demon+lofar` + QiandaoEar22 |
+| --- | --- | --- | --- | --- |
+| 10 | 0.757 (0.58 to 0.87) | 0.762 (0.58 to 0.86) | 0.604 | 0.619 |
+| 20 | 0.772 | 0.782 (0.72 to 0.85) | 0.607 | 0.641 |
+| 40 | 0.813 | 0.821 (0.73 to 0.91) | 0.648 | 0.679 |
+| 80 | 0.846 | 0.855 | 0.719 | 0.738 |
+| all | 0.886 | 0.894 | 0.876 | 0.873 |
+
+  About 20 to 40 labelled passes from a site (half small, half large craft)
+  reached 0.77 to 0.82 on that site's held-out days; adding other-site data
+  made small local sets worse. This is one site and may not carry over
+  exactly, but it sizes the lake labelling.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
