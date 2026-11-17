@@ -764,6 +764,27 @@ the chosen candidate. Records: `results/stage2_cv/<candidate>.json`.
   43 of 80 right for `demon+lofar` LR; small craft present: 163 of 207.
 - Single-vessel results rest on 28 passes and are not reliable.
 
+**More data: HearMyShip (decided 2026-11-17).** QiandaoEar22 alone does not
+reach 0.70, so stage 2 adds HearMyShip (https://hearmyship.fer.hr; Shipton et
+al., Scientific Data 2025, doi:10.1038/s41597-025-04584-x): single vessel
+passes recorded in the Šibenik channel (Adriatic coast of Croatia, salt
+water), 2023-08-02 to 2023-09-06 (23 days), 20 s around the closest approach
+(29 m or more), 48 kHz mono 24-bit, each with a **measured length**, speed and
+type. The hydrophone model was not found (a search snippet of the paper: flat
+0.01 to 100 kHz, sensitivity -164.9 dB re 1 V/uPa). License: the project lead
+confirmed our non-commercial use is fine. Code: `fetch_hearmyship.py`,
+`hearmyship.py`; survey `results/hearmyship_survey.json`.
+
+- Labels by the 12 m rule on measured length: small craft = under 12 m, large
+  craft = 12 m or longer. **Sailboats are left out entirely** (192
+  recordings; decided by the project lead), leaving 957 recordings: 665 small
+  craft (663 motorboats), 292 large (124 yachts, 63 tour boats, 51 ferries,
+  50 motorboats of 12 m or more, others).
+- Windows: the middle 18 s as six 3 s windows, 48 to 32 kHz with soxr HQ.
+  Cross-validation groups by recording day (`stage2_cv.py --data hms`).
+- Lake Balaton: the repository is back but returns 503 on several files; 12
+  of its 18 recordings are downloaded and verified so far.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
