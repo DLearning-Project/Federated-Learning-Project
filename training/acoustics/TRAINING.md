@@ -787,6 +787,26 @@ record `export_stage1_v1.0.0.json` in the run folder.
 - Exported with the TorchScript-based exporter (`dynamo=False`), which PyTorch
   marks deprecated; it is pinned in `requirements.txt` with this PyTorch.
 
+**Done 2026-11-17: stage 1 v1.1.0 and stage 2 v1.0.0 (experimental).**
+
+- `stage1-v1.1.0`: same weights, plus the close rule (`t_off` 0.9387,
+  `m` 4, 600 s): `export.py results/runs/20261113-005739_lr3e-5_ls0.1
+  --version 1.1.0 --k 4 --n 5 --t-off 0.938748836517334 --m 4 --max-event-s
+  600`. Validation parity as v1.0.0 (max difference 0.0015, 1 window of 2,139
+  changes side).
+- `stage2-v1.0.0`: run 2, `--experimental`: the contract carries status
+  "experimental", a do-not-use warning and the failed test result copied from
+  the records. Validation parity: max difference 0.0041; 1 window of 1,439
+  changes side per output.
+- Laptop CPU, 1 thread, median per window: stage 1 0.035 s, stage 2 0.032 s
+  (export records; not a Pi).
+- Pipeline check (`results/kraken_two_stage_check.json`): the packaged
+  `infer.py` runs both stages on a 48 kHz recording built from a validation
+  background file and pass; plumbing only.
+- Release bundle: `kraken_package/release/` (zips, ignored by Git), notes and
+  SHA-256 in `results/kraken_release/`. Target: private repository
+  `engr-team-kraken/kraken`, stage 2 as a pre-release.
+
 Original plan:
 
 1. `export.py` writes `kraken_package/v<N>/`: PyTorch state_dict and ONNX

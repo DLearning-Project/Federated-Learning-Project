@@ -1,0 +1,194 @@
+{
+  "made_at": "2026-11-17T04:13:56+00:00",
+  "env": {
+    "collected_at": "2026-11-17T04:13:56+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "8af0056d130f5c5e4e22ff62274f2b88fe1edb49",
+      "dirty": true
+    }
+  },
+  "package": "kraken_package\\stage2-v1.0.0",
+  "contract": {
+    "package": "kraken-stage2",
+    "version": "1.0.0",
+    "stage": 2,
+    "task": "two independent yes/no outputs per 3 s window, small craft present? and large craft present?; run only on windows inside an open stage 1 event; both can be yes",
+    "source_run": "20261116-182441_stage2_craft_lr3e-5_ls0.1",
+    "checkpoint_sha256": "54b51b31c4da06bf4cbac45a4440d73ed93748daefed028ce060fe65a0dfa6c0",
+    "input": {
+      "recording_sample_rate": 48000,
+      "channel": 0,
+      "model_sample_rate": 32000,
+      "resampler": "soxr, quality HQ (python-soxr 1.1.0), as in training; the node may stream with soxr.ResampleStream",
+      "window_samples": 96000,
+      "window_s": 3.0,
+      "hop_samples": 96000,
+      "hop_s": 3.0,
+      "dtype": "float32, full scale +-1.0",
+      "loudness": "normalized inside the model (RMS to -25 dBFS per window); do not normalize before"
+    },
+    "model": {
+      "file": "classifier.onnx",
+      "sha256": "dc7e1e5b2907c20ba1007d39be64042034fd3c680caa313ce29636cb9c802280",
+      "opset": 18,
+      "input_name": "waveform",
+      "input_shape": [
+        "batch",
+        96000
+      ],
+      "output_name": "probabilities",
+      "output_shape": [
+        "batch",
+        2
+      ],
+      "outputs": [
+        "small_craft",
+        "large_craft"
+      ],
+      "pytorch_weights": "classifier_state_dict.pt (model.VesselDetector(outputs=2))"
+    },
+    "outputs": [
+      {
+        "name": "small_craft",
+        "index": 0,
+        "meaning": "small craft present: powered watercraft roughly under 12 m (speedboats, fishing boats, small patrol boats, ...)",
+        "threshold": 0.5589470267295837,
+        "threshold_logit": 0.236889715289366,
+        "threshold_from": "maximum balanced accuracy on the validation split, unmasked clips (float32 scoring)"
+      },
+      {
+        "name": "large_craft",
+        "index": 1,
+        "meaning": "large craft present: ferries, tour and passenger boats, work boats, cargo ships",
+        "threshold": 0.8102357983589172,
+        "threshold_logit": 1.4515430569541938,
+        "threshold_from": "maximum balanced accuracy on the validation split, unmasked clips (float32 scoring)"
+      }
+    ],
+    "event_classification": {
+      "rule": "for each output, the mean of its probabilities over the event's windows so far; yes when that mean >= the output's threshold",
+      "updates": "every window while the event is open; the last update is the event's classification",
+      "requires": "a stage 1 package with the same input (rate, window, hop)"
+    },
+    "golden": {
+      "input": "golden_input.npy",
+      "output": "golden_output.npy",
+      "tolerance": 0.0001,
+      "note": "synthetic signals; ONNX Runtime output must match golden_output within tolerance"
+    },
+    "parity": {
+      "max_abs_diff": 2.205371856689453e-06,
+      "checked_with": "onnxruntime CPUExecutionProvider"
+    },
+    "runtime": {
+      "engine": "onnxruntime",
+      "threads": 0
+    },
+    "limitations": [
+      "Trained on QiandaoEar22 (DigitalHyd SR-1 hydrophone, Qiandao Lake). KRAKEN uses an Aquarian AS-1; no performance on AS-1 audio is claimed until the lake recordings are evaluated.",
+      "A tail shorter than one window at the end of a recording is not scored.",
+      "Labels come from QiandaoEar22 vessel names, not measured lengths; named ships are taken as large craft. Counting vessels is out of scope (one hydrophone)."
+    ],
+    "status": "experimental",
+    "warning": "Failed its one-time test evaluation on QiandaoEar22 test (both outputs at chance per window, ROC-AUC about 0.5; SRD 4.1.3 not met). For data collection and pipeline testing only: do not use for operator decisions.",
+    "test_result": {
+      "per_window": {
+        "small_craft": {
+          "roc_auc": 0.4988111278433859,
+          "balanced_accuracy": 0.5263764497635466
+        },
+        "large_craft": {
+          "roc_auc": 0.5283743842364532,
+          "balanced_accuracy": 0.5396305418719212
+        }
+      },
+      "per_pass": {
+        "small_craft": {
+          "yes": {
+            "correct": 26,
+            "passes": 33
+          },
+          "no": {
+            "correct": 4,
+            "passes": 6
+          }
+        },
+        "large_craft": {
+          "yes": {
+            "correct": 5,
+            "passes": 27
+          },
+          "no": {
+            "correct": 7,
+            "passes": 8
+          }
+        }
+      },
+      "records": [
+        "test_craft_evaluation.json",
+        "test_event_classification.json"
+      ]
+    },
+    "evidence": {
+      "run_record": "results/runs/20261116-182441_stage2_craft_lr3e-5_ls0.1/record.json",
+      "label_record": "results/stage2_craft_labels.json",
+      "validation_breakdown": "results/runs/20261116-182441_stage2_craft_lr3e-5_ls0.1/val_craft_breakdown.json",
+      "test_record": "results/runs/20261116-182441_stage2_craft_lr3e-5_ls0.1/test_craft_evaluation.json"
+    }
+  },
+  "sha256sums": [
+    "dc7e1e5b2907c20ba1007d39be64042034fd3c680caa313ce29636cb9c802280  classifier.onnx",
+    "dfcf836f77965f849ea1963eec2885a5d068da3b21a87e19af0bcfeed7296a92  classifier_state_dict.pt",
+    "2cfef5c585001e0f9faf30e956e28092c92064f0fc53861561c4c325061015e4  contract.json",
+    "2d5a18034b10e5032d29297b86a9ebab02c4a4e4a4b7cb6ec730a4f9bbfb7f7d  golden_input.npy",
+    "0faa6f834732d020468ac07ee81802749663c6c3aa9f9447392ed539d60cb123  golden_output.npy",
+    "5eebd3bde9d284e7e715983e6cf477d4a445c94289d0f24f1ea8dfd66ce3ee61  infer.py"
+  ],
+  "laptop_cpu_seconds_per_window": {
+    "1_thread": {
+      "median_s": 0.03192819998366758,
+      "max_s": 0.050083700043614954,
+      "repeats": 20
+    },
+    "default_threads": {
+      "median_s": 0.013250250020064414,
+      "max_s": 0.02581099997041747,
+      "repeats": 20
+    }
+  },
+  "note": "timing is on the training laptop's CPU, not a Raspberry Pi 4",
+  "reproduce": ".venv/Scripts/python.exe export.py results/runs/20261116-182441_stage2_craft_lr3e-5_ls0.1 --version 1.0.0 --experimental"
+}

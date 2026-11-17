@@ -1,0 +1,34 @@
+{
+  "made_at": "2026-11-17T04:16:35+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "8af0056d130f5c5e4e22ff62274f2b88fe1edb49",
+    "dirty": true
+  },
+  "purpose": "pipeline check only (both packages, 48 kHz input, event open/close, stage 2 running mean); not evidence of accuracy",
+  "recording": "built: 60 s of validation background noise_target/noise/DATA0001/DATA0039.WAV, then the 51 clips of the validation pass CivilianBoats:M:M (20220624134923, small craft), then the same 60 s; each resampled 52,734 -> 48,000 Hz with soxr HQ; not committed",
+  "summary": {
+    "input_sample_rate": 48000,
+    "seconds": 273.0,
+    "windows": 91,
+    "windows_above": 85,
+    "events": 1,
+    "package_version": "1.1.0",
+    "event_list": [
+      {
+        "event": 1,
+        "start_s": 21.0,
+        "end_s": 273.0,
+        "windows": 84,
+        "start_utc": "2026-11-22T17:00:21.000Z",
+        "mean_small_craft": 0.6812767141631672,
+        "small_craft": 1,
+        "mean_large_craft": 0.5912541896104813,
+        "large_craft": 0
+      }
+    ],
+    "stage2_package_version": "1.0.0"
+  },
+  "observation": "stage 1 scores the background file above threshold, so the event opens before the pass"
+}

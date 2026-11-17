@@ -1,0 +1,14 @@
+{
+  "made_at": "2026-11-17T04:14:56+00:00",
+  "package": "kraken_package/stage2-v1.0.0",
+  "model_sha256": "dc7e1e5b2907c20ba1007d39be64042034fd3c680caa313ce29636cb9c802280",
+  "windows": 1439,
+  "max_abs_diff": 0.004099905490875244,
+  "mean_abs_diff": 0.00022554861789103597,
+  "decisions_changed_at_threshold": {
+    "small_craft": 1,
+    "large_craft": 1
+  },
+  "compared_with": "val_scores.csv (PyTorch, float32, GPU)",
+  "reproduce": ".venv/Scripts/python.exe export.py results/runs/20261116-182441_stage2_craft_lr3e-5_ls0.1 --version 1.0.0 --check-val"
+}

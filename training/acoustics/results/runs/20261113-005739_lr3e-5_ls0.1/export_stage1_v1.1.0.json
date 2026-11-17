@@ -1,0 +1,147 @@
+{
+  "made_at": "2026-11-17T04:13:40+00:00",
+  "env": {
+    "collected_at": "2026-11-17T04:13:40+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "8af0056d130f5c5e4e22ff62274f2b88fe1edb49",
+      "dirty": false
+    }
+  },
+  "package": "kraken_package\\stage1-v1.1.0",
+  "contract": {
+    "package": "kraken-stage1",
+    "version": "1.1.0",
+    "stage": 1,
+    "task": "vessel present in a 3 s window (stage 1 of 2; stage 2 classifies small or large craft)",
+    "source_run": "20261113-005739_lr3e-5_ls0.1",
+    "checkpoint_sha256": "74339a50e311ae2b60093dc80e64ae4a41b57781aedd43ad72fd572738c2b79c",
+    "input": {
+      "recording_sample_rate": 48000,
+      "channel": 0,
+      "model_sample_rate": 32000,
+      "resampler": "soxr, quality HQ (python-soxr 1.1.0), as in training; the node may stream with soxr.ResampleStream",
+      "window_samples": 96000,
+      "window_s": 3.0,
+      "hop_samples": 96000,
+      "hop_s": 3.0,
+      "dtype": "float32, full scale +-1.0",
+      "loudness": "normalized inside the model (RMS to -25 dBFS per window); do not normalize before"
+    },
+    "model": {
+      "file": "detector.onnx",
+      "sha256": "8e03db0e535250e344de0e1ac7b0afd250af9023ca554f696b6e717adbe0ce79",
+      "opset": 18,
+      "input_name": "waveform",
+      "input_shape": [
+        "batch",
+        96000
+      ],
+      "output_name": "probability",
+      "output_shape": [
+        "batch"
+      ],
+      "pytorch_weights": "detector_state_dict.pt (model.VesselDetector)"
+    },
+    "decision": {
+      "threshold": 0.938748836517334,
+      "threshold_logit": 2.729565118802142,
+      "rule": "above = probability >= threshold",
+      "threshold_from": "maximum balanced accuracy on the validation split (float32 scoring)"
+    },
+    "alert_rule": {
+      "k": 4,
+      "n": 5,
+      "rule": "alert when at least k of the last n windows score at or above the threshold"
+    },
+    "event": {
+      "opens": "at the window where at least k of the last n windows, counted since the last close, score >= t_on",
+      "t_on": 0.938748836517334,
+      "t_off": 0.938748836517334,
+      "m": 4,
+      "max_event_s": 600.0,
+      "max_windows": 200,
+      "closes": "at the window that makes m windows in a row score < t_off, or at the event's max_windows-th window; the closing window is part of the event",
+      "implementation": "infer.track_events (SDD Table 2.5)"
+    },
+    "golden": {
+      "input": "golden_input.npy",
+      "output": "golden_output.npy",
+      "tolerance": 0.0001,
+      "note": "synthetic signals; ONNX Runtime output must match golden_output within tolerance"
+    },
+    "parity": {
+      "max_abs_diff": 4.76837158203125e-07,
+      "checked_with": "onnxruntime CPUExecutionProvider"
+    },
+    "runtime": {
+      "engine": "onnxruntime",
+      "threads": 0
+    },
+    "limitations": [
+      "Trained on QiandaoEar22 (DigitalHyd SR-1 hydrophone, Qiandao Lake). KRAKEN uses an Aquarian AS-1; no performance on AS-1 audio is claimed until the lake recordings are evaluated.",
+      "A tail shorter than one window at the end of a recording is not scored."
+    ],
+    "evidence": {
+      "run_record": "results/runs/20261113-005739_lr3e-5_ls0.1/record.json",
+      "threshold_record": "results/runs/20261113-005739_lr3e-5_ls0.1/selection_fp32.json",
+      "test_record": "results/runs/20261113-005739_lr3e-5_ls0.1/test_evaluation.json",
+      "alert_rule_record": "results/runs/20261113-005739_lr3e-5_ls0.1/val_alert_rules.json",
+      "close_rule_record": "results/runs/20261113-005739_lr3e-5_ls0.1/val_close_rules.json"
+    }
+  },
+  "sha256sums": [
+    "4f8cac608409866358e7406e22e19a85dc9629f2b85e0ef8427e8fc9655ad776  contract.json",
+    "8e03db0e535250e344de0e1ac7b0afd250af9023ca554f696b6e717adbe0ce79  detector.onnx",
+    "82b55800b983d7944449402ee420a2fac2b33fadc5c1fa1da0c86ceaae972493  detector_state_dict.pt",
+    "2d5a18034b10e5032d29297b86a9ebab02c4a4e4a4b7cb6ec730a4f9bbfb7f7d  golden_input.npy",
+    "186bd71554b778ee6a6b828409da9000c923337557eabad03276d50c42bb07df  golden_output.npy",
+    "5eebd3bde9d284e7e715983e6cf477d4a445c94289d0f24f1ea8dfd66ce3ee61  infer.py"
+  ],
+  "laptop_cpu_seconds_per_window": {
+    "1_thread": {
+      "median_s": 0.03541309997672215,
+      "max_s": 0.0576965999789536,
+      "repeats": 20
+    },
+    "default_threads": {
+      "median_s": 0.012128799979109317,
+      "max_s": 0.01961040002061054,
+      "repeats": 20
+    }
+  },
+  "note": "timing is on the training laptop's CPU, not a Raspberry Pi 4",
+  "reproduce": ".venv/Scripts/python.exe export.py results/runs/20261113-005739_lr3e-5_ls0.1 --version 1.1.0 --k 4 --n 5 --t-off 0.938748836517334 --m 4 --max-event-s 600.0"
+}
