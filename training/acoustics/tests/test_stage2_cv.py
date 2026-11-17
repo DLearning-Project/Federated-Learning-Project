@@ -106,5 +106,5 @@ def test_transfer_trains_on_one_table_and_scores_passes_of_the_other():
     out = stage2_cv.transfer(Xa, a, Xb, b, "small")
     assert out["train_windows"] == len(a) and out["test_passes"] == b["pass_id"].nunique()
     assert out["per_pass"]["all"]["balanced_accuracy"] > 0.9
-    flipped = stage2_cv.transfer(Xa, a, -Xb, b, "small")          # a feature that means the opposite elsewhere
+    flipped = stage2_cv.transfer(Xa, a, 1 - Xb, b, "small")       # a feature that means the opposite elsewhere
     assert flipped["per_pass"]["all"]["balanced_accuracy"] < 0.2
