@@ -1,0 +1,114 @@
+{
+  "made_at": "2026-11-17T17:09:21+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "1125dbceed2727600cd6b1c57af72f14f2b0aa0d",
+    "dirty": true
+  },
+  "features": "demon+lofar",
+  "train": "qiandao",
+  "test": "hms",
+  "feature_keys": [
+    "c8b22133230e8fcb2aeb2847f47c5f4fd4a1dcf9ee1ae2aaefb789beeef27707",
+    "ffdcad7ec34aefa5b27413db58d88c916852d8c23c99c5ed8cc2c1699bb89221"
+  ],
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "threshold": 0.5,
+  "note": "trained on all labelled windows of the train dataset; per pass on the test dataset",
+  "small_craft": {
+    "label": "small",
+    "train_windows": 8189,
+    "test_windows": 5733,
+    "test_passes": 957,
+    "per_window": {
+      "roc_auc": 0.5122528421289503,
+      "yes_recall": 0.733433734939759,
+      "no_recall": 0.2881646655231561,
+      "balanced_accuracy": 0.5107992002314576
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 665,
+          "correct": 501
+        },
+        "no": {
+          "passes": 292,
+          "correct": 80
+        },
+        "balanced_accuracy": 0.5136780306931712
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 665,
+          "correct": 501
+        },
+        "no": {
+          "passes": 292,
+          "correct": 80
+        },
+        "balanced_accuracy": 0.5136780306931712
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 0,
+          "correct": 0
+        },
+        "no": {
+          "passes": 0,
+          "correct": 0
+        },
+        "balanced_accuracy": null
+      }
+    }
+  },
+  "large_craft": {
+    "label": "large",
+    "train_windows": 8090,
+    "test_windows": 5733,
+    "test_passes": 957,
+    "per_window": {
+      "roc_auc": 0.6047565763339234,
+      "yes_recall": 0.4591194968553459,
+      "no_recall": 0.7120983935742972,
+      "balanced_accuracy": 0.5856089452148215
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 292,
+          "correct": 136
+        },
+        "no": {
+          "passes": 665,
+          "correct": 493
+        },
+        "balanced_accuracy": 0.6035534040580904
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 292,
+          "correct": 136
+        },
+        "no": {
+          "passes": 665,
+          "correct": 493
+        },
+        "balanced_accuracy": 0.6035534040580904
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 0,
+          "correct": 0
+        },
+        "no": {
+          "passes": 0,
+          "correct": 0
+        },
+        "balanced_accuracy": null
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py transfer demon+lofar qiandao hms --model lr"
+}

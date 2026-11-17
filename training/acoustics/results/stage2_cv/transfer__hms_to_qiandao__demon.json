@@ -1,0 +1,114 @@
+{
+  "made_at": "2026-11-17T17:09:34+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "1125dbceed2727600cd6b1c57af72f14f2b0aa0d",
+    "dirty": true
+  },
+  "features": "demon",
+  "train": "hms",
+  "test": "qiandao",
+  "feature_keys": [
+    "78b587528b61e6347d7e260276b93c1ba17bdbeb8a02398c961c226630969315",
+    "a5040137b708431b026dd9d30502c9c02a17304bf6cb083504385fd46c9c9032"
+  ],
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "threshold": 0.5,
+  "note": "trained on all labelled windows of the train dataset; per pass on the test dataset",
+  "small_craft": {
+    "label": "small",
+    "train_windows": 5733,
+    "test_windows": 8189,
+    "test_passes": 287,
+    "per_window": {
+      "roc_auc": 0.5942822073826911,
+      "yes_recall": 0.5914748508098892,
+      "no_recall": 0.5778829604130808,
+      "balanced_accuracy": 0.584678905611485
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 207,
+          "correct": 128
+        },
+        "no": {
+          "passes": 80,
+          "correct": 51
+        },
+        "balanced_accuracy": 0.6279287439613526
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 17,
+          "correct": 15
+        },
+        "no": {
+          "passes": 11,
+          "correct": 0
+        },
+        "balanced_accuracy": 0.4411764705882353
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 190,
+          "correct": 113
+        },
+        "no": {
+          "passes": 69,
+          "correct": 51
+        },
+        "balanced_accuracy": 0.6669336384439359
+      }
+    }
+  },
+  "large_craft": {
+    "label": "large",
+    "train_windows": 5733,
+    "test_windows": 8090,
+    "test_passes": 293,
+    "per_window": {
+      "roc_auc": 0.731500574352548,
+      "yes_recall": 0.5132330827067669,
+      "no_recall": 0.8333333333333334,
+      "balanced_accuracy": 0.6732832080200502
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 247,
+          "correct": 130
+        },
+        "no": {
+          "passes": 46,
+          "correct": 43
+        },
+        "balanced_accuracy": 0.7305491990846682
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 11,
+          "correct": 0
+        },
+        "no": {
+          "passes": 17,
+          "correct": 15
+        },
+        "balanced_accuracy": 0.4411764705882353
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 236,
+          "correct": 130
+        },
+        "no": {
+          "passes": 29,
+          "correct": 28
+        },
+        "balanced_accuracy": 0.7581823495032145
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py transfer demon hms qiandao --model lr"
+}

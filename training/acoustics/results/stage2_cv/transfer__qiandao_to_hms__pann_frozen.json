@@ -1,0 +1,114 @@
+{
+  "made_at": "2026-11-17T17:08:55+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "1125dbceed2727600cd6b1c57af72f14f2b0aa0d",
+    "dirty": true
+  },
+  "features": "pann_frozen",
+  "train": "qiandao",
+  "test": "hms",
+  "feature_keys": [
+    "5bdc3728aa78e005dd91b93fee12869216ec6d777f9038ca48f5a27043493abf",
+    "f956a915b3506bbb29daed9edc7d87486baf751128ee8c1b72a2f35b6edc44be"
+  ],
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "threshold": 0.5,
+  "note": "trained on all labelled windows of the train dataset; per pass on the test dataset",
+  "small_craft": {
+    "label": "small",
+    "train_windows": 8189,
+    "test_windows": 5733,
+    "test_passes": 957,
+    "per_window": {
+      "roc_auc": 0.5737214151058205,
+      "yes_recall": 0.4899598393574297,
+      "no_recall": 0.5728987993138936,
+      "balanced_accuracy": 0.5314293193356616
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 665,
+          "correct": 322
+        },
+        "no": {
+          "passes": 292,
+          "correct": 168
+        },
+        "balanced_accuracy": 0.5297764960346071
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 665,
+          "correct": 322
+        },
+        "no": {
+          "passes": 292,
+          "correct": 168
+        },
+        "balanced_accuracy": 0.5297764960346071
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 0,
+          "correct": 0
+        },
+        "no": {
+          "passes": 0,
+          "correct": 0
+        },
+        "balanced_accuracy": null
+      }
+    }
+  },
+  "large_craft": {
+    "label": "large",
+    "train_windows": 8090,
+    "test_windows": 5733,
+    "test_passes": 957,
+    "per_window": {
+      "roc_auc": 0.5387158984709565,
+      "yes_recall": 0.6483704974271012,
+      "no_recall": 0.3679718875502008,
+      "balanced_accuracy": 0.508171192488651
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 292,
+          "correct": 203
+        },
+        "no": {
+          "passes": 665,
+          "correct": 217
+        },
+        "balanced_accuracy": 0.5107606344628695
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 292,
+          "correct": 203
+        },
+        "no": {
+          "passes": 665,
+          "correct": 217
+        },
+        "balanced_accuracy": 0.5107606344628695
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 0,
+          "correct": 0
+        },
+        "no": {
+          "passes": 0,
+          "correct": 0
+        },
+        "balanced_accuracy": null
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py transfer pann_frozen qiandao hms --model lr"
+}
