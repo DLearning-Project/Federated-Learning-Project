@@ -25,6 +25,7 @@ Non-vessel sources (artificial signals, car, helicopter) are ignored.
   .venv/Scripts/python.exe stage2.py --task craft             # same for the two-output labels
   .venv/Scripts/python.exe stage2.py breakdown <run_dir>      # validation accuracy per subgroup
   .venv/Scripts/python.exe stage2.py craft-breakdown <run_dir>  # same, per output, for --task craft runs
+  .venv/Scripts/python.exe stage2.py compare <out.json> <run_dir> ...  # headline validation numbers side by side
 
 The views reuse the stage 1 audio caches (no new decoding): per split, an index
 into the cached waveforms, the new labels and the matching rows.
@@ -255,6 +256,34 @@ def craft_breakdown(run_dir: Path, split: str = "val", scores_name: str | None =
     return runs.save_json(run_dir / (out_name or f"{split}_craft_breakdown.json"), out)
 
 
+def compare(run_dirs: list[Path], out_path: Path) -> Path:
+    """Headline validation numbers of several two-output runs, from their saved breakdowns
+    (val_craft_breakdown, val_portia_breakdown, val_event_classification), into one record."""
+    def load(run: Path, name: str):
+        p = Path(run) / name
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+    rows = []
+    for run in map(Path, run_dirs):
+        rec, b = load(run, "record.json"), load(run, "val_craft_breakdown.json")
+        p, e = load(run, "val_portia_breakdown.json"), load(run, "val_event_classification.json")
+        row = {"run_id": rec["run_id"], "seed": rec["training"]["seed"], "task": rec["data"]["task"],
+               "best_epoch": rec["selection"]["best_epoch"], "thresholds": rec["selection"]["threshold"]}
+        for o in CRAFT_MAPPING["outputs"]:
+            row[o] = {"balanced_accuracy_all": b[o]["all"]["balanced_accuracy"],
+                      "balanced_accuracy_single_vessel": b[o]["single_vessel"]["balanced_accuracy"],
+                      "yes_all": b[o]["all"]["yes"]["accuracy"], "no_all": b[o]["all"]["no"]["accuracy"]}
+        row["small_craft"]["yes_with_large_ship"] = b["small_craft"]["yes_by_kind"].get("both", {}).get("accuracy")
+        row["portia_large_craft_recall"] = p["large_craft_recall"]["accuracy"] if p else None
+        row["passes"] = ({o: {k: [c["correct"], c["passes"]] for k, c in e[o]["all"].items()}
+                          for o in CRAFT_MAPPING["outputs"]} if e else None)
+        rows.append(row)
+    out = {"made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(dataset.HERE), "split": "val",
+           "note": "QiandaoEar22 rows (val_craft_breakdown) unless named portia; passes = [correct, passes]",
+           "runs": rows}
+    return runs.save_json(Path(out_path), out)
+
+
 def relabel(meta_rows: list[dict], manifest: list[dict],
             task: str = "motorboat") -> tuple[np.ndarray, np.ndarray, dict]:
     """Index into the cache, labels and a count of every reason.
@@ -324,6 +353,9 @@ def main() -> int:
     import sys
     if len(sys.argv) == 3 and sys.argv[1] == "breakdown":
         print(breakdown(Path(sys.argv[2]).resolve(), "val"))
+        return 0
+    if len(sys.argv) >= 4 and sys.argv[1] == "compare":  # compare <out.json> <run_dir> ...
+        print(compare([Path(r).resolve() for r in sys.argv[3:]], Path(sys.argv[2]).resolve()))
         return 0
     if len(sys.argv) == 3 and sys.argv[1] == "craft-breakdown":
         print(craft_breakdown(Path(sys.argv[2]).resolve(), "val"))

@@ -195,3 +195,25 @@ def test_craft_breakdown_skips_rows_from_other_datasets(tmp_path, monkeypatch):
     out = json.loads(stage2.craft_breakdown(tmp_path, "val").read_text(encoding="utf-8"))
     assert out["small_craft"]["all"]["yes"]["clips"] == 1 and out["large_craft"]["all"]["yes"]["clips"] == 0
     assert out["rows_not_in_manifest"] == 1
+
+
+def test_compare_collects_the_headline_numbers_of_each_run(tmp_path):
+    def acc(a, n=10):
+        return {"clips": n, "accuracy": a, "ci95": [a - 0.1, a + 0.1]}
+    run = tmp_path / "r1"
+    run.mkdir()
+    both = {"yes": acc(0.8), "no": acc(0.6), "balanced_accuracy": 0.7}
+    (run / "record.json").write_text(json.dumps({"run_id": "r1", "training": {"seed": 1},
+                                                 "data": {"task": "craft"},
+                                                 "selection": {"best_epoch": 3,
+                                                               "threshold": {"small_craft": 0.5, "large_craft": 0.6}}}))
+    (run / "val_craft_breakdown.json").write_text(json.dumps({
+        o: {"all": both, "single_vessel": both, "yes_by_kind": {"both": acc(0.4)}} for o in ("small_craft", "large_craft")}))
+    (run / "val_portia_breakdown.json").write_text(json.dumps({"large_craft_recall": acc(0.9), "ships": 15}))
+    cell = {"all": {"yes": {"passes": 45, "correct": 30}, "no": {"passes": 9, "correct": 5}}}
+    (run / "val_event_classification.json").write_text(json.dumps({"small_craft": cell, "large_craft": cell}))
+    out = json.loads(stage2.compare([run], tmp_path / "cmp.json").read_text(encoding="utf-8"))
+    r = out["runs"][0]
+    assert r["run_id"] == "r1" and r["seed"] == 1 and r["task"] == "craft"
+    assert r["small_craft"]["balanced_accuracy_all"] == 0.7 and r["small_craft"]["yes_with_large_ship"] == 0.4
+    assert r["portia_large_craft_recall"] == 0.9 and r["passes"]["small_craft"]["yes"] == [30, 45]
