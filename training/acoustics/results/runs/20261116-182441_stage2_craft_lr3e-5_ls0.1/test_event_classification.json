@@ -1,0 +1,112 @@
+{
+  "stage2_run": "20261116-182441_stage2_craft_lr3e-5_ls0.1",
+  "stage1_run": "20261113-005739_lr3e-5_ls0.1",
+  "split": "test",
+  "scores": {
+    "stage1": "test_scores.csv",
+    "stage2": "test_scores.csv"
+  },
+  "made_at": "2026-11-17T03:41:42+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "f6f0e827bb69d851451b9943f7071640e005ea8d",
+    "dirty": true
+  },
+  "t_on": 0.938748836517334,
+  "event_rule": {
+    "k": 4,
+    "n": 5,
+    "t_off": 0.938748836517334,
+    "m": 4,
+    "max_windows": 200
+  },
+  "thresholds": {
+    "small_craft": 0.5589470267295837,
+    "large_craft": 0.8102357983589172
+  },
+  "passes": 45,
+  "passes_with_event": 40,
+  "small_craft": {
+    "all": {
+      "yes": {
+        "passes": 33,
+        "correct": 26,
+        "accuracy": 0.7878787878787878
+      },
+      "no": {
+        "passes": 6,
+        "correct": 4,
+        "accuracy": 0.6666666666666666
+      }
+    },
+    "single_vessel": {
+      "yes": {
+        "passes": 6,
+        "correct": 4,
+        "accuracy": 0.6666666666666666
+      },
+      "no": {
+        "passes": 4,
+        "correct": 4,
+        "accuracy": 1.0
+      }
+    },
+    "multiple_vessels": {
+      "yes": {
+        "passes": 27,
+        "correct": 22,
+        "accuracy": 0.8148148148148148
+      },
+      "no": {
+        "passes": 2,
+        "correct": 0,
+        "accuracy": 0.0
+      }
+    }
+  },
+  "large_craft": {
+    "all": {
+      "yes": {
+        "passes": 27,
+        "correct": 5,
+        "accuracy": 0.18518518518518517
+      },
+      "no": {
+        "passes": 8,
+        "correct": 7,
+        "accuracy": 0.875
+      }
+    },
+    "single_vessel": {
+      "yes": {
+        "passes": 4,
+        "correct": 0,
+        "accuracy": 0.0
+      },
+      "no": {
+        "passes": 6,
+        "correct": 5,
+        "accuracy": 0.8333333333333334
+      }
+    },
+    "multiple_vessels": {
+      "yes": {
+        "passes": 23,
+        "correct": 5,
+        "accuracy": 0.21739130434782608
+      },
+      "no": {
+        "passes": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "notes": [
+    "One pass = one recording's labeled clip sequence with one source list (evaluate._pass_groups).",
+    "Classification = per output, mean stage 2 probability over the pass's event windows, against the output's validation threshold (contract event_classification rule).",
+    "Few passes: read these as a check, not a precise rate."
+  ],
+  "reproduce": ".venv/Scripts/python.exe evaluate.py event-classes results/runs/20261113-005739_lr3e-5_ls0.1 results/runs/20261116-182441_stage2_craft_lr3e-5_ls0.1"
+}

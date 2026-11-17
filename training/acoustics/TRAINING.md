@@ -701,6 +701,41 @@ Record: `results/stage2_seed_check.json`.
   accuracy (by 0.06). Without PORTIA, PORTIA's unseen ships are already
   recalled at 0.83 to 0.92.
 
+**Decision (2026-11-17):** run 2 (no PORTIA, seed 20261112) is the stage 2
+model; PORTIA is kept for later (v1.1, with negatives from the same
+hydrophone) and as a report-only test.
+
+**Stage 2 test evaluation (2026-11-17, once, run 2).** `evaluate.py
+craft-test` (code `f6f0e82`; the record is marked dirty because the score
+files are written before the environment is recorded). Thresholds and event
+rules all fixed on validation. Records in run 2's folder:
+`test_craft_evaluation.json`, `test_craft_breakdown.json`,
+`test_event_classification.json`, `test_portia_breakdown.json`.
+
+| Test, QiandaoEar22 | Small craft | Large craft |
+| --- | --- | --- |
+| Per window ROC-AUC (validation) | **0.499** (0.697) | **0.528** (0.821) |
+| Per window balanced accuracy, all clips | 0.526 | 0.540 |
+| All clips: yes / no recall | 0.706 / 0.347 | 0.316 / 0.764 |
+| Single-vessel: yes / no recall | 0.634 (268) / 0.787 (47) | 0.319 (47) / 0.731 (268) |
+| Per pass (45 passes, 40 with an event): yes / no right | 26 of 33 / 4 of 6 | 5 of 27 / 7 of 8 |
+| Single-vessel passes: yes / no right | 4 of 6 / 4 of 4 | 0 of 4 / 5 of 6 |
+
+PORTIA test (report only, 603 windows, 16 unseen ships): large-craft recall
+0.826; PORTIA has no "no large craft" windows, so this does not show the
+output separates large from small.
+
+**Result: stage 2 does not generalize to the test split.** Both outputs are
+at chance per window (ROC-AUC about 0.50). The scoring path was checked: it
+reproduces run 2's saved validation scores (largest difference 5e-10). The
+test's large ships (QianDao, KaiYuan, No7) are all in training, so the
+failure is across recording sessions, not unseen ships; test also holds two
+small-craft names never trained on (MotorBoat, PoliceBoat, 100 clips each).
+The model most likely learned session-specific cues (background,
+conditions) rather than craft size, and validation, closer to the training
+sessions, overstated it. SRD 4.1.3 (motorboat accuracy >= 70%) is not met on
+test. No model is re-selected on these results.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.

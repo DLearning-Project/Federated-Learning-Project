@@ -1,0 +1,113 @@
+{
+  "run_id": "20261116-182441_stage2_craft_lr3e-5_ls0.1",
+  "split": "test",
+  "evaluated_at": "2026-11-17T03:41:43+00:00",
+  "env": {
+    "collected_at": "2026-11-17T03:41:43+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "f6f0e827bb69d851451b9943f7071640e005ea8d",
+      "dirty": true
+    }
+  },
+  "scoring": "float32 (train.predict)",
+  "checkpoint": "checkpoints/20261116-182441_stage2_craft_lr3e-5_ls0.1/best.pt",
+  "checkpoint_sha256": "54b51b31c4da06bf4cbac45a4440d73ed93748daefed028ce060fe65a0dfa6c0",
+  "thresholds": {
+    "small_craft": 0.5589470267295837,
+    "large_craft": 0.8102357983589172
+  },
+  "thresholds_from": "record.json selection (validation)",
+  "stage1_run": "20261113-005739_lr3e-5_ls0.1",
+  "event_rule": {
+    "open": "4 of 5 >= t_on",
+    "t_off": "t_on",
+    "m": 4,
+    "max_event_s": 600.0
+  },
+  "window_metrics_at_thresholds": {
+    "small_craft": {
+      "threshold": 0.5589470267295837,
+      "n": 1345,
+      "confusion": {
+        "tn": 43,
+        "fp": 81,
+        "fn": 359,
+        "tp": 862
+      },
+      "precision_vessel": 0.9141039236479321,
+      "recall_vessel": 0.7059787059787059,
+      "f1_vessel": 0.7966728280961183,
+      "precision_no_vessel": 0.10696517412935323,
+      "recall_no_vessel": 0.3467741935483871,
+      "f1_no_vessel": 0.1634980988593156,
+      "macro_f1": 0.48008546347771697,
+      "accuracy": 0.6728624535315985,
+      "balanced_accuracy": 0.5263764497635466,
+      "roc_auc": 0.4988111278433859
+    },
+    "large_craft": {
+      "threshold": 0.8102357983589172,
+      "n": 1106,
+      "confusion": {
+        "tn": 310,
+        "fp": 96,
+        "fn": 479,
+        "tp": 221
+      },
+      "precision_vessel": 0.6971608832807571,
+      "recall_vessel": 0.3157142857142857,
+      "f1_vessel": 0.4346116027531957,
+      "precision_no_vessel": 0.3929024081115336,
+      "recall_no_vessel": 0.7635467980295566,
+      "f1_no_vessel": 0.5188284518828452,
+      "macro_f1": 0.47672002731802043,
+      "accuracy": 0.48010849909584086,
+      "balanced_accuracy": 0.5396305418719212,
+      "roc_auc": 0.5283743842364532
+    },
+    "mean_roc_auc": 0.5135927560399196,
+    "mean_balanced_accuracy": 0.5330034958177339
+  },
+  "breakdown": "test_craft_breakdown.json",
+  "per_pass": "test_event_classification.json",
+  "portia": "test_portia_breakdown.json (report only: the run was not trained on PORTIA)",
+  "notes": [
+    "Settings (model, thresholds, event rules) were all fixed on validation before this evaluation.",
+    "Masked labels (-1) are not graded.",
+    "Single-vessel results rest on few passes; see the per-pass record."
+  ],
+  "reproduce": ".venv/Scripts/python.exe evaluate.py craft-test results/runs/20261113-005739_lr3e-5_ls0.1 results/runs/20261116-182441_stage2_craft_lr3e-5_ls0.1"
+}
