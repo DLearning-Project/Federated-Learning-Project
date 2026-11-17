@@ -1,0 +1,108 @@
+{
+  "stage2_run": "20261117-030045_stage2_craft_portia_seed2",
+  "stage1_run": "20261113-005739_lr3e-5_ls0.1",
+  "split": "val",
+  "made_at": "2026-11-17T03:25:54+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "fe1c23b9e074fe88028954477959040c4bf9dbbe",
+    "dirty": true
+  },
+  "t_on": 0.938748836517334,
+  "event_rule": {
+    "k": 4,
+    "n": 5,
+    "t_off": 0.938748836517334,
+    "m": 4,
+    "max_windows": 200
+  },
+  "thresholds": {
+    "small_craft": 0.5743536353111267,
+    "large_craft": 0.9354812502861023
+  },
+  "passes": 61,
+  "passes_with_event": 57,
+  "small_craft": {
+    "all": {
+      "yes": {
+        "passes": 45,
+        "correct": 28,
+        "accuracy": 0.6222222222222222
+      },
+      "no": {
+        "passes": 9,
+        "correct": 7,
+        "accuracy": 0.7777777777777778
+      }
+    },
+    "single_vessel": {
+      "yes": {
+        "passes": 3,
+        "correct": 3,
+        "accuracy": 1.0
+      },
+      "no": {
+        "passes": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      }
+    },
+    "multiple_vessels": {
+      "yes": {
+        "passes": 42,
+        "correct": 25,
+        "accuracy": 0.5952380952380952
+      },
+      "no": {
+        "passes": 8,
+        "correct": 6,
+        "accuracy": 0.75
+      }
+    }
+  },
+  "large_craft": {
+    "all": {
+      "yes": {
+        "passes": 52,
+        "correct": 20,
+        "accuracy": 0.38461538461538464
+      },
+      "no": {
+        "passes": 4,
+        "correct": 4,
+        "accuracy": 1.0
+      }
+    },
+    "single_vessel": {
+      "yes": {
+        "passes": 1,
+        "correct": 0,
+        "accuracy": 0.0
+      },
+      "no": {
+        "passes": 3,
+        "correct": 3,
+        "accuracy": 1.0
+      }
+    },
+    "multiple_vessels": {
+      "yes": {
+        "passes": 51,
+        "correct": 20,
+        "accuracy": 0.39215686274509803
+      },
+      "no": {
+        "passes": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "notes": [
+    "One pass = one recording's labeled clip sequence with one source list (evaluate._pass_groups).",
+    "Classification = per output, mean stage 2 probability over the pass's event windows, against the output's validation threshold (contract event_classification rule).",
+    "Few passes: read these as a check, not a precise rate."
+  ],
+  "reproduce": ".venv/Scripts/python.exe evaluate.py event-classes results/runs/20261113-005739_lr3e-5_ls0.1 results/runs/20261117-030045_stage2_craft_portia_seed2"
+}

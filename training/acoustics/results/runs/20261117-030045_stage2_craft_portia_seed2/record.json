@@ -1,0 +1,670 @@
+{
+  "run_id": "20261117-030045_stage2_craft_portia_seed2",
+  "experiment": "stage2_craft_portia_seed2",
+  "started_at": "2026-11-17T03:00:45+00:00",
+  "who": {
+    "operator": "Bryn Neal",
+    "goal": "KRAKEN stage 2: as craft, plus PORTIA large-craft windows (portia.py: cargo, passenger, tanker, tug within 1 km, split by ship, 200 per ship; small craft masked)"
+  },
+  "env": {
+    "collected_at": "2026-11-17T03:00:45+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "fe1c23b9e074fe88028954477959040c4bf9dbbe",
+      "dirty": true
+    }
+  },
+  "data": {
+    "dataset": "QiandaoEar22 (official OneDrive distribution, see TRAINING.md 'Data source')",
+    "license": "unknown (see TRAINING.md); no audio committed",
+    "archive_hashes": "results/audit/archives.csv",
+    "label_rule": "per output: 1 if a name of that class is present; 0 if every vessel source has a known name and none is of that class; -1 (masked, not graded) if none is of that class but a UUV or unnamed source is present; clips with no known output (only UUV or unnamed sources) are left out",
+    "split_manifest": "splits/split_manifest.csv",
+    "split_manifest_sha256": "b6a43609dd8b17aaa1f3860bb9e7e472d3fa439eade9758a2ae2a8ca21cd5c47",
+    "grouping": "30-minute blocks of ship sessions with 5-minute gaps; noise sessions (see splits/split_summary.json)",
+    "caches": {
+      "train": {
+        "parts": [
+          {
+            "waves": "train_d41dcaa7e218_waves.npy",
+            "key": "7cba11f7d590afac0f0d3f8a605713169deca85e2a3af46b15f37e5b2da56a81",
+            "rows": 7109
+          },
+          {
+            "waves": "portia_train_c3bae72b_waves.npy",
+            "key": "c3bae72b888021066b5143bd782e37f75c08ba989d1862b5144643e441873740",
+            "rows": 2864
+          }
+        ],
+        "key": "f68b1107c57f6fcbef09f9e098f23362c0d123583533a9b5d68ea793578f2fc2"
+      },
+      "val": {
+        "parts": [
+          {
+            "waves": "val_825fc972b6ec_waves.npy",
+            "key": "d2a684d3f344e9f3d761ea343fe143be0918cce15008f130c7eb94725e3305c7",
+            "rows": 1439
+          },
+          {
+            "waves": "portia_val_4a60281a_waves.npy",
+            "key": "4a60281ad5769fa05d44959861dad4244d5cfe7b11ee16a3ffe4f73a975aa593",
+            "rows": 807
+          }
+        ],
+        "key": "eb2515d9cdc15fe5c5a4fc09b4fca59cefacef3e624cc3d822a1b3a787769b46"
+      }
+    },
+    "preprocessing": {
+      "decoder": "soundfile 0.14.0, dtype float32 (full scale = 1.0)",
+      "channel": 0,
+      "target_sample_rate": 32000,
+      "clip_seconds": 3.0,
+      "resampler": "soxr 1.1.0",
+      "resampler_quality": "HQ",
+      "resample_scope": "whole file, then cut windows at manifest offsets",
+      "length_fix": "zero-pad or trim to exactly 96000 samples",
+      "normalization": "none",
+      "storage_dtype": "float32"
+    },
+    "task": "craft_portia",
+    "outputs": [
+      "small_craft",
+      "large_craft"
+    ],
+    "stage2_labels": "results/stage2_craft_labels.json",
+    "stage2_view_keys": {
+      "train": "f68b1107c57f6fcbef09f9e098f23362c0d123583533a9b5d68ea793578f2fc2",
+      "val": "eb2515d9cdc15fe5c5a4fc09b4fca59cefacef3e624cc3d822a1b3a787769b46"
+    },
+    "portia": {
+      "rule": {
+        "source": "PORTIA Zenodo 21409381 v2, Single_Vessel_Classification (all three CSVs; PORTIA's split ignored)",
+        "large_classes": [
+          "cargo",
+          "passenger",
+          "tanker",
+          "tug"
+        ],
+        "left_out": [
+          "pilot",
+          "support",
+          "other"
+        ],
+        "max_km": 1.0,
+        "cap_per_ship": 200,
+        "shares": {
+          "train": 0.7,
+          "val": 0.15,
+          "test": 0.15
+        },
+        "seed": 20261116,
+        "split_unit": "ship (primary_mmsi)",
+        "labels": "large_craft 1, small_craft -1 (masked)",
+        "channel": 0
+      },
+      "selection": "results/portia_selection.csv",
+      "selection_record": "results/portia_selection.json",
+      "license": "CC BY 4.0 (Zenodo 21409381 v2)"
+    },
+    "class_counts": {
+      "train": {
+        "small_craft": {
+          "yes": 4772,
+          "no": 2006,
+          "masked": 3195
+        },
+        "large_craft": {
+          "yes": 8286,
+          "no": 1329,
+          "masked": 358
+        }
+      },
+      "val": {
+        "small_craft": {
+          "yes": 1093,
+          "no": 318,
+          "masked": 835
+        },
+        "large_craft": {
+          "yes": 2035,
+          "no": 111,
+          "masked": 100
+        }
+      }
+    },
+    "limit": null,
+    "test_split": "not read"
+  },
+  "augmentation": {
+    "circular_shift": "uniform over the whole 3 s window",
+    "gain": "none: the model normalizes every window to a fixed RMS level (model.normalize_rms)",
+    "applies_to": "training split only",
+    "spec_augment": "PANN SpecAugmentation (2 time stripes of up to 64 frames, 2 frequency stripes of up to 8 mel bins)"
+  },
+  "model": {
+    "implementation": "PANN MobileNetV2 copied from qiuqiangkong/audioset_tagging_cnn pytorch/models.py (MIT)",
+    "checkpoint_url": "https://zenodo.org/records/3987831/files/MobileNetV2_mAP=0.383.pth?download=1",
+    "checkpoint_license": "CC-BY-4.0 (Zenodo record); cite Kong et al., PANNs, IEEE/ACM TASLP 2020",
+    "checkpoint_sha256": "22437af9eb5ed1854b5ad285b4a17d5fc566f1a3b23df40db5541f5705ca340f",
+    "front_end": {
+      "sample_rate": 32000,
+      "window_size": 1024,
+      "hop_size": 320,
+      "mel_bins": 64,
+      "fmin": 50,
+      "fmax": 14000
+    },
+    "input_normalization": "each window scaled to RMS -25.0 dBFS inside the model (power floor -120.0 dBFS), so absolute loudness is removed",
+    "head": "fc1 (pretrained, 1280->1024, ReLU) -> dropout 0.5 -> Linear(1024->2), one independent logit per output",
+    "removed": "fc_audioset (1024->527)",
+    "fixed_layers": "STFT and log-Mel front end (never trained)",
+    "dropout": 0.5
+  },
+  "training": {
+    "loss": "binary cross-entropy, each example weighted by its class weight N/(2 n_class); per output on its unmasked labels (weights from its unmasked training labels), then the mean over outputs",
+    "label_smoothing": 0.1,
+    "class_weights": {
+      "small_craft": {
+        "no": 1.6894316673278809,
+        "yes": 0.7101843953132629
+      },
+      "large_craft": {
+        "no": 3.6173815727233887,
+        "yes": 0.5801954865455627
+      }
+    },
+    "optimizer": "AdamW, fresh per stage",
+    "weight_decay": 0.01,
+    "schedule": "cosine decay over each stage's epochs, stepped per epoch",
+    "stages": [
+      {
+        "name": "head",
+        "trainable": "head",
+        "epochs": 2,
+        "lr": 0.001
+      },
+      {
+        "name": "all",
+        "trainable": "all",
+        "epochs": 15,
+        "lr": 3e-05
+      }
+    ],
+    "batch_size": 16,
+    "early_stopping": {
+      "metric": "val ROC-AUC",
+      "patience": 4
+    },
+    "mixed_precision": "bfloat16 autocast for training steps only; normalization and STFT / log-Mel in float32; all scoring (validation, threshold) in float32",
+    "grad_clip": null,
+    "seed": 20261117,
+    "dataloader_workers": 4,
+    "device": "cuda"
+  },
+  "results": {
+    "history": [
+      {
+        "epoch": 1,
+        "stage": "head",
+        "lr": 0.001,
+        "train_loss": 0.579603471530544,
+        "val_loss": 0.602522075176239,
+        "val_roc_auc": 0.6848238401179023,
+        "val_balanced_accuracy_at_0.5": 0.6062649289439843,
+        "val_roc_auc_per_output": {
+          "0": 0.6098097095870232,
+          "1": 0.7598379706487816
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.5674029127610236,
+          "1": 0.6451269451269451
+        },
+        "seconds": 107.08996319997823,
+        "peak_vram_mb": 107.9443359375
+      },
+      {
+        "epoch": 2,
+        "stage": "head",
+        "lr": 0.0005,
+        "train_loss": 0.53629253143821,
+        "val_loss": 0.589550256729126,
+        "val_roc_auc": 0.6931185171592231,
+        "val_balanced_accuracy_at_0.5": 0.6180256490092668,
+        "val_roc_auc_per_output": {
+          "0": 0.6154200256635998,
+          "1": 0.7708170086548465
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.5761823381495739,
+          "1": 0.6598689598689599
+        },
+        "seconds": 32.65109020000091,
+        "peak_vram_mb": 107.9443359375
+      },
+      {
+        "epoch": 3,
+        "stage": "all",
+        "lr": 3e-05,
+        "train_loss": 0.5860519979466984,
+        "val_loss": 0.5755009055137634,
+        "val_roc_auc": 0.6968833619849099,
+        "val_balanced_accuracy_at_0.5": 0.6244374994530357,
+        "val_roc_auc_per_output": {
+          "0": 0.5643977973035957,
+          "1": 0.829368926666224
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.5602591102901828,
+          "1": 0.6886158886158886
+        },
+        "seconds": 81.70382059999974,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 4,
+        "stage": "all",
+        "lr": 2.9672214011007087e-05,
+        "train_loss": 0.5296271922989259,
+        "val_loss": 0.5709158182144165,
+        "val_roc_auc": 0.7131272664632935,
+        "val_balanced_accuracy_at_0.5": 0.6163076325930854,
+        "val_roc_auc_per_output": {
+          "0": 0.5799167946969567,
+          "1": 0.8463377382296302
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.5538273863982921,
+          "1": 0.6787878787878787
+        },
+        "seconds": 87.94300540001132,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 5,
+        "stage": "all",
+        "lr": 2.8703181864639013e-05,
+        "train_loss": 0.5089063241944848,
+        "val_loss": 0.5583785772323608,
+        "val_roc_auc": 0.7479941204182505,
+        "val_balanced_accuracy_at_0.5": 0.6527418307075301,
+        "val_roc_auc_per_output": {
+          "0": 0.6567248988704564,
+          "1": 0.8392633419660447
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6416834976148964,
+          "1": 0.6638001638001638
+        },
+        "seconds": 83.5997552999761,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 6,
+        "stage": "all",
+        "lr": 2.7135254915624213e-05,
+        "train_loss": 0.4936131501848069,
+        "val_loss": 0.5449917912483215,
+        "val_roc_auc": 0.7709048924778058,
+        "val_balanced_accuracy_at_0.5": 0.6671226330619726,
+        "val_roc_auc_per_output": {
+          "0": 0.6849534199911386,
+          "1": 0.856856364964473
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6419438738225529,
+          "1": 0.6923013923013923
+        },
+        "seconds": 81.15727179998066,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 7,
+        "stage": "all",
+        "lr": 2.5036959095382875e-05,
+        "train_loss": 0.47663667207852917,
+        "val_loss": 0.531507134437561,
+        "val_roc_auc": 0.785055636069552,
+        "val_balanced_accuracy_at_0.5": 0.6781052217625436,
+        "val_roc_auc_per_output": {
+          "0": 0.7208738283070656,
+          "1": 0.8492374438320384
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6700515573662011,
+          "1": 0.6861588861588861
+        },
+        "seconds": 78.92035949998535,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 8,
+        "stage": "all",
+        "lr": 2.25e-05,
+        "train_loss": 0.4646743535816185,
+        "val_loss": 0.5195894241333008,
+        "val_roc_auc": 0.7915234984361543,
+        "val_balanced_accuracy_at_0.5": 0.6853101693621986,
+        "val_roc_auc_per_output": {
+          "0": 0.7304228739779155,
+          "1": 0.8526241228943932
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6856899537940122,
+          "1": 0.6849303849303849
+        },
+        "seconds": 81.85845090000657,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 9,
+        "stage": "all",
+        "lr": 1.9635254915624214e-05,
+        "train_loss": 0.4548060356357398,
+        "val_loss": 0.5239962339401245,
+        "val_roc_auc": 0.7895157628679512,
+        "val_balanced_accuracy_at_0.5": 0.6709419222681148,
+        "val_roc_auc_per_output": {
+          "0": 0.726084229545363,
+          "1": 0.8529472961905396
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6507290533814383,
+          "1": 0.6911547911547912
+        },
+        "seconds": 81.42315899999812,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 10,
+        "stage": "all",
+        "lr": 1.6567926949014805e-05,
+        "train_loss": 0.4493517246245621,
+        "val_loss": 0.5252994298934937,
+        "val_roc_auc": 0.7932823600236365,
+        "val_balanced_accuracy_at_0.5": 0.6804884227435972,
+        "val_roc_auc_per_output": {
+          "0": 0.7422102919090611,
+          "1": 0.8443544281382118
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6691668536772025,
+          "1": 0.6918099918099918
+        },
+        "seconds": 81.51504580001347,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 11,
+        "stage": "all",
+        "lr": 1.3432073050985203e-05,
+        "train_loss": 0.4429558474758402,
+        "val_loss": 0.5250063538551331,
+        "val_roc_auc": 0.7865372155028225,
+        "val_balanced_accuracy_at_0.5": 0.6800269601966507,
+        "val_roc_auc_per_output": {
+          "0": 0.7134423173194773,
+          "1": 0.8596321136861678
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6553856157249967,
+          "1": 0.7046683046683047
+        },
+        "seconds": 84.94110409996938,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 12,
+        "stage": "all",
+        "lr": 1.0364745084375792e-05,
+        "train_loss": 0.44083174530319236,
+        "val_loss": 0.5319023728370667,
+        "val_roc_auc": 0.790637510442626,
+        "val_balanced_accuracy_at_0.5": 0.6751358005406064,
+        "val_roc_auc_per_output": {
+          "0": 0.7333833946152475,
+          "1": 0.8478916262700045
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6673068181164299,
+          "1": 0.6829647829647829
+        },
+        "seconds": 84.1323944000178,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 13,
+        "stage": "all",
+        "lr": 7.5000000000000044e-06,
+        "train_loss": 0.4398856111805429,
+        "val_loss": 0.5245853662490845,
+        "val_roc_auc": 0.7937231859660201,
+        "val_balanced_accuracy_at_0.5": 0.6723117205423133,
+        "val_roc_auc_per_output": {
+          "0": 0.7290361189271926,
+          "1": 0.8584102530048476
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6649346613958467,
+          "1": 0.6796887796887797
+        },
+        "seconds": 138.04749499994796,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 14,
+        "stage": "all",
+        "lr": 4.963040904617132e-06,
+        "train_loss": 0.431655355015239,
+        "val_loss": 0.5278265476226807,
+        "val_roc_auc": 0.7949561709881774,
+        "val_balanced_accuracy_at_0.5": 0.6835264924900513,
+        "val_roc_auc_per_output": {
+          "0": 0.7375494139377513,
+          "1": 0.8523629280386036
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6689366868638045,
+          "1": 0.698116298116298
+        },
+        "seconds": 83.26277600001777,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 15,
+        "stage": "all",
+        "lr": 2.86474508437579e-06,
+        "train_loss": 0.4318103407601422,
+        "val_loss": 0.5262357592582703,
+        "val_roc_auc": 0.7901746668604094,
+        "val_balanced_accuracy_at_0.5": 0.679167681245656,
+        "val_roc_auc_per_output": {
+          "0": 0.7386024271090474,
+          "1": 0.8417469066117713
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6638226679786174,
+          "1": 0.6945126945126945
+        },
+        "seconds": 79.8274381000083,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 16,
+        "stage": "all",
+        "lr": 1.2968181353609854e-06,
+        "train_loss": 0.4294844639704123,
+        "val_loss": 0.5197879672050476,
+        "val_roc_auc": 0.7991804061296632,
+        "val_balanced_accuracy_at_0.5": 0.6798170107384836,
+        "val_roc_auc_per_output": {
+          "0": 0.7406278950669498,
+          "1": 0.8577329171923767
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.668479230322176,
+          "1": 0.6911547911547912
+        },
+        "seconds": 88.86715299997013,
+        "peak_vram_mb": 367.3359375
+      },
+      {
+        "epoch": 17,
+        "stage": "all",
+        "lr": 3.277859889929147e-07,
+        "train_loss": 0.4381106195891619,
+        "val_loss": 0.5473198890686035,
+        "val_roc_auc": 0.7738664482467824,
+        "val_balanced_accuracy_at_0.5": 0.6731794642737349,
+        "val_roc_auc_per_output": {
+          "0": 0.6995977834935869,
+          "1": 0.8481351129999779
+        },
+        "val_balanced_accuracy_at_0.5_per_output": {
+          "0": 0.6525833347718759,
+          "1": 0.6937755937755938
+        },
+        "seconds": 83.43214550003177,
+        "peak_vram_mb": 367.3359375
+      }
+    ],
+    "epochs_run": 17,
+    "early_stopped": false,
+    "train_seconds": 1447.2470077000326,
+    "peak_vram_mb": 367.3359375
+  },
+  "selection": {
+    "rule": "epoch with the highest mean validation ROC-AUC over outputs; per output, threshold = max validation balanced accuracy on its unmasked clips",
+    "best_epoch": 16,
+    "best_val_roc_auc": 0.7991804061296632,
+    "checkpoint": "checkpoints/20261117-030045_stage2_craft_portia_seed2/best.pt",
+    "checkpoint_sha256": "e587dcbe239286b4ce0cbda1fa32b0c45589830ec244666c33e11afedc6a8aa3",
+    "threshold": {
+      "small_craft": 0.5743536353111267,
+      "large_craft": 0.9354812502861023
+    },
+    "val_at_threshold": {
+      "small_craft": {
+        "threshold": 0.5743536353111267,
+        "n": 1411,
+        "confusion": {
+          "tn": 246,
+          "fp": 72,
+          "fn": 415,
+          "tp": 678
+        },
+        "precision_vessel": 0.904,
+        "recall_vessel": 0.6203110704483074,
+        "f1_vessel": 0.7357569180683667,
+        "precision_no_vessel": 0.3721633888048411,
+        "recall_no_vessel": 0.7735849056603774,
+        "f1_no_vessel": 0.5025536261491317,
+        "macro_f1": 0.6191552721087492,
+        "accuracy": 0.6548547129695251,
+        "balanced_accuracy": 0.6969479880543423,
+        "roc_auc": 0.7406278950669498
+      },
+      "large_craft": {
+        "threshold": 0.9354812502861023,
+        "n": 2146,
+        "confusion": {
+          "tn": 103,
+          "fp": 8,
+          "fn": 681,
+          "tp": 1354
+        },
+        "precision_vessel": 0.9941262848751835,
+        "recall_vessel": 0.6653562653562654,
+        "f1_vessel": 0.7971739770385634,
+        "precision_no_vessel": 0.13137755102040816,
+        "recall_no_vessel": 0.9279279279279279,
+        "f1_no_vessel": 0.2301675977653631,
+        "macro_f1": 0.5136707874019633,
+        "accuracy": 0.678937558247903,
+        "balanced_accuracy": 0.7966420966420966,
+        "roc_auc": 0.8577329171923767
+      },
+      "mean_roc_auc": 0.7991804061296632,
+      "mean_balanced_accuracy": 0.7467950423482195
+    },
+    "val_at_0.5": {
+      "small_craft": {
+        "threshold": 0.5,
+        "n": 1411,
+        "confusion": {
+          "tn": 202,
+          "fp": 116,
+          "fn": 326,
+          "tp": 767
+        },
+        "precision_vessel": 0.8686296715741789,
+        "recall_vessel": 0.7017383348581885,
+        "f1_vessel": 0.7763157894736843,
+        "precision_no_vessel": 0.38257575757575757,
+        "recall_no_vessel": 0.6352201257861635,
+        "f1_no_vessel": 0.47754137115839246,
+        "macro_f1": 0.6269285803160384,
+        "accuracy": 0.6867469879518072,
+        "balanced_accuracy": 0.668479230322176,
+        "roc_auc": 0.7406278950669498
+      },
+      "large_craft": {
+        "threshold": 0.5,
+        "n": 2146,
+        "confusion": {
+          "tn": 51,
+          "fp": 60,
+          "fn": 157,
+          "tp": 1878
+        },
+        "precision_vessel": 0.9690402476780186,
+        "recall_vessel": 0.9228501228501228,
+        "f1_vessel": 0.9453813239365718,
+        "precision_no_vessel": 0.24519230769230768,
+        "recall_no_vessel": 0.4594594594594595,
+        "f1_no_vessel": 0.31974921630094044,
+        "macro_f1": 0.6325652701187561,
+        "accuracy": 0.8988816402609506,
+        "balanced_accuracy": 0.6911547911547912,
+        "roc_auc": 0.8577329171923767
+      },
+      "mean_roc_auc": 0.7991804061296632,
+      "mean_balanced_accuracy": 0.6798170107384836
+    },
+    "val_scores": "val_scores.csv",
+    "test": "not evaluated here; see evaluate.py (once)"
+  },
+  "reproduce": ".venv/Scripts/python.exe train.py train --name stage2_craft_portia_seed2 --task craft_portia --batch-size 16 --head-epochs 2 --head-lr 0.001 --epochs 15 --lr 3e-05 --weight-decay 0.01 --patience 4 --label-smoothing 0.1 --workers 4 --seed 20261117 --limit 0",
+  "finished_at": "2026-11-17T03:25:02+00:00"
+}
