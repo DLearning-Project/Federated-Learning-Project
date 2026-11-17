@@ -679,6 +679,28 @@ QiandaoEar22 + PORTIA validation together. Records in the run folder:
   ships; it does not carry over to QiandaoEar22's large craft.
 - Each run is one seed; differences of a few points may be run-to-run noise.
 
+**Seed check (2026-11-17, validation only).** Runs 2 and 3 repeated with seed
+20261117 (`20261117-024258_stage2_craft_seed2`,
+`20261117-030045_stage2_craft_portia_seed2`; the second is marked dirty only
+because the first one's results were not yet committed; code `fe1c23b`).
+Record: `results/stage2_seed_check.json`.
+
+| Validation (QiandaoEar22 unless PORTIA) | Craft seed 1 (run 2) | Craft seed 2 | + PORTIA seed 1 (run 3) | + PORTIA seed 2 |
+| --- | --- | --- | --- | --- |
+| Small craft balanced accuracy, all / single-vessel | 0.666 / 0.887 | 0.661 / 0.873 | 0.684 / 0.927 | 0.696 / 0.874 |
+| Small craft yes with a large ship | 0.485 | 0.533 | 0.684 | 0.560 |
+| Large craft balanced accuracy, all / single-vessel | 0.780 / 0.637 | 0.765 / 0.593 | 0.722 / 0.633 | 0.705 / 0.481 |
+| PORTIA large-craft recall | 0.829 | 0.922 | 0.976 | 0.944 |
+| Per pass: small yes (of 45) / large yes (of 52) | 22 / 30 | 26 / 37 | 35 / 26 | 28 / 20 |
+
+- Seed-to-seed spread is large (small craft under a large ship 0.684 vs
+  0.560 for the same PORTIA settings; PORTIA recall 0.829 vs 0.922 without
+  PORTIA), so single-run differences of this size are not evidence.
+- Consistent across both seeds: PORTIA raises small-craft balanced accuracy
+  a little (+0.02 to +0.03) and lowers QiandaoEar22 large-craft balanced
+  accuracy (by 0.06). Without PORTIA, PORTIA's unseen ships are already
+  recalled at 0.83 to 0.92.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
