@@ -170,11 +170,29 @@ def load_table(splits=("train", "val")) -> tuple[pd.DataFrame, list]:
     return pd.DataFrame(rows), views
 
 
+def load_table_hms() -> tuple[pd.DataFrame, list]:
+    """HearMyShip: one row per CPA window; group = recording day, pass = recording, all single-vessel."""
+    import hearmyship
+    c = hearmyship.build_cache(hearmyship.load_vessels())
+    labels = np.load(c["labels"])
+    meta = json.loads(Path(c["meta"]).read_text(encoding="utf-8"))["rows"]
+    t = pd.DataFrame([{"split": "hms", "view_row": i, "clip_id": r["clip_id"], "offset_s": r["offset_s"],
+                       "group": r["day"], "recording": r["clip_id"], "sources": r["category"],
+                       "pass_id": r["pass_id"], "single": True, "small": int(y[0]), "large": int(y[1]),
+                       "length": r["length"]} for i, (r, y) in enumerate(zip(meta, labels))])
+    return t, [c]
+
+
+DATASETS = {"qiandao": (lambda: load_table(("train", "val")), ("train", "val")),
+            "hms": (load_table_hms, ("hms",))}
+
+
 def iter_waves(t: pd.DataFrame, views: list, splits, batch: int = 64):
     """Waveform batches (float32, (b, 96000)) in table order."""
     by_split = {}
     for split, v in zip(splits, views):
-        by_split[split] = (np.load(v["waves"], mmap_mode="r"), np.load(v["index"]))
+        waves = np.load(v["waves"], mmap_mode="r")
+        by_split[split] = (waves, np.load(v["index"]) if v.get("index") else np.arange(len(waves)))
     for start in range(0, len(t), batch):
         part = t.iloc[start:start + batch]
         yield np.stack([np.asarray(by_split[s][0][by_split[s][1][i]], np.float32)
@@ -309,15 +327,17 @@ def features(name: str, t: pd.DataFrame, views: list, splits) -> tuple[np.ndarra
     return np.load(path), key
 
 
-def run(name: str, model: str = "lr", unit: str = "window", splits=("train", "val")) -> Path:
+def run(name: str, model: str = "lr", unit: str = "window", data: str = "qiandao") -> Path:
     """unit "window": classify windows, a pass's answer is its mean probability; unit "pass": classify
     each pass from its mean window features."""
     import runs
     code_git = runs.envinfo.git_info(HERE)
-    t, views = load_table(splits)
+    loader, splits = DATASETS[data]
+    t, views = loader()
     X, key = features(name, t, views, splits)
     make = MODELS[model]
-    tag = name + ("" if model == "lr" else f"__{model}") + ("" if unit == "window" else "__pass")
+    tag = (("" if data == "qiandao" else f"{data}__") + name + ("" if model == "lr" else f"__{model}")
+           + ("" if unit == "window" else "__pass"))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     if unit == "pass":
         res = {o: cross_validate_passes(X, t, o, make_model=make) for o in ("small", "large")}
@@ -335,11 +355,11 @@ def run(name: str, model: str = "lr", unit: str = "window", splits=("train", "va
                      ).to_csv(OUT_DIR / f"{tag}_oof.csv", index=False, lineterminator="\n")
         oof_files = [f"{tag}_oof.csv"]
     out = {"made_at": runs.now_iso(), "code_git": code_git, "features": name, "feature_dims": int(X.shape[1]),
-           "feature_key": key, "splits": list(splits), "folds": N_FOLDS, "seed": SEED, "threshold": THRESHOLD,
+           "feature_key": key, "data": data, "splits": list(splits), "folds": N_FOLDS, "seed": SEED, "threshold": THRESHOLD,
            "classifier": MODEL_TEXT[model], "unit": unit,
            "target": "small craft balanced accuracy per pass",
            "small_craft": res["small"], "large_craft": res["large"], "oof_scores": oof_files,
-           "reproduce": f".venv/Scripts/python.exe stage2_cv.py run {name} --model {model} --unit {unit}"}
+           "reproduce": f".venv/Scripts/python.exe stage2_cv.py run {name} --model {model} --unit {unit} --data {data}"}
     return runs.save_json(OUT_DIR / f"{tag}.json", out)
 
 
@@ -357,8 +377,10 @@ def main() -> int:
     r.add_argument("features", help="|".join(FEATURES) + ", or several joined with +")
     r.add_argument("--model", default="lr", choices=sorted(MODELS))
     r.add_argument("--unit", default="window", choices=["window", "pass"])
+    r.add_argument("--data", default="qiandao", choices=sorted(DATASETS),
+                   help="qiandao: QiandaoEar22 train+val, 30-min blocks; hms: HearMyShip, recording days")
     args = ap.parse_args()
-    path = run(args.features, args.model, args.unit)
+    path = run(args.features, args.model, args.unit, args.data)
     s = json.loads(path.read_text(encoding="utf-8"))["small_craft"]
     folds = [None if f["balanced_accuracy_per_pass"] is None else round(f["balanced_accuracy_per_pass"], 3)
              for f in s["per_fold"]]
