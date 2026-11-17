@@ -7,8 +7,8 @@ Data: fetch_hearmyship.py (data/hearmyship/). One vessel per recording, 20 s aro
 of approach (CPA), 48 kHz mono, with measured length and type.
 
 Labels (the 12 m rule on measured length): small craft yes = powered craft under 12 m (motorboats,
-fishing and tour boats); sailboats under 12 m are masked for small craft (the metadata does not say
-whether the engine was running); large craft yes = any vessel 12 m or longer. Windows: the middle
+fishing and tour boats); large craft yes = any vessel 12 m or longer. Sailboats are left out entirely,
+whatever their length (decided 2026-11-17: the metadata does not say whether the engine was running). Windows: the middle
 18 s as six 3 s windows (centred on the CPA), resampled 48 -> 32 kHz with soxr HQ as in training.
 Cross-validation groups by recording day; each recording is one pass.
 """
@@ -30,17 +30,20 @@ RATE = 32000
 WINDOW_S, MAX_WINDOWS = 3, 6
 LARGE_M = 12.0
 RULE = {"source": "HearMyShip (hearmyship.fer.hr), vessels.json + 20 s CPA WAVs",
-        "small_craft": "1 if length < 12 m and not a sailboat; masked (-1) for sailboats < 12 m; 0 if >= 12 m",
+        "small_craft": "1 if length < 12 m, 0 if >= 12 m", "left_out": "sailboats (any length)",
         "large_craft": "1 if length >= 12 m, else 0", "windows": "middle 18 s as six 3 s windows, 48 -> 32 kHz soxr HQ",
         "group": "recording day (UTC date)", "pass": "one recording"}
 
 
-def craft_labels(category: str, length: float) -> tuple[int, int]:
-    if length >= LARGE_M:
-        return 0, 1
-    if category.lower().startswith("sail"):
-        return -1, 0
-    return 1, 0
+def is_sailboat(category: str) -> bool:
+    return category.lower().startswith("sail")
+
+
+def craft_labels(category: str, length: float) -> tuple[int, int] | None:
+    """(small, large) by measured length; None for sailboats, which are left out."""
+    if is_sailboat(category):
+        return None
+    return (0, 1) if length >= LARGE_M else (1, 0)
 
 
 def cpa_windows(x: np.ndarray, rate: int = RATE) -> np.ndarray:
@@ -61,6 +64,7 @@ def vessel_table(vessels: list[dict]) -> pd.DataFrame:
                        "subcategory": v["subcategory"], "length": float(v["length"]), "speed": float(v["speed"]),
                        "time": v["time"]} for v in vessels])
     t["day"] = pd.to_datetime(t["time"]).dt.strftime("%Y-%m-%d")
+    t = t[~t["category"].map(is_sailboat)].reset_index(drop=True)
     labels = [craft_labels(c, l) for c, l in zip(t["category"], t["length"])]
     t["small"] = [a for a, _ in labels]
     t["large"] = [b for _, b in labels]
@@ -68,8 +72,14 @@ def vessel_table(vessels: list[dict]) -> pd.DataFrame:
 
 
 def load_vessels() -> pd.DataFrame:
+    """Vessel table without sailboats."""
     raw = json.loads((DATA / "vessels.json").read_text(encoding="utf-8"))
     return vessel_table(raw["vessels"] if isinstance(raw, dict) else raw)
+
+
+def load_all_vessels() -> list[dict]:
+    raw = json.loads((DATA / "vessels.json").read_text(encoding="utf-8"))
+    return raw["vessels"] if isinstance(raw, dict) else raw
 
 
 def load_32k(path: Path) -> np.ndarray:
@@ -85,7 +95,7 @@ def survey(t: pd.DataFrame) -> dict:
     return {"vessels": int(len(t)), "days": int(t["day"].nunique()),
             "by_category_and_size": {c: {s: int(n) for s, n in g.groupby(size[g.index]).size().items()}
                                      for c, g in t.groupby("category")},
-            "small_craft": {k: int((t["small"] == v).sum()) for k, v in (("yes", 1), ("no", 0), ("masked", -1))},
+            "small_craft": {k: int((t["small"] == v).sum()) for k, v in (("yes", 1), ("no", 0))},
             "large_craft": {k: int((t["large"] == v).sum()) for k, v in (("yes", 1), ("no", 0))},
             "length_m": {k: float(v) for k, v in t["length"].describe().items()},
             "speed": {k: float(v) for k, v in t["speed"].describe().items()},
@@ -121,6 +131,7 @@ def main() -> int:
     if cmd == "survey":
         out = {"made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(HERE), "rule": RULE,
                "vessels_json_sha256": hashlib.sha256((DATA / "vessels.json").read_bytes()).hexdigest(),
+               "sailboats_left_out": sum(is_sailboat(v["category"]) for v in load_all_vessels()),
                **survey(load_vessels())}
         print(runs.save_json(HERE / "results" / "hearmyship_survey.json", out))
         return 0

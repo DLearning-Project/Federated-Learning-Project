@@ -11,8 +11,8 @@ import hearmyship
     ("Motorboat", 14.0, (0, 1)),          # a 14 m motorboat is large craft by the 12 m rule
     ("Fishing Vessel", 9.0, (1, 0)),
     ("Tour boat", 11.9, (1, 0)),
-    ("Sailboat", 10.0, (-1, 0)),          # under 12 m but the engine may be off: small craft masked
-    ("Sailboat", 13.0, (0, 1)),
+    ("Sailboat", 10.0, None),             # sailboats are left out at any length
+    ("Sailboat", 13.0, None),
     ("Ferry", 40.0, (0, 1)),
     ("Yacht", 12.0, (0, 1)),              # 12 m exactly is large
 ])
@@ -40,6 +40,9 @@ def test_table_has_one_row_per_vessel_with_day_and_labels(tmp_path):
                 "sound": "\\data\\sounds-and-images\\Motor Boats\\M_1\\M_1_20secCPA.wav"},
                {"id": 2, "category": "Ferry", "subcategory": "Ferry", "length": 40.0, "speed": 8.0,
                 "time": "2023-08-03T10:00:00.000Z", "sound": "\\data\\sounds-and-images\\Ferry\\F_2\\F_2_20secCPA.wav"}]
+    vessels.append({"id": 3, "category": "Sailboat", "subcategory": "Sailboat-Modern Monohull", "length": 9.0,
+                    "speed": 4.0, "time": "2023-08-03T11:00:00.000Z",
+                    "sound": "\\data\\sounds-and-images\\Sail Boat (with motor)\\S_3\\S_3_20secCPA.wav"})
     t = hearmyship.vessel_table(vessels)
     assert t["file"].tolist() == ["M_1_20secCPA.wav", "F_2_20secCPA.wav"]
     assert t["day"].tolist() == ["2023-08-02", "2023-08-03"]
