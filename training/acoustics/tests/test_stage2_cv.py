@@ -130,3 +130,15 @@ def test_learning_curve_uses_n_training_passes_and_scores_held_out_groups():
     assert all(0 <= r["balanced_accuracy_mean"] <= 1 for r in out)
     assert out[-1]["balanced_accuracy_mean"] >= out[0]["balanced_accuracy_mean"] - 0.05
     assert out[0]["runs"] == 3 * 2
+
+
+def test_combined_cv_reports_each_site_and_keeps_groups_apart():
+    a, b = table(n_groups=20, seed=0), table(n_groups=20, seed=1)
+    rng = np.random.default_rng(7)
+    Xa = np.c_[a["small"] + 0.5 * rng.standard_normal(len(a))]
+    Xb = np.c_[3.0 * (b["small"] + 0.5 * rng.standard_normal(len(b))) + 10.0]
+    out = stage2_cv.cross_validate_sites({"a": (Xa, a), "b": (Xb, b)}, "small", per_site_norm=True)
+    assert set(out["per_site"]) == {"a", "b"}
+    assert out["per_site"]["a"]["per_pass"]["all"]["balanced_accuracy"] > 0.9
+    assert out["per_site"]["b"]["per_pass"]["all"]["balanced_accuracy"] > 0.9
+    assert out["passes"] == a["pass_id"].nunique() + b["pass_id"].nunique()

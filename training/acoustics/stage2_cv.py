@@ -230,6 +230,58 @@ def run_learning_curve(name: str, data: str = "hms", extra_data: str | None = No
     return runs.save_json(OUT_DIR / f"{tag}.json", out)
 
 
+def cross_validate_sites(sites: dict, label: str, per_site_norm: bool = False, n_folds: int = N_FOLDS,
+                         seed: int = SEED, make_model=classifier) -> dict:
+    """One classifier trained on several sites together; folds hold out whole groups of every site
+    (QiandaoEar22 blocks, HearMyShip days); results per site and overall. sites: name -> (X, table)."""
+    Xs, ts = [], []
+    for name, (X, t) in sites.items():
+        X = site_normalise(X) if per_site_norm else np.asarray(X, np.float64)
+        keep = (t[label] >= 0).to_numpy()
+        tt = t[keep].copy()
+        tt["site"] = name
+        tt["group"] = name + "|" + tt["group"].astype(str)
+        tt["pass_id"] = name + "|" + tt["pass_id"].astype(str)
+        Xs.append(X[keep])
+        ts.append(tt)
+    X, t = np.vstack(Xs), pd.concat(ts, ignore_index=True)
+    p = np.full(len(t), np.nan)
+    for tr, te in make_folds(t, n_folds, seed, label):
+        p[te] = make_model().fit(X[tr], t.loc[tr, label].to_numpy()).predict_proba(X[te])[:, 1]
+    per_site = {}
+    for name in sites:
+        k = (t["site"] == name).to_numpy()
+        tk = t[k].reset_index(drop=True)
+        per_site[name] = {"windows": int(k.sum()), "passes": int(tk["pass_id"].nunique()),
+                          "per_window": _window_metrics(tk[label].to_numpy(), p[k]),
+                          "per_pass": pass_metrics(tk, p[k], label)}
+    return {"label": label, "windows": int(len(t)), "passes": int(t["pass_id"].nunique()),
+            "groups": int(t["group"].nunique()), "per_site": per_site, "per_pass": pass_metrics(t, p, label)}
+
+
+def run_combined(name: str, per_site_norm: bool = False, model: str = "lr") -> Path:
+    import runs
+    code_git = runs.envinfo.git_info(HERE)
+    sites, keys = {}, {}
+    for data in ("qiandao", "hms"):
+        loader, splits = DATASETS[data]
+        t, views = loader()
+        X, keys[data] = features(name, t, views, splits)
+        sites[data] = (X, t)
+    res = {o: cross_validate_sites(sites, o, per_site_norm, make_model=MODELS[model]) for o in ("small", "large")}
+    tag = f"both__{name}" + ("" if model == "lr" else f"__{model}") + ("__sitenorm" if per_site_norm else "")
+    out = {"made_at": runs.now_iso(), "code_git": code_git, "features": name, "data": ["qiandao", "hms"],
+           "feature_keys": keys, "per_site_norm": per_site_norm, "classifier": MODEL_TEXT[model], "folds": N_FOLDS,
+           "seed": SEED, "threshold": THRESHOLD,
+           "note": "one classifier trained on QiandaoEar22 (train+val) and HearMyShip together; folds hold out whole "
+                   "QiandaoEar22 blocks and HearMyShip days; per-site results compare with the single-site CV",
+           "small_craft": res["small"], "large_craft": res["large"],
+           "reproduce": f".venv/Scripts/python.exe stage2_cv.py combined {name}"
+                        + (" --per-site-norm" if per_site_norm else "")}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    return runs.save_json(OUT_DIR / f"{tag}.json", out)
+
+
 def cross_validate(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: int = N_FOLDS, seed: int = SEED,
                    make_model=classifier) -> dict:
     """Out-of-fold probabilities for one output, then per-window, per-pass and per-fold metrics."""
@@ -497,7 +549,19 @@ def main() -> int:
     cu.add_argument("features")
     cu.add_argument("--data", default="hms", choices=sorted(DATASETS))
     cu.add_argument("--extra", default=None, choices=sorted(DATASETS), help="add this dataset to every training set")
+    co = sub.add_parser("combined", help="one classifier on QiandaoEar22 + HearMyShip, results per site")
+    co.add_argument("features")
+    co.add_argument("--per-site-norm", action="store_true")
     args = ap.parse_args()
+    if args.cmd == "combined":
+        path = run_combined(args.features, args.per_site_norm)
+        d = json.loads(path.read_text(encoding="utf-8"))
+        for o in ("small_craft", "large_craft"):
+            ps = d[o]["per_site"]
+            print(f"{path.stem} {o}: " + ", ".join(
+                f"{k} {v['per_pass']['all']['balanced_accuracy']:.3f}" for k, v in ps.items()))
+        print(path)
+        return 0
     if args.cmd == "curve":
         path = run_learning_curve(args.features, args.data, args.extra)
         for r in json.loads(path.read_text(encoding="utf-8"))["curve"]:
