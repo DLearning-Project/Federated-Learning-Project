@@ -1,0 +1,231 @@
+{
+  "run_id": "20261117-183359_stage2_v11",
+  "split": "test",
+  "use_of_test_split": "second (first: stage 2 run 2, 2026-11-17); disclosed and agreed in advance",
+  "evaluated_at": "2026-11-17T18:37:30+00:00",
+  "env": {
+    "collected_at": "2026-11-17T18:37:30+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "f5c621545d8f42287947ba0faab593af46761abd",
+      "dirty": true
+    }
+  },
+  "feature_key": "7ca222da861629eae2ec6a95598942767b86b35356deac2b51cc95d55fa95083",
+  "chosen_before_looking": "main",
+  "results": {
+    "main": {
+      "scores": "test_scores.csv",
+      "per_window": {
+        "small_craft": {
+          "roc_auc": 0.5030118094634224,
+          "yes_recall": 0.4643734643734644,
+          "no_recall": 0.5483870967741935,
+          "balanced_accuracy": 0.5063802805738289
+        },
+        "large_craft": {
+          "roc_auc": 0.49727304714989445,
+          "yes_recall": 0.5457142857142857,
+          "no_recall": 0.4630541871921182,
+          "balanced_accuracy": 0.504384236453202
+        }
+      },
+      "per_pass_all_windows": {
+        "small_craft": {
+          "all": {
+            "yes": {
+              "passes": 38,
+              "correct": 17
+            },
+            "no": {
+              "passes": 6,
+              "correct": 4
+            },
+            "balanced_accuracy": 0.5570175438596491
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 7,
+              "correct": 5
+            },
+            "no": {
+              "passes": 4,
+              "correct": 3
+            },
+            "balanced_accuracy": 0.7321428571428572
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 31,
+              "correct": 12
+            },
+            "no": {
+              "passes": 2,
+              "correct": 1
+            },
+            "balanced_accuracy": 0.4435483870967742
+          }
+        },
+        "large_craft": {
+          "all": {
+            "yes": {
+              "passes": 30,
+              "correct": 19
+            },
+            "no": {
+              "passes": 10,
+              "correct": 6
+            },
+            "balanced_accuracy": 0.6166666666666667
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 4,
+              "correct": 3
+            },
+            "no": {
+              "passes": 7,
+              "correct": 5
+            },
+            "balanced_accuracy": 0.7321428571428572
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 26,
+              "correct": 16
+            },
+            "no": {
+              "passes": 3,
+              "correct": 1
+            },
+            "balanced_accuracy": 0.47435897435897434
+          }
+        }
+      }
+    },
+    "comparison": {
+      "scores": "test_scores_comparison.csv",
+      "per_window": {
+        "small_craft": {
+          "roc_auc": 0.5402763467279597,
+          "yes_recall": 0.6412776412776413,
+          "no_recall": 0.3709677419354839,
+          "balanced_accuracy": 0.5061226916065626
+        },
+        "large_craft": {
+          "roc_auc": 0.47942294159042925,
+          "yes_recall": 0.66,
+          "no_recall": 0.3768472906403941,
+          "balanced_accuracy": 0.518423645320197
+        }
+      },
+      "per_pass_all_windows": {
+        "small_craft": {
+          "all": {
+            "yes": {
+              "passes": 38,
+              "correct": 28
+            },
+            "no": {
+              "passes": 6,
+              "correct": 2
+            },
+            "balanced_accuracy": 0.5350877192982456
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 7,
+              "correct": 4
+            },
+            "no": {
+              "passes": 4,
+              "correct": 2
+            },
+            "balanced_accuracy": 0.5357142857142857
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 31,
+              "correct": 24
+            },
+            "no": {
+              "passes": 2,
+              "correct": 0
+            },
+            "balanced_accuracy": 0.3870967741935484
+          }
+        },
+        "large_craft": {
+          "all": {
+            "yes": {
+              "passes": 30,
+              "correct": 23
+            },
+            "no": {
+              "passes": 10,
+              "correct": 5
+            },
+            "balanced_accuracy": 0.6333333333333333
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 4,
+              "correct": 4
+            },
+            "no": {
+              "passes": 7,
+              "correct": 4
+            },
+            "balanced_accuracy": 0.7857142857142857
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 26,
+              "correct": 19
+            },
+            "no": {
+              "passes": 3,
+              "correct": 1
+            },
+            "balanced_accuracy": 0.532051282051282
+          }
+        }
+      }
+    }
+  },
+  "per_pass_with_stage1_events": "test_event_classification.json (main)",
+  "breakdown": "test_craft_breakdown.json (main)",
+  "reproduce": ".venv/Scripts/python.exe stage2_v11.py test results/runs/20261113-005739_lr3e-5_ls0.1 results/runs/20261117-183359_stage2_v11"
+}
