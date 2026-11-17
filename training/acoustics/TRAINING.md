@@ -828,6 +828,26 @@ craft balanced accuracy per pass (a pass = one recording):
   QiandaoEar22 stays under 0.70. Both sites are in training, so this does
   not measure a new site.
 
+- **Stage 2 v1.1 (2026-11-17), run `20261117-183359_stage2_v11`** (code
+  `b9f67cb`, `stage2_v11.py`): features `pann_frozen+demon+lofar`; per output
+  a StandardScaler + LogisticRegression on every labelled window; two weight
+  sets: **main** = HearMyShip only (957 passes), **comparison** = HearMyShip
+  + QiandaoEar22 train/val (about 1,250 passes). Main chosen before testing.
+- **Test look** (QiandaoEar22 test, its second use, disclosed and agreed in
+  advance; `test_v11_evaluation.json`, `test_event_classification.json`):
+
+| QiandaoEar22 test | Main | Comparison |
+| --- | --- | --- |
+| Small craft per window ROC-AUC / BA | 0.503 / 0.506 | 0.540 / 0.506 |
+| Small craft per pass BA (yes / no right) | 0.557 (17 of 38 / 4 of 6) | 0.535 (28 of 38 / 2 of 6) |
+| Large craft per pass BA | 0.617 | 0.633 |
+| Small craft, single-vessel passes | 0.732 (5 of 7 / 3 of 4) | 0.536 |
+
+  Not 0.70: as the cross-site results predicted, and even the comparison
+  weights, trained on QiandaoEar22's own train/val sessions, are at chance
+  per window on its test sessions. v1.1 ships as experimental; the lake
+  passes are the route to 70% (v1.2).
+
   About 20 to 40 labelled passes from a site (half small, half large craft)
   reached 0.77 to 0.82 on that site's held-out days; adding other-site data
   made small local sets worse. This is one site and may not carry over
