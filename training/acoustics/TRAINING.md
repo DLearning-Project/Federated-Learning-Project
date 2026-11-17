@@ -630,6 +630,21 @@ connection, so 7 parts download at once). Code: `portia.py`.
   validation and test.
 - PORTIA adds no "no large craft" examples; those still come only from
   QiandaoEar22's small-craft clips.
+- **Fetch (2026-11-16/17):** Zenodo serves byte ranges, so `portia.py
+  fetch-selected` reads the archive's central directory and fetches only the
+  4,275 selected WAVs (3.4 GB compressed of 74.7 GB), each checked against its
+  CRC-32; it resumes over finished files. All 4,275 verified. One validation
+  cargo window is 2 s (64,000 samples), not 3 s, and is left out of the
+  cache (listed in the cache meta), so validation has 807 windows.
+- **Channel:** 4-channel WAVs, channel 1 silent. One window per ship (57):
+  channel 0 clips least (median 0.018% of samples at full scale; 1 window of
+  57 over 1%, against 4 on channels 2 and 3), so channel 0 is used
+  (`results/portia_channels.json`).
+- **Baseline:** run 2 (never trained on PORTIA) at its large-craft threshold
+  0.8102 recalls 0.829 [0.80, 0.85] of PORTIA validation windows (807, 15
+  ships; 14 ships at 50% or more): tug 0.910, tanker 0.870, cargo 0.786,
+  passenger 0.759; within 0.5 km 0.750, 0.5 to 1 km 0.882
+  (`val_portia_breakdown.json` in run 2's folder).
 - Run 3 (`train.py --task craft_portia`) selects the epoch and thresholds on
   QiandaoEar22 + PORTIA validation together. Results are reported
   separately (`stage2.py craft-breakdown` for QiandaoEar22 rows,
