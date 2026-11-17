@@ -1,0 +1,62 @@
+{
+  "made_at": "2026-11-17T17:22:36+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "859662fed553c1024d2cb051d11cc6c2c6a64861",
+    "dirty": true
+  },
+  "features": "pann_frozen",
+  "data": "hms",
+  "extra_training_data": "qiandao",
+  "per_site_norm": true,
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "folds": 5,
+  "repeats": 5,
+  "target": "small craft balanced accuracy per pass on held-out groups, training on n passes (balanced)",
+  "curve": [
+    {
+      "train_passes": 10,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.6041203637903435,
+      "balanced_accuracy_min": 0.501564756860857,
+      "balanced_accuracy_max": 0.7175849212924607
+    },
+    {
+      "train_passes": 20,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.6072581777592635,
+      "balanced_accuracy_min": 0.4904910929224844,
+      "balanced_accuracy_max": 0.6797900262467191
+    },
+    {
+      "train_passes": 40,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.6484103224970071,
+      "balanced_accuracy_min": 0.5942465093885412,
+      "balanced_accuracy_max": 0.734753744017292
+    },
+    {
+      "train_passes": 80,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.7194935945504519,
+      "balanced_accuracy_min": 0.6447878863721687,
+      "balanced_accuracy_max": 0.780763358778626
+    },
+    {
+      "train_passes": 160,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.7818341793680326,
+      "balanced_accuracy_min": 0.704260953298026,
+      "balanced_accuracy_max": 0.8249792874896438
+    },
+    {
+      "train_passes": "all",
+      "runs": 5,
+      "balanced_accuracy_mean": 0.8756444636877146,
+      "balanced_accuracy_min": 0.831126624939817,
+      "balanced_accuracy_max": 0.8995443247721624
+    }
+  ],
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py curve pann_frozen --data hms --extra qiandao"
+}

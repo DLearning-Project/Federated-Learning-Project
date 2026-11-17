@@ -1,0 +1,62 @@
+{
+  "made_at": "2026-11-17T17:16:38+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "859662fed553c1024d2cb051d11cc6c2c6a64861",
+    "dirty": false
+  },
+  "features": "pann_frozen",
+  "data": "hms",
+  "extra_training_data": null,
+  "per_site_norm": true,
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "folds": 5,
+  "repeats": 5,
+  "target": "small craft balanced accuracy per pass on held-out groups, training on n passes (balanced)",
+  "curve": [
+    {
+      "train_passes": 10,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.7568753379214056,
+      "balanced_accuracy_min": 0.5790889750969841,
+      "balanced_accuracy_max": 0.8674809160305343
+    },
+    {
+      "train_passes": 20,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.7718519612961511,
+      "balanced_accuracy_min": 0.6644349893630335,
+      "balanced_accuracy_max": 0.8683969465648855
+    },
+    {
+      "train_passes": 40,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.8127603491361008,
+      "balanced_accuracy_min": 0.7341384057064197,
+      "balanced_accuracy_max": 0.916030534351145
+    },
+    {
+      "train_passes": 80,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.8463235815432912,
+      "balanced_accuracy_min": 0.767212325469427,
+      "balanced_accuracy_max": 0.9095260151304616
+    },
+    {
+      "train_passes": 160,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.8494290426266111,
+      "balanced_accuracy_min": 0.7416947520462205,
+      "balanced_accuracy_max": 0.909398072831936
+    },
+    {
+      "train_passes": "all",
+      "runs": 5,
+      "balanced_accuracy_mean": 0.8858190810760467,
+      "balanced_accuracy_min": 0.8299229658160809,
+      "balanced_accuracy_max": 0.9065865782932891
+    }
+  ],
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py curve pann_frozen --data hms"
+}

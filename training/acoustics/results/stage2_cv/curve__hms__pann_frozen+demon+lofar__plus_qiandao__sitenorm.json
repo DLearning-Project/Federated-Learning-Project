@@ -1,0 +1,62 @@
+{
+  "made_at": "2026-11-17T17:28:53+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "859662fed553c1024d2cb051d11cc6c2c6a64861",
+    "dirty": true
+  },
+  "features": "pann_frozen+demon+lofar",
+  "data": "hms",
+  "extra_training_data": "qiandao",
+  "per_site_norm": true,
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "folds": 5,
+  "repeats": 5,
+  "target": "small craft balanced accuracy per pass on held-out groups, training on n passes (balanced)",
+  "curve": [
+    {
+      "train_passes": 10,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.6185157448556774,
+      "balanced_accuracy_min": 0.5120760855962958,
+      "balanced_accuracy_max": 0.7047431648715825
+    },
+    {
+      "train_passes": 20,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.6408927799107121,
+      "balanced_accuracy_min": 0.5257790013765486,
+      "balanced_accuracy_max": 0.7202290076335878
+    },
+    {
+      "train_passes": 40,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.6786186771547285,
+      "balanced_accuracy_min": 0.5797772494055813,
+      "balanced_accuracy_max": 0.7658778625954199
+    },
+    {
+      "train_passes": 80,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.738179099531662,
+      "balanced_accuracy_min": 0.6268301839569516,
+      "balanced_accuracy_max": 0.8086164043082021
+    },
+    {
+      "train_passes": 160,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.7963229776951328,
+      "balanced_accuracy_min": 0.7297785267212326,
+      "balanced_accuracy_max": 0.8645801526717558
+    },
+    {
+      "train_passes": "all",
+      "runs": 5,
+      "balanced_accuracy_mean": 0.8734555973432829,
+      "balanced_accuracy_min": 0.8255897929706307,
+      "balanced_accuracy_max": 0.9041984732824427
+    }
+  ],
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py curve pann_frozen+demon+lofar --data hms --extra qiandao"
+}

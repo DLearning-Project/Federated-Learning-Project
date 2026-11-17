@@ -1,0 +1,62 @@
+{
+  "made_at": "2026-11-17T17:23:10+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "859662fed553c1024d2cb051d11cc6c2c6a64861",
+    "dirty": true
+  },
+  "features": "pann_frozen+demon+lofar",
+  "data": "hms",
+  "extra_training_data": null,
+  "per_site_norm": true,
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "folds": 5,
+  "repeats": 5,
+  "target": "small craft balanced accuracy per pass on held-out groups, training on n passes (balanced)",
+  "curve": [
+    {
+      "train_passes": 10,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.7621161819794523,
+      "balanced_accuracy_min": 0.5757101739456889,
+      "balanced_accuracy_max": 0.8569640845951696
+    },
+    {
+      "train_passes": 20,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.7820932368891075,
+      "balanced_accuracy_min": 0.7218320610687023,
+      "balanced_accuracy_max": 0.8457953603976802
+    },
+    {
+      "train_passes": 40,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.8206914870223138,
+      "balanced_accuracy_min": 0.7328869978726067,
+      "balanced_accuracy_max": 0.9080152671755726
+    },
+    {
+      "train_passes": 80,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.8553180031424206,
+      "balanced_accuracy_min": 0.8057294174289842,
+      "balanced_accuracy_max": 0.9072079536039768
+    },
+    {
+      "train_passes": 160,
+      "runs": 25,
+      "balanced_accuracy_mean": 0.8605304789097705,
+      "balanced_accuracy_min": 0.7664901299951854,
+      "balanced_accuracy_max": 0.9003816793893129
+    },
+    {
+      "train_passes": "all",
+      "runs": 5,
+      "balanced_accuracy_mean": 0.8943701649445585,
+      "balanced_accuracy_min": 0.8605836035201482,
+      "balanced_accuracy_max": 0.9206710853355426
+    }
+  ],
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py curve pann_frozen+demon+lofar --data hms"
+}
