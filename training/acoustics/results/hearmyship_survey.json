@@ -1,0 +1,107 @@
+{
+  "made_at": "2026-11-17T16:34:39+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "da696564fb37fa5e5fe3e745f604f90b84af4a10",
+    "dirty": false
+  },
+  "rule": {
+    "source": "HearMyShip (hearmyship.fer.hr), vessels.json + 20 s CPA WAVs",
+    "small_craft": "1 if length < 12 m and not a sailboat; masked (-1) for sailboats < 12 m; 0 if >= 12 m",
+    "large_craft": "1 if length >= 12 m, else 0",
+    "windows": "middle 18 s as six 3 s windows, 48 -> 32 kHz soxr HQ",
+    "group": "recording day (UTC date)",
+    "pass": "one recording"
+  },
+  "vessels_json_sha256": "460bcb34ca05e8a4f680218a51cdf87201871f49aef221851e50982496a5948b",
+  "vessels": 1149,
+  "days": 23,
+  "by_category_and_size": {
+    "Auxiliary ship": {
+      ">=12 m": 1
+    },
+    "Cargo Ship": {
+      ">=12 m": 2
+    },
+    "Ferry": {
+      ">=12 m": 51
+    },
+    "Fishing Vessel": {
+      "<12 m": 1,
+      ">=12 m": 1
+    },
+    "Motorboat": {
+      "<12 m": 663,
+      ">=12 m": 50
+    },
+    "Sailboat": {
+      "<12 m": 20,
+      ">=12 m": 172
+    },
+    "Tour Boat - Diving boat": {
+      ">=12 m": 1
+    },
+    "Tour boat": {
+      "<12 m": 1,
+      ">=12 m": 62
+    },
+    "Yacht": {
+      ">=12 m": 124
+    }
+  },
+  "small_craft": {
+    "yes": 665,
+    "no": 464,
+    "masked": 20
+  },
+  "large_craft": {
+    "yes": 464,
+    "no": 685
+  },
+  "length_m": {
+    "count": 1149.0,
+    "mean": 13.391322889469105,
+    "std": 9.909387798503092,
+    "min": 3.32,
+    "25%": 7.14,
+    "50%": 9.07,
+    "75%": 15.8,
+    "max": 54.0
+  },
+  "speed": {
+    "count": 1149.0,
+    "mean": 4.653959965187119,
+    "std": 1.8264735548261959,
+    "min": 1.1,
+    "25%": 3.5,
+    "50%": 4.2,
+    "75%": 5.4,
+    "max": 15.9
+  },
+  "per_day_vessels": {
+    "2023-08-02": 24,
+    "2023-08-03": 56,
+    "2023-08-08": 50,
+    "2023-08-09": 38,
+    "2023-08-16": 49,
+    "2023-08-17": 43,
+    "2023-08-18": 42,
+    "2023-08-19": 34,
+    "2023-08-21": 49,
+    "2023-08-22": 56,
+    "2023-08-23": 65,
+    "2023-08-24": 52,
+    "2023-08-25": 38,
+    "2023-08-26": 81,
+    "2023-08-27": 22,
+    "2023-08-28": 33,
+    "2023-08-31": 50,
+    "2023-09-01": 70,
+    "2023-09-02": 72,
+    "2023-09-03": 51,
+    "2023-09-04": 85,
+    "2023-09-05": 55,
+    "2023-09-06": 34
+  }
+}
