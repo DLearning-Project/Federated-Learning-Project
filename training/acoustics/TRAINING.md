@@ -924,6 +924,20 @@ record `export_stage1_v1.0.0.json` in the run folder.
   SHA-256 in `results/kraken_release/`. Target: private repository
   `engr-team-kraken/kraken`, stage 2 as a pre-release.
 
+**Done 2026-11-17: stage 2 v1.1.0 (experimental).** `export.py
+results/runs/20261117-183359_stage2_v11 --version 1.1.0`: `embedding.onnx`
+(frozen PANN, waveform -> 1,024 values), `craft_features.py` (DEMON + LOFAR,
+the training code itself), `classifier.json` (main = HearMyShip, comparison
+= HearMyShip + QiandaoEar22), contract with status experimental and the test
+result. Checks: ONNX embedding within 0.00014 of PyTorch on the golden
+input; packaged pipeline vs training on 600 real windows each of
+HearMyShip and QiandaoEar22 val: within 0.023, main changes no decision at
+0.5 (`export_stage2_v1.1.0_parity.json`). Laptop CPU, 1 thread: embedding
+median 0.052 s per window. The `infer.py` in the stage 1 v1.1.0 package
+predates this kind; use the one in the stage 2 v1.1.0 package
+(`results/kraken_two_stage_check_v11.json`). Retraining for a site = a new
+`classifier.json`.
+
 Original plan:
 
 1. `export.py` writes `kraken_package/v<N>/`: PyTorch state_dict and ONNX
