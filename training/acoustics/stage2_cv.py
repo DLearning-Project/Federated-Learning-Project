@@ -167,6 +167,69 @@ def run_transfer(name: str, train_data: str, test_data: str, model: str = "lr", 
     return runs.save_json(OUT_DIR / f"{tag}.json", out)
 
 
+def learning_curve(X: np.ndarray, t: pd.DataFrame, label: str, sizes=(10, 20, 40, 80, 160, None), repeats: int = 5,
+                   n_folds: int = N_FOLDS, seed: int = SEED, extra=None, make_model=classifier) -> list[dict]:
+    """Per-pass balanced accuracy on held-out groups when the classifier sees only n labelled passes from the
+    other groups of the same site (balanced by class, drawn at random, `repeats` draws per fold).
+    extra = (X_other, t_other): labelled windows from other sites, added to every training set."""
+    keep = (t[label] >= 0).to_numpy()
+    X, t = np.asarray(X)[keep], t[keep].reset_index(drop=True)
+    if extra is not None:
+        ke = (extra[1][label] >= 0).to_numpy()
+        Xe, ye = np.asarray(extra[0])[ke], extra[1].loc[ke, label].to_numpy()
+    rng = np.random.default_rng(seed)
+    folds = make_folds(t, n_folds, seed, label)
+    out = []
+    for n in sizes:
+        scores = []
+        for tr, te in folds:
+            passes = t.loc[tr].groupby("pass_id")[label].first()
+            for _ in range(repeats if n is not None else 1):
+                if n is None:
+                    chosen = passes.index
+                else:
+                    per = {c: passes[passes == c].index.to_numpy() for c in (0, 1)}
+                    k = {0: n // 2, 1: n - n // 2}
+                    chosen = np.concatenate([rng.choice(per[c], min(k[c], len(per[c])), replace=False) for c in (0, 1)])
+                rows = tr[t.loc[tr, "pass_id"].isin(chosen).to_numpy()]
+                Xtr, ytr = X[rows], t.loc[rows, label].to_numpy()
+                if extra is not None:
+                    Xtr, ytr = np.vstack([Xtr, Xe]), np.concatenate([ytr, ye])
+                m = make_model().fit(Xtr, ytr)
+                scores.append(pass_metrics(t.loc[te], m.predict_proba(X[te])[:, 1], label)["all"]["balanced_accuracy"])
+        scores = [x for x in scores if x is not None]
+        out.append({"train_passes": "all" if n is None else n, "runs": len(scores),
+                    "balanced_accuracy_mean": float(np.mean(scores)), "balanced_accuracy_min": float(np.min(scores)),
+                    "balanced_accuracy_max": float(np.max(scores))})
+    return out
+
+
+def run_learning_curve(name: str, data: str = "hms", extra_data: str | None = None, per_site_norm: bool = True) -> Path:
+    import runs
+    code_git = runs.envinfo.git_info(HERE)
+    loader, splits = DATASETS[data]
+    t, views = loader()
+    X, key = features(name, t, views, splits)
+    extra = None
+    if extra_data:
+        le, se = DATASETS[extra_data]
+        te_, ve = le()
+        Xe, _ = features(name, te_, ve, se)
+        extra = (site_normalise(Xe) if per_site_norm else Xe, te_)
+    if per_site_norm:
+        X = site_normalise(X)
+    curve = learning_curve(X, t, "small", extra=extra)
+    tag = f"curve__{data}__{name}" + (f"__plus_{extra_data}" if extra_data else "") + ("__sitenorm" if per_site_norm else "")
+    out = {"made_at": runs.now_iso(), "code_git": code_git, "features": name, "data": data, "extra_training_data": extra_data,
+           "per_site_norm": per_site_norm, "classifier": MODEL_TEXT["lr"], "folds": N_FOLDS, "repeats": 5,
+           "target": "small craft balanced accuracy per pass on held-out groups, training on n passes (balanced)",
+           "curve": curve,
+           "reproduce": f".venv/Scripts/python.exe stage2_cv.py curve {name} --data {data}"
+                        + (f" --extra {extra_data}" if extra_data else "")}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    return runs.save_json(OUT_DIR / f"{tag}.json", out)
+
+
 def cross_validate(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: int = N_FOLDS, seed: int = SEED,
                    make_model=classifier) -> dict:
     """Out-of-fold probabilities for one output, then per-window, per-pass and per-fold metrics."""
@@ -430,7 +493,18 @@ def main() -> int:
     tr.add_argument("test_data", choices=sorted(DATASETS))
     tr.add_argument("--model", default="lr", choices=sorted(MODELS))
     tr.add_argument("--per-site-norm", action="store_true", help="z-score each dataset's features by itself")
+    cu = sub.add_parser("curve", help="accuracy vs number of labelled passes from the same site")
+    cu.add_argument("features")
+    cu.add_argument("--data", default="hms", choices=sorted(DATASETS))
+    cu.add_argument("--extra", default=None, choices=sorted(DATASETS), help="add this dataset to every training set")
     args = ap.parse_args()
+    if args.cmd == "curve":
+        path = run_learning_curve(args.features, args.data, args.extra)
+        for r in json.loads(path.read_text(encoding="utf-8"))["curve"]:
+            print(f"  {r['train_passes']!s:>4} passes: BA {r['balanced_accuracy_mean']:.3f} "
+                  f"({r['balanced_accuracy_min']:.3f} to {r['balanced_accuracy_max']:.3f}, {r['runs']} runs)")
+        print(path)
+        return 0
     if args.cmd == "transfer":
         path = run_transfer(args.features, args.train_data, args.test_data, args.model, args.per_site_norm)
         d = json.loads(path.read_text(encoding="utf-8"))

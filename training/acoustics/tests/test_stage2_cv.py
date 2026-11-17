@@ -119,3 +119,14 @@ def test_per_site_normalisation_removes_a_site_offset_without_test_labels():
     normed = stage2_cv.transfer(Xa, a, Xb, b, "small", per_site_norm=True)
     assert plain["per_pass"]["all"]["balanced_accuracy"] <= 0.6
     assert normed["per_pass"]["all"]["balanced_accuracy"] > 0.9
+
+
+def test_learning_curve_uses_n_training_passes_and_scores_held_out_groups():
+    t = table(n_groups=30, seed=0)
+    rng = np.random.default_rng(6)
+    X = np.c_[t["small"] + 1.0 * rng.standard_normal(len(t))]
+    out = stage2_cv.learning_curve(X, t, "small", sizes=[4, 16, None], repeats=2, n_folds=3, seed=0)
+    assert [r["train_passes"] for r in out] == [4, 16, "all"]
+    assert all(0 <= r["balanced_accuracy_mean"] <= 1 for r in out)
+    assert out[-1]["balanced_accuracy_mean"] >= out[0]["balanced_accuracy_mean"] - 0.05
+    assert out[0]["runs"] == 3 * 2
