@@ -96,3 +96,15 @@ def test_gradient_boosting_model_runs():
     X = np.c_[t["small"] + 0.5 * np.random.default_rng(3).standard_normal(len(t))]
     out = stage2_cv.cross_validate(X, t, "small", n_folds=5, seed=0, make_model=stage2_cv.MODELS["hgb"])
     assert out["per_window"]["roc_auc"] > 0.7
+
+
+def test_transfer_trains_on_one_table_and_scores_passes_of_the_other():
+    a, b = table(n_groups=20, seed=0), table(n_groups=10, seed=1)
+    rng = np.random.default_rng(4)
+    Xa = np.c_[a["small"] + 0.5 * rng.standard_normal(len(a))]
+    Xb = np.c_[b["small"] + 0.5 * rng.standard_normal(len(b))]
+    out = stage2_cv.transfer(Xa, a, Xb, b, "small")
+    assert out["train_windows"] == len(a) and out["test_passes"] == b["pass_id"].nunique()
+    assert out["per_pass"]["all"]["balanced_accuracy"] > 0.9
+    flipped = stage2_cv.transfer(Xa, a, -Xb, b, "small")          # a feature that means the opposite elsewhere
+    assert flipped["per_pass"]["all"]["balanced_accuracy"] < 0.2

@@ -122,6 +122,38 @@ def cross_validate_passes(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: i
             "oof_probability": p, "pass_ids": pt["pass_id"].tolist()}
 
 
+def transfer(Xa: np.ndarray, a: pd.DataFrame, Xb: np.ndarray, b: pd.DataFrame, label: str,
+             make_model=classifier) -> dict:
+    """Train on every labelled window of dataset a, score dataset b: a new site, hydrophone and fleet."""
+    ka, kb = (a[label] >= 0).to_numpy(), (b[label] >= 0).to_numpy()
+    m = make_model().fit(np.asarray(Xa)[ka], a.loc[ka, label].to_numpy())
+    bb = b[kb].reset_index(drop=True)
+    p = m.predict_proba(np.asarray(Xb)[kb])[:, 1]
+    return {"label": label, "train_windows": int(ka.sum()), "test_windows": int(kb.sum()),
+            "test_passes": int(bb["pass_id"].nunique()), "per_window": _window_metrics(bb[label].to_numpy(), p),
+            "per_pass": pass_metrics(bb, p, label)}
+
+
+def run_transfer(name: str, train_data: str, test_data: str, model: str = "lr") -> Path:
+    import runs
+    code_git = runs.envinfo.git_info(HERE)
+    (la, sa), (lb, sb) = DATASETS[train_data], DATASETS[test_data]
+    a, va = la()
+    b, vb = lb()
+    Xa, ka = features(name, a, va, sa)
+    Xb, kb = features(name, b, vb, sb)
+    res = {o: transfer(Xa, a, Xb, b, o, make_model=MODELS[model]) for o in ("small", "large")}
+    tag = f"transfer__{train_data}_to_{test_data}__{name}" + ("" if model == "lr" else f"__{model}")
+    out = {"made_at": runs.now_iso(), "code_git": code_git, "features": name, "train": train_data,
+           "test": test_data, "feature_keys": [ka, kb], "classifier": MODEL_TEXT[model], "threshold": THRESHOLD,
+           "note": "trained on all labelled windows of the train dataset; per pass on the test dataset",
+           "small_craft": res["small"], "large_craft": res["large"],
+           "reproduce": f".venv/Scripts/python.exe stage2_cv.py transfer {name} {train_data} {test_data} "
+                        f"--model {model}"}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    return runs.save_json(OUT_DIR / f"{tag}.json", out)
+
+
 def cross_validate(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: int = N_FOLDS, seed: int = SEED,
                    make_model=classifier) -> dict:
     """Out-of-fold probabilities for one output, then per-window, per-pass and per-fold metrics."""
@@ -379,7 +411,22 @@ def main() -> int:
     r.add_argument("--unit", default="window", choices=["window", "pass"])
     r.add_argument("--data", default="qiandao", choices=sorted(DATASETS),
                    help="qiandao: QiandaoEar22 train+val, 30-min blocks; hms: HearMyShip, recording days")
+    tr = sub.add_parser("transfer", help="train on one dataset, test on another (per pass)")
+    tr.add_argument("features")
+    tr.add_argument("train_data", choices=sorted(DATASETS))
+    tr.add_argument("test_data", choices=sorted(DATASETS))
+    tr.add_argument("--model", default="lr", choices=sorted(MODELS))
     args = ap.parse_args()
+    if args.cmd == "transfer":
+        path = run_transfer(args.features, args.train_data, args.test_data, args.model)
+        d = json.loads(path.read_text(encoding="utf-8"))
+        for o in ("small_craft",):
+            pp = d[o]["per_pass"]
+            print(f"{path.stem}: {o} per pass BA {pp['all']['balanced_accuracy']:.3f} "
+                  f"(single-vessel {pp['single_vessel']['balanced_accuracy']}), "
+                  f"yes {pp['all']['yes']}, no {pp['all']['no']}, window AUC {d[o]['per_window']['roc_auc']:.3f}")
+        print(path)
+        return 0
     path = run(args.features, args.model, args.unit, args.data)
     s = json.loads(path.read_text(encoding="utf-8"))["small_craft"]
     folds = [None if f["balanced_accuracy_per_pass"] is None else round(f["balanced_accuracy_per_pass"], 3)
