@@ -1,0 +1,204 @@
+{
+  "made_at": "2026-11-17T17:04:12+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "63cd72bab712f48d507890775c15f2166809d28c",
+    "dirty": true
+  },
+  "features": "pann_frozen+demon+lofar",
+  "feature_dims": 1150,
+  "feature_key": "8e1976abfed1921f94e413ae777ec23aada0bf4a673712e860038eef07156ed7",
+  "data": "hms",
+  "splits": [
+    "hms"
+  ],
+  "folds": 5,
+  "seed": 20261117,
+  "threshold": 0.5,
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "unit": "window",
+  "target": "small craft balanced accuracy per pass",
+  "small_craft": {
+    "label": "small",
+    "windows": 5733,
+    "groups": 23,
+    "passes": 957,
+    "per_window": {
+      "roc_auc": 0.9102046407470936,
+      "yes_recall": 0.8822791164658634,
+      "no_recall": 0.8107489994282447,
+      "balanced_accuracy": 0.846514057947054
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 665,
+          "correct": 619
+        },
+        "no": {
+          "passes": 292,
+          "correct": 251
+        },
+        "balanced_accuracy": 0.8952080543825316
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 665,
+          "correct": 619
+        },
+        "no": {
+          "passes": 292,
+          "correct": 251
+        },
+        "balanced_accuracy": 0.8952080543825316
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 0,
+          "correct": 0
+        },
+        "no": {
+          "passes": 0,
+          "correct": 0
+        },
+        "balanced_accuracy": null
+      }
+    },
+    "per_fold": [
+      {
+        "fold": 0,
+        "test_groups": 4,
+        "test_windows": 1065,
+        "roc_auc": 0.8877608135920156,
+        "balanced_accuracy_per_pass": 0.8605836035201482,
+        "passes": 178
+      },
+      {
+        "fold": 1,
+        "test_groups": 5,
+        "test_windows": 1260,
+        "roc_auc": 0.9382450750253152,
+        "balanced_accuracy_per_pass": 0.9206710853355426,
+        "passes": 210
+      },
+      {
+        "fold": 2,
+        "test_groups": 5,
+        "test_windows": 1083,
+        "roc_auc": 0.9421719313576821,
+        "balanced_accuracy_per_pass": 0.9170992366412214,
+        "passes": 181
+      },
+      {
+        "fold": 3,
+        "test_groups": 5,
+        "test_windows": 1176,
+        "roc_auc": 0.871816990317231,
+        "balanced_accuracy_per_pass": 0.869041887337506,
+        "passes": 196
+      },
+      {
+        "fold": 4,
+        "test_groups": 4,
+        "test_windows": 1149,
+        "roc_auc": 0.9180240632567748,
+        "balanced_accuracy_per_pass": 0.9044550118883744,
+        "passes": 192
+      }
+    ]
+  },
+  "large_craft": {
+    "label": "large",
+    "windows": 5733,
+    "groups": 23,
+    "passes": 957,
+    "per_window": {
+      "roc_auc": 0.9102199966245772,
+      "yes_recall": 0.8107489994282447,
+      "no_recall": 0.8822791164658634,
+      "balanced_accuracy": 0.846514057947054
+    },
+    "per_pass": {
+      "all": {
+        "yes": {
+          "passes": 292,
+          "correct": 251
+        },
+        "no": {
+          "passes": 665,
+          "correct": 619
+        },
+        "balanced_accuracy": 0.8952080543825316
+      },
+      "single_vessel": {
+        "yes": {
+          "passes": 292,
+          "correct": 251
+        },
+        "no": {
+          "passes": 665,
+          "correct": 619
+        },
+        "balanced_accuracy": 0.8952080543825316
+      },
+      "multiple_vessels": {
+        "yes": {
+          "passes": 0,
+          "correct": 0
+        },
+        "no": {
+          "passes": 0,
+          "correct": 0
+        },
+        "balanced_accuracy": null
+      }
+    },
+    "per_fold": [
+      {
+        "fold": 0,
+        "test_groups": 4,
+        "test_windows": 1065,
+        "roc_auc": 0.8877565079611116,
+        "balanced_accuracy_per_pass": 0.8605836035201482,
+        "passes": 178
+      },
+      {
+        "fold": 1,
+        "test_groups": 5,
+        "test_windows": 1260,
+        "roc_auc": 0.9382407599189909,
+        "balanced_accuracy_per_pass": 0.9206710853355426,
+        "passes": 210
+      },
+      {
+        "fold": 2,
+        "test_groups": 5,
+        "test_windows": 1083,
+        "roc_auc": 0.9421890662348678,
+        "balanced_accuracy_per_pass": 0.9170992366412214,
+        "passes": 181
+      },
+      {
+        "fold": 3,
+        "test_groups": 5,
+        "test_windows": 1176,
+        "roc_auc": 0.871863799283154,
+        "balanced_accuracy_per_pass": 0.869041887337506,
+        "passes": 196
+      },
+      {
+        "fold": 4,
+        "test_groups": 4,
+        "test_windows": 1149,
+        "roc_auc": 0.9179926581942787,
+        "balanced_accuracy_per_pass": 0.9044550118883744,
+        "passes": 192
+      }
+    ]
+  },
+  "oof_scores": [
+    "hms__pann_frozen+demon+lofar_oof.csv"
+  ],
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py run pann_frozen+demon+lofar --model lr --unit window --data hms"
+}
