@@ -1,0 +1,36 @@
+{
+  "made_at": "2026-11-17T18:44:09+00:00",
+  "package": "kraken_package/stage2-v1.1.0",
+  "compared_with": "stage2_cv cached features (GPU PyTorch embedding) + stage2_v11.predict",
+  "datasets": {
+    "hms": {
+      "main": {
+        "max_abs_diff": 0.022466673318001895,
+        "mean_abs_diff": 0.000536350988642902,
+        "decisions_changed_at_0.5": 0,
+        "windows": 600
+      },
+      "comparison": {
+        "max_abs_diff": 0.014621811098784243,
+        "mean_abs_diff": 0.0004097247564202754,
+        "decisions_changed_at_0.5": 1,
+        "windows": 600
+      }
+    },
+    "qiandao_val": {
+      "main": {
+        "max_abs_diff": 0.01000696399901746,
+        "mean_abs_diff": 0.0004537311303643334,
+        "decisions_changed_at_0.5": 0,
+        "windows": 600
+      },
+      "comparison": {
+        "max_abs_diff": 0.010310631948319715,
+        "mean_abs_diff": 0.00043552503666390637,
+        "decisions_changed_at_0.5": 1,
+        "windows": 600
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe export.py results/runs/20261117-183359_stage2_v11 --version 1.1.0 --check-val"
+}
