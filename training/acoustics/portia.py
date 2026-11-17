@@ -340,15 +340,27 @@ def extract(selection: pd.DataFrame, archive: Path = DATA / "PORTIA_audio.zip", 
 
 
 def build_cache(selection: pd.DataFrame, split: str, wav_dir: Path = WAV_DIR, cache_dir: Path = CACHE_DIR) -> dict:
-    """Channel-0 waveforms, craft labels and meta for one split (windows in selection order)."""
+    """Channel-0 waveforms, craft labels and meta for one split (windows in selection order).
+    Windows that are not 32 kHz and exactly 3 s are left out and listed in meta["left_out"]
+    (PORTIA documents 96,000 samples per window; one selected window has 64,000)."""
+    import soundfile as sf
+    cache_dir = Path(cache_dir)
     rows = selection[selection["split"] == split].reset_index(drop=True)
-    key = hashlib.sha256(json.dumps({"rule": RULE, "windows": rows["window_id"].tolist()},
+    key = hashlib.sha256(json.dumps({"rule": RULE, "windows": rows["window_id"].tolist(), "left_out": "not 3 s"},
                                     sort_keys=True).encode()).hexdigest()
     stem = f"portia_{split}_{key[:8]}"
     paths = {"waves": cache_dir / f"{stem}_waves.npy", "labels": cache_dir / f"{stem}_labels.npy",
              "meta": cache_dir / f"{stem}_meta.json"}
     if not all(p.exists() for p in paths.values()):
         cache_dir.mkdir(parents=True, exist_ok=True)
+        left_out = []
+        for w in rows["window_id"]:
+            info = sf.info(str(Path(wav_dir) / w))
+            if info.samplerate != RATE or info.frames != SAMPLES:
+                left_out.append({"window_id": w, "reason": f"{info.frames} samples, expected {SAMPLES}"
+                                 if info.samplerate == RATE else f"{info.samplerate} Hz, expected {RATE}"})
+        skip = {d["window_id"] for d in left_out}
+        rows = rows[~rows["window_id"].isin(skip)].reset_index(drop=True)
         waves = np.lib.format.open_memmap(paths["waves"], mode="w+", dtype=np.float32, shape=(len(rows), SAMPLES))
         for i, w in enumerate(rows["window_id"]):
             waves[i] = read_window(Path(wav_dir) / w)
@@ -358,7 +370,8 @@ def build_cache(selection: pd.DataFrame, split: str, wav_dir: Path = WAV_DIR, ca
         meta = [{"clip_id": w, "offset_s": "0.0", "source": "portia", "class": c, "dist_km": float(d),
                  "mmsi": int(m)} for w, c, d, m in zip(rows["window_id"], rows["primary_class"],
                                                          rows["primary_dist"], rows["primary_mmsi"])]
-        paths["meta"].write_text(json.dumps({"key": key, "rule": RULE, "rows": meta}, indent=1), encoding="utf-8")
+        paths["meta"].write_text(json.dumps({"key": key, "rule": RULE, "rows": meta, "left_out": left_out},
+                                            indent=1), encoding="utf-8")
     return {**paths, "key": key}
 
 

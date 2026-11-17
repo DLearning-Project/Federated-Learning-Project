@@ -147,3 +147,20 @@ def test_channel_check_counts_clipped_samples_per_channel(tmp_path):
     rows = portia.channel_stats(tmp_path / "w.wav")
     assert rows[0]["clip_share"] == pytest.approx(0.01) and rows[2]["clip_share"] == 0.0
     assert rows[2]["rms_dbfs"] == pytest.approx(-20.0, abs=0.01) and set(rows) == {0, 2, 3}
+
+
+def test_build_cache_leaves_out_windows_that_are_not_3_s(tmp_path):
+    import json
+    x = np.zeros((96000, 4), np.float32)
+    sf.write(tmp_path / "a.wav", x + 0.1, 32000, subtype="FLOAT")
+    sf.write(tmp_path / "short.wav", x[:64000], 32000, subtype="FLOAT")
+    sf.write(tmp_path / "b.wav", x + 0.2, 32000, subtype="FLOAT")
+    sel = pd.DataFrame({"window_id": ["a.wav", "short.wav", "b.wav"], "split": "val",
+                        "primary_class": "cargo", "primary_dist": 0.5, "primary_mmsi": 1.0})
+    c = portia.build_cache(sel, "val", wav_dir=tmp_path, cache_dir=tmp_path / "cache")
+    waves = np.load(c["waves"])
+    assert waves.shape == (2, 96000) and np.allclose(waves[1], 0.2)
+    meta = json.loads(c["meta"].read_text(encoding="utf-8"))
+    assert [r["clip_id"] for r in meta["rows"]] == ["a.wav", "b.wav"]
+    assert meta["left_out"] == [{"window_id": "short.wav", "reason": "64000 samples, expected 96000"}]
+    assert np.load(c["labels"]).shape == (2, 2)
