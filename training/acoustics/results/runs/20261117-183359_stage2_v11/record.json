@@ -1,0 +1,141 @@
+{
+  "run_id": "20261117-183359_stage2_v11",
+  "experiment": "stage2_v11",
+  "started_at": "2026-11-17T18:33:59+00:00",
+  "who": {
+    "operator": "Bryn Neal",
+    "goal": "KRAKEN stage 2 v1.1: linear classifiers on frozen PANN + DEMON + LOFAR features; main = HearMyShip, comparison = HearMyShip + QiandaoEar22"
+  },
+  "env": {
+    "collected_at": "2026-11-17T18:33:59+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "b9f67cb4ddc4b85ae9134e72948b583186fa98c5",
+      "dirty": false
+    }
+  },
+  "data": {
+    "weight_sets": {
+      "main": [
+        "hms"
+      ],
+      "comparison": [
+        "qiandao",
+        "hms"
+      ]
+    },
+    "outputs": [
+      "small_craft",
+      "large_craft"
+    ],
+    "feature_keys": {
+      "hms": "8e1976abfed1921f94e413ae777ec23aada0bf4a673712e860038eef07156ed7",
+      "qiandao": "96d704f5cad348a33fedb68d51745650e826bb094ed7c5a9621c1a191763e0cf"
+    },
+    "hms_rule": {
+      "source": "HearMyShip (hearmyship.fer.hr), vessels.json + 20 s CPA WAVs",
+      "small_craft": "1 if length < 12 m, 0 if >= 12 m",
+      "left_out": "sailboats (any length)",
+      "large_craft": "1 if length >= 12 m, else 0",
+      "windows": "middle 18 s as six 3 s windows, 48 -> 32 kHz soxr HQ",
+      "group": "recording day (UTC date)",
+      "pass": "one recording"
+    },
+    "qiandao_rule": "per output: 1 if a name of that class is present; 0 if every vessel source has a known name and none is of that class; -1 (masked, not graded) if none is of that class but a UUV or unnamed source is present; clips with no known output (only UUV or unnamed sources) are left out",
+    "counts": {
+      "main": {
+        "small_craft": {
+          "windows_yes": 3984,
+          "windows_no": 1749,
+          "passes": 957
+        },
+        "large_craft": {
+          "windows_yes": 1749,
+          "windows_no": 3984,
+          "passes": 957
+        }
+      },
+      "comparison": {
+        "small_craft": {
+          "windows_yes": 9849,
+          "windows_no": 4073,
+          "passes": 1244
+        },
+        "large_craft": {
+          "windows_yes": 8399,
+          "windows_no": 5424,
+          "passes": 1250
+        }
+      }
+    },
+    "test_split": "not read"
+  },
+  "model": {
+    "features": "pann_frozen+demon+lofar",
+    "feature_parts": [
+      [
+        "pann_frozen",
+        1024
+      ],
+      [
+        "demon",
+        99
+      ],
+      [
+        "lofar",
+        27
+      ]
+    ],
+    "embedding": "PANN MobileNetV2 (AudioSet pretrained, not fine-tuned), fc1 output, input RMS-normalized",
+    "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+    "threshold": 0.5,
+    "event_answer": "mean probability over the event's windows >= 0.5"
+  },
+  "selection": {
+    "threshold": {
+      "small_craft": 0.5,
+      "large_craft": 0.5
+    },
+    "chosen": "main (HearMyShip only), chosen before any test look",
+    "evidence": [
+      "results/stage2_cv/hms__pann_frozen+demon+lofar.json",
+      "results/stage2_cv/both__pann_frozen+demon+lofar.json",
+      "results/stage2_cv/transfer__hms_to_qiandao__pann_frozen+demon+lofar.json"
+    ]
+  },
+  "classifier_file": "classifier.json",
+  "reproduce": ".venv/Scripts/python.exe stage2_v11.py train",
+  "finished_at": "2026-11-17T18:34:17+00:00"
+}
