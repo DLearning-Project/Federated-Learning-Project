@@ -451,11 +451,13 @@ def main() -> int:
         return 0
     rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
     rid = rec["run_id"]
-    ckpt = HERE / rec["selection"]["checkpoint"]
-    sha = model_mod.sha256_file(ckpt)
-    if sha != rec["selection"]["checkpoint_sha256"]:
-        raise ValueError(f"{ckpt}: SHA-256 {sha} does not match the run record")
-    if (run_dir / "classifier.json").exists():  # stage 2 v1.1 kind (stage2_v11.py)
+    linear = (run_dir / "classifier.json").exists()  # stage 2 v1.1 kind: pretrained embedding, no fine-tuned checkpoint
+    if not linear:
+        ckpt = HERE / rec["selection"]["checkpoint"]
+        sha = model_mod.sha256_file(ckpt)
+        if sha != rec["selection"]["checkpoint_sha256"]:
+            raise ValueError(f"{ckpt}: SHA-256 {sha} does not match the run record")
+    if linear:
         import stage2_v11
         clf = json.loads((run_dir / "classifier.json").read_text(encoding="utf-8"))
         net = model_mod.VesselDetector.from_pretrained(spec_augment=False)
