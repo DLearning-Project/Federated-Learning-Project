@@ -1,0 +1,75 @@
+{
+  "made_at": "2026-11-18T02:45:16+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "181e9d18598ad2433e387b3ded27205ea131bafc",
+    "dirty": true
+  },
+  "purpose": "Cross-site check for stage 1 (2026-11-18): do DEMON / LOFAR help vessel detection at a new site?",
+  "portia_windows": 1600,
+  "portia_per_class": {
+    "0": 800,
+    "1": 800
+  },
+  "qiandao_windows": {
+    "train": 10808,
+    "val": 2139
+  },
+  "stage1_threshold": 0.938748836517334,
+  "results": {
+    "cnn": {
+      "windows": 1600,
+      "threshold": 0.938748836517334,
+      "roc_auc": 0.3872546875,
+      "vessel_recall": 0.00875,
+      "background_recall": 0.9975,
+      "balanced_accuracy": 0.503125
+    },
+    "pann": {
+      "windows": 1600,
+      "threshold": 0.5,
+      "roc_auc": 0.47029765625,
+      "vessel_recall": 0.72625,
+      "background_recall": 0.235,
+      "balanced_accuracy": 0.48062499999999997
+    },
+    "physics": {
+      "windows": 1600,
+      "threshold": 0.5,
+      "roc_auc": 0.528753125,
+      "vessel_recall": 0.92125,
+      "background_recall": 0.09,
+      "balanced_accuracy": 0.505625
+    },
+    "pann+physics": {
+      "windows": 1600,
+      "threshold": 0.5,
+      "roc_auc": 0.4259046874999999,
+      "vessel_recall": 0.85,
+      "background_recall": 0.1,
+      "balanced_accuracy": 0.475
+    },
+    "hybrid": {
+      "windows": 1600,
+      "threshold": 0.5,
+      "roc_auc": 0.7054109375000001,
+      "vessel_recall": 0.02875,
+      "background_recall": 0.99,
+      "balanced_accuracy": 0.509375
+    },
+    "cnn_on_val_check": {
+      "windows": 2139,
+      "threshold": 0.938748836517334,
+      "roc_auc": 0.9450600615506799,
+      "vessel_recall": 0.9249478804725504,
+      "background_recall": 0.8285714285714286,
+      "balanced_accuracy": 0.8767596545219896
+    }
+  },
+  "notes": [
+    "cnn_on_val_check: the network on QiandaoEar22 val, to compare with its recorded validation",
+    "PORTIA background = no AIS vessel nearby; craft without AIS may be heard"
+  ],
+  "reproduce": ".venv/Scripts/python.exe stage1_cv.py"
+}

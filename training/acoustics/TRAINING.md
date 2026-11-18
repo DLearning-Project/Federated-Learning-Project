@@ -865,6 +865,21 @@ craft balanced accuracy per pass (a pass = one recording):
   events small craft. `balaton_spectrograms.py` makes pages for labelling
   pass times by eye; labels go in `data/balaton/` (Audacity label export).
 
+- **Stage 1 cross-site check (2026-11-18; `stage1_cv.py`,
+  `results/stage1_cross_site.json`):** detectors trained on QiandaoEar22,
+  scored per window on PORTIA (1,600 windows: 800 with no AIS vessel nearby,
+  800 with a vessel within 1 km; `results/portia_detection_selection.csv`).
+  ROC-AUC: stage 1 network 0.387 (at 0.9387: vessel recall 0.009,
+  background 0.998); frozen PANN + LR 0.470; DEMON + LOFAR + LR 0.529; all
+  three 0.426; stage 1 score + DEMON + LOFAR (trained on QiandaoEar22 val)
+  0.705, but at 0.5 it still finds 0.029 of vessels. The network scores
+  0.945 on QiandaoEar22 val (sanity check). No detector transfers to the
+  port as trained; adding DEMON/LOFAR to the network's score ranks windows
+  better but its threshold does not carry over. PORTIA's labels are AIS-based
+  (a busy port: "background" can hold craft without AIS and constant harbour
+  noise), so this is a weak test; with Balaton it points the same way: stage
+  1 needs its threshold (at least) set at the KRAKEN site.
+
   About 20 to 40 labelled passes from a site (half small, half large craft)
   reached 0.77 to 0.82 on that site's held-out days; adding other-site data
   made small local sets worse. This is one site and may not carry over

@@ -1,0 +1,17 @@
+{
+  "made_at": "2026-11-18T01:51:17+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "6e3ebf129d6d4a4cabd0f9fab9e3c9fd8cb43e4a",
+    "dirty": false
+  },
+  "rule": "Binary_Detection (all three CSVs), 800 per class spread over days, vessels within 1 km; background = no AIS vessel nearby",
+  "seed": 20261116,
+  "selection_sha256": "24c73a0ab25db889dcc9575ee6ea46c50cdceb07011a66ca11b4531ce23d206c",
+  "per_class": {
+    "0": 800,
+    "1": 800
+  },
+  "days": 19
+}
