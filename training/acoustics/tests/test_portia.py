@@ -164,3 +164,18 @@ def test_build_cache_leaves_out_windows_that_are_not_3_s(tmp_path):
     assert [r["clip_id"] for r in meta["rows"]] == ["a.wav", "b.wav"]
     assert meta["left_out"] == [{"window_id": "short.wav", "reason": "64000 samples, expected 96000"}]
     assert np.load(c["labels"]).shape == (2, 2)
+
+
+def test_detection_selection_is_balanced_spread_over_days_and_keeps_vessels_close():
+    rows = []
+    for day in range(4):
+        for i in range(30):
+            rows.append({"window_id": f"bg{day}_{i}.wav", "start_utc": f"2025-05-1{day} 10:{i:02d}:00+00:00",
+                         "label_vessel": 0, "primary_dist": None})
+            rows.append({"window_id": f"v{day}_{i}.wav", "start_utc": f"2025-05-1{day} 11:{i:02d}:00+00:00",
+                         "label_vessel": 1, "primary_dist": 0.5 if i % 2 else 1.5})
+    sel = portia.select_detection(pd.DataFrame(rows), n_per_class=20, seed=0)
+    assert sel["label_vessel"].value_counts().to_dict() == {0: 20, 1: 20}
+    assert (sel.loc[sel["label_vessel"] == 1, "primary_dist"] <= 1.0).all()
+    assert sel.groupby("label_vessel")["day"].nunique().min() == 4          # every day represented
+    pd.testing.assert_frame_equal(sel, portia.select_detection(pd.DataFrame(rows), n_per_class=20, seed=0))

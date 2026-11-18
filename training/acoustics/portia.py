@@ -107,6 +107,36 @@ def build_selection(t: pd.DataFrame) -> pd.DataFrame:
                             "portia_split"]]
 
 
+DETECTION_CSV = HERE / "results" / "portia_detection_selection.csv"
+
+
+def select_detection(t: pd.DataFrame, n_per_class: int = 800, seed: int = SEED) -> pd.DataFrame:
+    """Vessel vs background windows from PORTIA's Binary_Detection tables, for a cross-site stage 1 check:
+    n per class, spread evenly over days; vessels within 1 km. Background = no AIS vessel nearby
+    (craft without AIS can still be heard)."""
+    t = t.assign(day=pd.to_datetime(t["start_utc"]).dt.strftime("%Y-%m-%d"))
+    t = t[(t["label_vessel"] == 0) | ((t["label_vessel"] == 1) & (t["primary_dist"] <= MAX_KM))]
+    rng = np.random.default_rng(seed)
+    parts = []
+    for label, g in t.groupby("label_vessel"):
+        days = sorted(g["day"].unique())
+        per_day = {d: g[g["day"] == d].sort_values("window_id") for d in days}
+        quota, left = {d: 0 for d in days}, n_per_class
+        while left > 0:  # round-robin over days that still have windows
+            open_days = [d for d in days if quota[d] < len(per_day[d])]
+            if not open_days:
+                break
+            for d in open_days[:left]:
+                quota[d] += 1
+            left = n_per_class - sum(quota.values())
+        for d in days:
+            pick = rng.choice(len(per_day[d]), quota[d], replace=False)
+            parts.append(per_day[d].iloc[np.sort(pick)])
+    cols = ["window_id", "start_utc", "day", "label_vessel", "primary_class", "primary_dist", "primary_mmsi"]
+    out = pd.concat(parts)
+    return out[[c for c in cols if c in out]].sort_values(["label_vessel", "window_id"]).reset_index(drop=True)
+
+
 def craft_labels(n: int) -> np.ndarray:
     """(n, 2): small craft masked, large craft yes."""
     return np.tile(np.array([[-1, 1]], np.int64), (n, 1))
@@ -460,6 +490,20 @@ def survey(tables: dict) -> dict:
 def main() -> int:
     import runs
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "detection":  # select vessel/background windows for the stage 1 check and fetch them
+        code_git = runs.envinfo.git_info(HERE)
+        tables = pd.concat([pd.read_csv(DATA / "labels" / "Binary_Detection" / f"{s}.csv") for s in
+                            ("train", "val", "test")], ignore_index=True)
+        sel = select_detection(tables)
+        sel.to_csv(DETECTION_CSV, index=False, lineterminator="\n")
+        runs.save_json(DETECTION_CSV.with_suffix(".json"), {
+            "made_at": runs.now_iso(), "code_git": code_git, "rule": "Binary_Detection (all three CSVs), 800 per class "
+            "spread over days, vessels within 1 km; background = no AIS vessel nearby", "seed": SEED,
+            "selection_sha256": _sha(DETECTION_CSV),
+            "per_class": {int(k): int(v) for k, v in sel["label_vessel"].value_counts().items()},
+            "days": int(sel["day"].nunique())})
+        print(json.dumps(fetch_selected(sel, DATA / "detection_wavs"), indent=1))
+        return 0
     if cmd == "survey":
         tables = {s: pd.read_csv(LABELS / f"{s}.csv") for s in ("train", "val", "test")}
         out = {"made_at": runs.now_iso(), "code_git": runs.envinfo.git_info(HERE), **survey(tables)}
