@@ -934,6 +934,19 @@ craft balanced accuracy per pass (a pass = one recording):
   windows fell in an event. SRD 4.1.2 (recall >= 70%) is not met on the
   KRAKEN hydrophone.
 
+- **Low-frequency check (2026-11-24; `lowfreq_check.py`,
+  `results/lowfreq_check.json`; no labels):** the model scales each window
+  to -25 dBFS over all frequencies, but its front end keeps only 50 Hz to
+  14 kHz, so energy below 50 Hz lowers the level of what the model sees.
+  Share of window power below 50 Hz (median): QiandaoEar22 0.0% (clips and
+  background), HearMyShip 1.8%, Balaton AS-1 90.8%, our lake 11-22 (AS-1,
+  handling chunks 21-33 left out) 95.6%. Almost all of it is below 20 Hz
+  (lake 95.3%; DC only 0.03%), so it is infrasound, not DC offset or
+  20-50 Hz. In-band level drop at the model: lake median 13.5 dB (p90
+  22.5 dB), Balaton 10.4 dB; training data about 0. The lake recordings
+  also carry 60 Hz hum (peak 26 dB over 55-65 Hz, median) that training
+  data does not (about 3 dB).
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
