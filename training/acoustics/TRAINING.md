@@ -890,6 +890,50 @@ craft balanced accuracy per pass (a pass = one recording):
   made small local sets worse. This is one site and may not carry over
   exactly, but it sizes the lake labelling.
 
+- **Single-vessel training check (2026-11-21; `stage2_cv.py single`,
+  `results/stage2_cv/single__*.json`):** does training stage 2 only on
+  clips with one vessel help it on one-vessel passes? QiandaoEar22 train +
+  val, the same 5 block-grouped folds and held-out windows for both training
+  sets; only the training rows differ (all clips, about 6,500 windows per
+  fold, vs single-vessel clips, about 950 windows from 21 to 24 passes).
+  Per pass balanced accuracy:
+
+| Features (LR) | Output | Trained on | All passes | Single-vessel passes (28) | Multiple-vessel |
+| --- | --- | --- | --- | --- | --- |
+| `pann_frozen+demon+lofar` | small craft | all clips | 0.601 | 0.682 (17 of 17 / 4 of 11) | 0.594 |
+| | | single only | 0.469 | 0.580 (12 of 17 / 5 of 11) | 0.450 |
+| | large craft | all clips | 0.749 | 0.570 | 0.805 |
+| | | single only | 0.502 | 0.596 | 0.517 |
+| `demon+lofar` | small craft | all clips | 0.662 | 0.535 | 0.680 |
+| | | single only | 0.436 | 0.505 | 0.420 |
+| | large craft | all clips | 0.795 | 0.508 | 0.880 |
+| | | single only | 0.440 | 0.521 | 0.442 |
+
+  Single-vessel-only training is worse on every pass count and no better on
+  single-vessel passes; per window it ranks single-vessel windows a little
+  better (ROC-AUC 0.598 vs 0.529 small, 0.703 vs 0.605 large, frozen PANN
+  set), but this does not reach the pass answers. Everything single-vessel
+  here rests on 28 passes, so the differences are within noise; the clear
+  result is that QiandaoEar22 has too few single-vessel passes to train on.
+  Packaged v1.1 (main) is already single-vessel (HearMyShip). Mixed-vessel
+  clips stay in training; field passes get a single/multiple tag so both
+  can be reported.
+
+- **Lake 11-22 labels and the first stage 1 measurement on AS-1 audio
+  (2026-11-23; `field_labels.py`, `field_eval.py`, `results/field/lake11-22/`):**
+  stretches reviewed by eye on 5-minute spectrogram pages against the
+  Hydrophone Field Log (`segments.csv`; rules agreed with the user: quiet
+  audio is no_vessel, a fresh log entry inside a quiet-looking stretch makes
+  it uncertain), turned into 3 s windows on the package's grid: 655 vessel
+  (32.8 min), 173 no_vessel (8.7 min), 189 uncertain, 286 excluded
+  (handling 23:18-23:32 UTC). Vessel windows by closest logged distance:
+  near 334, medium 181, far 18, no log entry 122. Every logged boat is small
+  craft. Stage 1 v1.1.0 as packaged: per window recall 0.238, false alarm
+  rate 0.035, BA 0.602, ROC-AUC 0.592, recall about the same near, medium
+  and far; 6 of 11 vessel stretches opened an event; 0.6% of no_vessel
+  windows fell in an event. SRD 4.1.2 (recall >= 70%) is not met on the
+  KRAKEN hydrophone.
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.

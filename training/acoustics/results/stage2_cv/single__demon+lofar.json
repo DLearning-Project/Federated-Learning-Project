@@ -1,0 +1,406 @@
+{
+  "made_at": "2026-11-21T17:36:39+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "adb766416e5d8f6cee12085081977410ad63b828",
+    "dirty": true
+  },
+  "features": "demon+lofar",
+  "feature_key": "c8b22133230e8fcb2aeb2847f47c5f4fd4a1dcf9ee1ae2aaefb789beeef27707",
+  "data": "qiandao",
+  "splits": [
+    "train",
+    "val"
+  ],
+  "folds": 5,
+  "seed": 20261117,
+  "threshold": 0.5,
+  "classifier": "StandardScaler + LogisticRegression(C=1.0, class_weight=balanced)",
+  "question": "does training only on single-vessel clips (one vessel per clip) beat training on all clips, judged on held-out single-vessel passes? Same folds and held-out windows for both.",
+  "small_craft": {
+    "label": "small",
+    "windows": 8189,
+    "passes": 287,
+    "single_vessel_passes": 28,
+    "train_sets": {
+      "all_clips": {
+        "scored_windows": 8189,
+        "per_window": {
+          "roc_auc": 0.6263889316858225,
+          "yes_recall": 0.7219096334185848,
+          "no_recall": 0.4810671256454389,
+          "balanced_accuracy": 0.6014883795320118
+        },
+        "per_window_single_vessel": {
+          "roc_auc": 0.4872704315886134,
+          "yes_recall": 0.7057851239669422,
+          "no_recall": 0.3663194444444444,
+          "balanced_accuracy": 0.5360522842056933
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 207,
+              "correct": 163
+            },
+            "no": {
+              "passes": 80,
+              "correct": 43
+            },
+            "balanced_accuracy": 0.662469806763285
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 17,
+              "correct": 12
+            },
+            "no": {
+              "passes": 11,
+              "correct": 4
+            },
+            "balanced_accuracy": 0.5347593582887701
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 190,
+              "correct": 151
+            },
+            "no": {
+              "passes": 69,
+              "correct": 39
+            },
+            "balanced_accuracy": 0.6799771167048054
+          }
+        },
+        "per_fold": [
+          {
+            "fold": 0,
+            "train_windows": 6640,
+            "train_passes": 228,
+            "train_yes_passes": 158,
+            "train_no_passes": 70,
+            "balanced_accuracy_per_pass": 0.5989795918367347
+          },
+          {
+            "fold": 1,
+            "train_windows": 6586,
+            "train_passes": 226,
+            "train_yes_passes": 165,
+            "train_no_passes": 61,
+            "balanced_accuracy_per_pass": 0.6390977443609023
+          },
+          {
+            "fold": 2,
+            "train_windows": 6496,
+            "train_passes": 226,
+            "train_yes_passes": 167,
+            "train_no_passes": 59,
+            "balanced_accuracy_per_pass": 0.7398809523809524
+          },
+          {
+            "fold": 3,
+            "train_windows": 6670,
+            "train_passes": 246,
+            "train_yes_passes": 178,
+            "train_no_passes": 68,
+            "balanced_accuracy_per_pass": 0.7614942528735633
+          },
+          {
+            "fold": 4,
+            "train_windows": 6364,
+            "train_passes": 222,
+            "train_yes_passes": 160,
+            "train_no_passes": 62,
+            "balanced_accuracy_per_pass": 0.5088652482269503
+          }
+        ]
+      },
+      "single_vessel_only": {
+        "scored_windows": 8189,
+        "per_window": {
+          "roc_auc": 0.4185313046119443,
+          "yes_recall": 0.7294117647058823,
+          "no_recall": 0.18545611015490535,
+          "balanced_accuracy": 0.45743393743039384
+        },
+        "per_window_single_vessel": {
+          "roc_auc": 0.5615444214876033,
+          "yes_recall": 0.6429752066115703,
+          "no_recall": 0.46875,
+          "balanced_accuracy": 0.5558626033057852
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 207,
+              "correct": 165
+            },
+            "no": {
+              "passes": 80,
+              "correct": 6
+            },
+            "balanced_accuracy": 0.43605072463768113
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 17,
+              "correct": 11
+            },
+            "no": {
+              "passes": 11,
+              "correct": 4
+            },
+            "balanced_accuracy": 0.5053475935828877
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 190,
+              "correct": 154
+            },
+            "no": {
+              "passes": 69,
+              "correct": 2
+            },
+            "balanced_accuracy": 0.41975591151792524
+          }
+        },
+        "per_fold": [
+          {
+            "fold": 0,
+            "train_windows": 937,
+            "train_passes": 24,
+            "train_yes_passes": 17,
+            "train_no_passes": 7,
+            "balanced_accuracy_per_pass": 0.539795918367347
+          },
+          {
+            "fold": 1,
+            "train_windows": 929,
+            "train_passes": 21,
+            "train_yes_passes": 15,
+            "train_no_passes": 6,
+            "balanced_accuracy_per_pass": 0.4692982456140351
+          },
+          {
+            "fold": 2,
+            "train_windows": 1007,
+            "train_passes": 22,
+            "train_yes_passes": 11,
+            "train_no_passes": 11,
+            "balanced_accuracy_per_pass": 0.35
+          },
+          {
+            "fold": 3,
+            "train_windows": 968,
+            "train_passes": 22,
+            "train_yes_passes": 12,
+            "train_no_passes": 10,
+            "balanced_accuracy_per_pass": 0.4626436781609195
+          },
+          {
+            "fold": 4,
+            "train_windows": 883,
+            "train_passes": 23,
+            "train_yes_passes": 13,
+            "train_no_passes": 10,
+            "balanced_accuracy_per_pass": 0.3682033096926714
+          }
+        ]
+      }
+    }
+  },
+  "large_craft": {
+    "label": "large",
+    "windows": 8090,
+    "passes": 293,
+    "single_vessel_passes": 28,
+    "train_sets": {
+      "all_clips": {
+        "scored_windows": 8090,
+        "per_window": {
+          "roc_auc": 0.8112376775271513,
+          "yes_recall": 0.7840601503759399,
+          "no_recall": 0.6576388888888889,
+          "balanced_accuracy": 0.7208495196324144
+        },
+        "per_window_single_vessel": {
+          "roc_auc": 0.6124368686868688,
+          "yes_recall": 0.6076388888888888,
+          "no_recall": 0.5487603305785124,
+          "balanced_accuracy": 0.5781996097337005
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 247,
+              "correct": 210
+            },
+            "no": {
+              "passes": 46,
+              "correct": 34
+            },
+            "balanced_accuracy": 0.7946664319662031
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 11,
+              "correct": 6
+            },
+            "no": {
+              "passes": 17,
+              "correct": 8
+            },
+            "balanced_accuracy": 0.5080213903743316
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 236,
+              "correct": 204
+            },
+            "no": {
+              "passes": 29,
+              "correct": 26
+            },
+            "balanced_accuracy": 0.880479251899474
+          }
+        },
+        "per_fold": [
+          {
+            "fold": 0,
+            "train_windows": 6402,
+            "train_passes": 239,
+            "train_yes_passes": 207,
+            "train_no_passes": 32,
+            "balanced_accuracy_per_pass": 0.9017857142857143
+          },
+          {
+            "fold": 1,
+            "train_windows": 6382,
+            "train_passes": 233,
+            "train_yes_passes": 195,
+            "train_no_passes": 38,
+            "balanced_accuracy_per_pass": 0.7596153846153846
+          },
+          {
+            "fold": 2,
+            "train_windows": 6517,
+            "train_passes": 234,
+            "train_yes_passes": 196,
+            "train_no_passes": 38,
+            "balanced_accuracy_per_pass": 0.9019607843137255
+          },
+          {
+            "fold": 3,
+            "train_windows": 6527,
+            "train_passes": 235,
+            "train_yes_passes": 199,
+            "train_no_passes": 36,
+            "balanced_accuracy_per_pass": 0.7375
+          },
+          {
+            "fold": 4,
+            "train_windows": 6532,
+            "train_passes": 231,
+            "train_yes_passes": 191,
+            "train_no_passes": 40,
+            "balanced_accuracy_per_pass": 0.5476190476190477
+          }
+        ]
+      },
+      "single_vessel_only": {
+        "scored_windows": 8090,
+        "per_window": {
+          "roc_auc": 0.40537306808688384,
+          "yes_recall": 0.3049624060150376,
+          "no_recall": 0.5909722222222222,
+          "balanced_accuracy": 0.4479673141186299
+        },
+        "per_window_single_vessel": {
+          "roc_auc": 0.6184587350780533,
+          "yes_recall": 0.5364583333333334,
+          "no_recall": 0.6297520661157024,
+          "balanced_accuracy": 0.5831051997245179
+        },
+        "per_pass": {
+          "all": {
+            "yes": {
+              "passes": 247,
+              "correct": 67
+            },
+            "no": {
+              "passes": 46,
+              "correct": 28
+            },
+            "balanced_accuracy": 0.439975356451329
+          },
+          "single_vessel": {
+            "yes": {
+              "passes": 11,
+              "correct": 5
+            },
+            "no": {
+              "passes": 17,
+              "correct": 10
+            },
+            "balanced_accuracy": 0.5213903743315508
+          },
+          "multiple_vessels": {
+            "yes": {
+              "passes": 236,
+              "correct": 62
+            },
+            "no": {
+              "passes": 29,
+              "correct": 18
+            },
+            "balanced_accuracy": 0.4417007597895968
+          }
+        },
+        "per_fold": [
+          {
+            "fold": 0,
+            "train_windows": 911,
+            "train_passes": 22,
+            "train_yes_passes": 7,
+            "train_no_passes": 15,
+            "balanced_accuracy_per_pass": 0.3982142857142857
+          },
+          {
+            "fold": 1,
+            "train_windows": 1002,
+            "train_passes": 23,
+            "train_yes_passes": 8,
+            "train_no_passes": 15,
+            "balanced_accuracy_per_pass": 0.4230769230769231
+          },
+          {
+            "fold": 2,
+            "train_windows": 1020,
+            "train_passes": 24,
+            "train_yes_passes": 10,
+            "train_no_passes": 14,
+            "balanced_accuracy_per_pass": 0.2622549019607843
+          },
+          {
+            "fold": 3,
+            "train_windows": 997,
+            "train_passes": 22,
+            "train_yes_passes": 10,
+            "train_no_passes": 12,
+            "balanced_accuracy_per_pass": 0.4854166666666666
+          },
+          {
+            "fold": 4,
+            "train_windows": 794,
+            "train_passes": 21,
+            "train_yes_passes": 9,
+            "train_no_passes": 12,
+            "balanced_accuracy_per_pass": 0.6488095238095238
+          }
+        ]
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe stage2_cv.py single demon+lofar --model lr"
+}

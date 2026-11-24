@@ -1,0 +1,43 @@
+{
+  "made_at": "2026-11-23T23:12:37+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "adb766416e5d8f6cee12085081977410ad63b828",
+    "dirty": true
+  },
+  "purpose": "Labelled 3-second windows for the KRAKEN lake test (Saguaro Lake, 2026-11-22).",
+  "audio": {
+    "run": "20261122T225734Z_nessie",
+    "chunks": 66,
+    "seconds": 3911.0,
+    "sample_rate_hz": 48000
+  },
+  "window_s": 3.0,
+  "edge_s": 1.5,
+  "windows": {
+    "vessel": 655,
+    "no_vessel": 173,
+    "uncertain": 189,
+    "excluded": 286
+  },
+  "minutes": {
+    "vessel": 32.8,
+    "no_vessel": 8.7,
+    "uncertain": 9.4,
+    "excluded": 14.3
+  },
+  "vessel_windows_by_closest_distance": {
+    "N": 334,
+    "M": 181,
+    "F": 18,
+    "": 122
+  },
+  "vessel_windows_without_log_coverage": 119,
+  "log_conflicts_inside_no_vessel": [],
+  "inputs": {
+    "segments": "results/field/lake11-22/segments.csv",
+    "fieldlog": "results/field/lake11-22/fieldlog.json"
+  },
+  "reproduce": ".venv/Scripts/python.exe field_labels.py"
+}

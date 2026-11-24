@@ -1,0 +1,1450 @@
+{
+ "source": "Hydrophone Field Log artifact https://claude.ai/artifact/5u8Qc8x67KM9sLWXMuT9x8, read 2026-11-23",
+ "sessions": [
+  {
+   "id": "mwsfpysweenrrw",
+   "place": "Lake saguaro",
+   "date": "2026-11-22",
+   "files": "Rec0001",
+   "gear": "As-1",
+   "sampleRate": "48000",
+   "bitDepth": "16",
+   "gain": "9:00",
+   "hydrophoneDepthM": "3",
+   "weather": "Calm, sunny",
+   "tzOffsetMin": -420
+  },
+  {
+   "id": "mwsh0p8ybxcdsz",
+   "place": "Lake saguaro 2",
+   "date": "2026-11-22",
+   "tzOffsetMin": -420
+  }
+ ],
+ "events": [
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "2026-11-22T22:59:52.646Z",
+   "id": "mwsftqx67efuwk",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "Circling back around, ",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T22:57:59.946Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T22:58:10.093Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T22:58:33.011Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T22:58:35.877Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T22:59:07.289Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T22:59:46.642Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "F",
+     "t": "2026-11-22T22:59:49.143Z",
+     "unit": "m",
+     "value": ""
+    }
+   ],
+   "updated": "2026-11-22T22:59:52.646Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:03:07.914Z",
+   "id": "mwsg0cjuhx6035",
+   "kind": "sync",
+   "label": "3 taps",
+   "notes": "",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:03:07.914Z",
+   "updated": "2026-11-22T23:03:07.914Z"
+  },
+  {
+   "closest": "2026-11-22T23:03:39.666Z",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg0obcaqusit",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:03:23.160Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:03:29.917Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:03:37.645Z",
+     "unit": "m",
+     "value": "30"
+    },
+    {
+     "d": "F",
+     "t": "2026-11-22T23:03:52.435Z",
+     "unit": "m",
+     "value": "132"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:04:12.127Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:04:23.110Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "F",
+     "t": "2026-11-22T23:04:39.944Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:05:20.630Z",
+     "unit": "m",
+     "value": ""
+    }
+   ],
+   "updated": "2026-11-22T23:05:20.630Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg39ofpbxspv",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "Sitting here next to us 40 m away",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:05:24.159Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:05:29.571Z",
+     "unit": "m",
+     "value": "35"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:05:38.506Z",
+     "unit": "m",
+     "value": "40"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:05:53.431Z",
+     "unit": "m",
+     "value": "50"
+    }
+   ],
+   "updated": "2026-11-22T23:05:59.805Z"
+  },
+  {
+   "closest": "2026-11-22T23:07:27.628Z",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg4niwouo8xe",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "2 boats",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:06:28.760Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:06:33.681Z",
+     "unit": "m",
+     "value": "60"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:06:42.490Z",
+     "unit": "m",
+     "value": "47"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:06:45.742Z",
+     "unit": "m",
+     "value": "40"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:06:58.240Z",
+     "unit": "m",
+     "value": "45"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:07:07.646Z",
+     "unit": "m",
+     "value": "50"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:07:20.169Z",
+     "unit": "m",
+     "value": "50"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:07:28.678Z",
+     "unit": "m",
+     "value": "45"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:07:32.994Z",
+     "unit": "m",
+     "value": "45"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:07:43.433Z",
+     "unit": "m",
+     "value": "80"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:07:51.796Z",
+     "unit": "m",
+     "value": "130"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:07:59.314Z",
+     "unit": "m",
+     "value": "150"
+    }
+   ],
+   "updated": "2026-11-22T23:08:07.613Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg6rswk06wed",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "1",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:08:07.616Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:08:34.158Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:08:37.711Z",
+     "unit": "m",
+     "value": "85"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:08:47.214Z",
+     "unit": "m",
+     "value": "70"
+    }
+   ],
+   "updated": "2026-11-22T23:08:51.422Z"
+  },
+  {
+   "closest": "2026-11-22T23:09:00.561Z",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg7qe03ah7ss",
+   "kind": "vessel",
+   "label": "Pontoon boat",
+   "notes": "",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:08:52.440Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:08:56.598Z",
+     "unit": "m",
+     "value": "30"
+    }
+   ],
+   "updated": "2026-11-22T23:09:11.703Z"
+  },
+  {
+   "closest": "2026-11-22T23:09:20.845Z",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg88g7wp73et",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:09:15.847Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:09:20.246Z",
+     "unit": "m",
+     "value": "30"
+    }
+   ],
+   "updated": "2026-11-22T23:09:26.151Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg8gehnjy2xg",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "5 boats nearby ",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:09:26.153Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:09:35.314Z",
+     "unit": "m",
+     "value": "50"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:09:48.282Z",
+     "unit": "m",
+     "value": "57"
+    }
+   ],
+   "updated": "2026-11-22T23:10:08.926Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsg9fu3ch4n53",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "Doing circles arubd us and the bout ",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:10:12.075Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:10:15.236Z",
+     "unit": "m",
+     "value": "75"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:10:23.239Z",
+     "unit": "m",
+     "value": "85"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:11:12.537Z",
+     "unit": "m",
+     "value": "80"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:11:26.854Z",
+     "unit": "m",
+     "value": "75"
+    }
+   ],
+   "updated": "2026-11-22T23:11:40.262Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsgbdiwwf4qt3",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "Quiet engine not moving a lot we are within the buoy area. Boat still next to us at 4:13. ",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:11:42.392Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:11:47.722Z",
+     "unit": "m",
+     "value": "20"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:12:09.923Z",
+     "unit": "m",
+     "value": "30"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:13:04.964Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:13:51.221Z",
+     "unit": "m",
+     "value": "40"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:14:43.626Z",
+     "unit": "m",
+     "value": "40"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:15:39.880Z",
+     "unit": "m",
+     "value": "40"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:16:18.163Z",
+     "unit": "m",
+     "value": "40"
+    }
+   ],
+   "updated": "2026-11-22T23:16:27.015Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsgg8nslt93iu",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "Coming into dock slowly. Engine off at 60 m ",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:15:29.368Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:15:32.130Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:15:49.794Z",
+     "unit": "m",
+     "value": "238"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:16:03.714Z",
+     "unit": "m",
+     "value": "200"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:16:07.713Z",
+     "unit": "m",
+     "value": "185"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:16:27.979Z",
+     "unit": "m",
+     "value": "140"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:16:44.576Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:16:55.479Z",
+     "unit": "m",
+     "value": "85"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:17:03.327Z",
+     "unit": "m",
+     "value": "75"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:17:11.888Z",
+     "unit": "m",
+     "value": "60"
+    }
+   ],
+   "updated": "2026-11-22T23:17:35.970Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:17:59.401Z",
+   "id": "mwsgjgfd1zncdl",
+   "kind": "sync",
+   "label": "3 taps",
+   "notes": "",
+   "session": "mwsfpysweenrrw",
+   "start": "2026-11-22T23:17:59.401Z",
+   "updated": "2026-11-22T23:17:59.401Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:32:19.834Z",
+   "id": "mwsh1qz5p34vpl",
+   "kind": "noise",
+   "label": "Animals / birds",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:32:12.881Z",
+   "updated": "2026-11-22T23:32:19.834Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:32:29.553Z",
+   "id": "mwsh23u9f5ot9o",
+   "kind": "sync",
+   "label": "3 taps",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:32:29.553Z",
+   "updated": "2026-11-22T23:32:29.553Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsh2a4tlbghxe",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "Waves a lot",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:32:37.713Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:32:46.037Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "F",
+     "t": "2026-11-22T23:32:48.420Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:33:08.297Z",
+     "unit": "m",
+     "value": "70"
+    }
+   ],
+   "updated": "2026-11-22T23:33:21.094Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:36:09.052Z",
+   "id": "mwsh2ppnb8sym5",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:32:57.899Z",
+   "updated": "2026-11-22T23:36:09.052Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "2026-11-22T23:36:12.337Z",
+   "id": "mwsh2s8ba93ky4",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:33:01.163Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:33:22.281Z",
+     "unit": "m",
+     "value": ""
+    }
+   ],
+   "updated": "2026-11-22T23:36:12.337Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsh3bj3gsy70d",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "Coming at us fast , slowing down, engine really low at 104",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:33:26.175Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:33:33.912Z",
+     "unit": "m",
+     "value": "200"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:33:40.407Z",
+     "unit": "m",
+     "value": "150"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:33:44.655Z",
+     "unit": "m",
+     "value": "135"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:33:50.804Z",
+     "unit": "m",
+     "value": "125"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:33:55.906Z",
+     "unit": "m",
+     "value": "110"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:34:01.339Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:34:10.874Z",
+     "unit": "m",
+     "value": "95"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:34:21.135Z",
+     "unit": "m",
+     "value": "95"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:34:28.464Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:34:42.660Z",
+     "unit": "m",
+     "value": "104"
+    }
+   ],
+   "updated": "2026-11-22T23:35:01.245Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:37:24.797Z",
+   "id": "mwsh5n6mb99pr6",
+   "kind": "quiet",
+   "label": "",
+   "notes": "Not accurate ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:35:14.590Z",
+   "updated": "2026-11-22T23:40:12.835Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:35:58.786Z",
+   "id": "mwsh64cpa3a7fk",
+   "kind": "noise",
+   "label": "Waves",
+   "notes": "Chill waves ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:35:36.841Z",
+   "updated": "2026-11-22T23:35:58.786Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "2026-11-22T23:37:19.632Z",
+   "id": "mwsh7yz1sl6h8l",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:37:03.181Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:37:06.993Z",
+     "unit": "m",
+     "value": "40"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:37:16.137Z",
+     "unit": "m",
+     "value": "100"
+    }
+   ],
+   "updated": "2026-11-22T23:37:19.632Z"
+  },
+  {
+   "closest": "",
+   "distance": "M",
+   "end": "2026-11-22T23:39:14.042Z",
+   "id": "mwsh99n6k5q4xr",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:38:03.666Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:38:10.969Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:38:27.979Z",
+     "unit": "m",
+     "value": "150"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:38:37.658Z",
+     "unit": "m",
+     "value": "145"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:38:51.257Z",
+     "unit": "m",
+     "value": "150"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:39:04.725Z",
+     "unit": "m",
+     "value": "167"
+    }
+   ],
+   "updated": "2026-11-22T23:39:14.042Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:40:37.386Z",
+   "id": "mwshbhc1h0y636",
+   "kind": "quiet",
+   "label": "",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:39:46.945Z",
+   "updated": "2026-11-22T23:40:37.386Z"
+  },
+  {
+   "closest": "",
+   "distance": "M",
+   "end": "",
+   "id": "mwshcluhafawn1",
+   "kind": "vessel",
+   "label": "Runabout / bowrider",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:40:39.449Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:40:55.524Z",
+     "unit": "m",
+     "value": "240"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:42:06.861Z",
+     "unit": "m",
+     "value": "326"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:42:13.850Z",
+     "unit": "m",
+     "value": "335"
+    }
+   ],
+   "updated": "2026-11-22T23:42:16.340Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:40:40.686Z",
+   "id": "mwshcmsufovdou",
+   "kind": "sync",
+   "label": "3 taps",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:40:40.686Z",
+   "updated": "2026-11-22T23:40:40.686Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:41:20.355Z",
+   "id": "mwshd26ow074cb",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:41:00.624Z",
+   "updated": "2026-11-22T23:41:20.355Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:41:19.170Z",
+   "id": "mwshd2u7gd54d0",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "Fast at us ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:41:01.471Z",
+   "updated": "2026-11-22T23:41:19.170Z"
+  },
+  {
+   "closest": "",
+   "distance": "M",
+   "end": "2026-11-22T23:41:41.873Z",
+   "id": "mwshdjlarjiq8h",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "Driving away from us ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:41:23.182Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:41:32.369Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "F",
+     "t": "2026-11-22T23:41:35.087Z",
+     "unit": "m",
+     "value": ""
+    }
+   ],
+   "updated": "2026-11-22T23:41:41.873Z"
+  },
+  {
+   "closest": "2026-11-22T23:42:44.960Z",
+   "distance": "N",
+   "end": "2026-11-22T23:44:18.968Z",
+   "id": "mwshf3cacwc61g",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "Going back and forth around us, ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:42:35.434Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:42:40.342Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:42:43.593Z",
+     "unit": "m",
+     "value": "60"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:42:52.304Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:43:02.352Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:43:10.438Z",
+     "unit": "m",
+     "value": "60"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:43:20.198Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:43:41.653Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:43:51.872Z",
+     "unit": "m",
+     "value": ""
+    }
+   ],
+   "updated": "2026-11-22T23:44:18.968Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:46:08.600Z",
+   "id": "mwshimgq3yhq3v",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "We were opening the box at this time to look for tri pod ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:45:20.186Z",
+   "updated": "2026-11-22T23:46:08.600Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "2026-11-22T23:47:40.029Z",
+   "id": "mwshjty39i9a0u",
+   "kind": "vessel",
+   "label": "Jet ski (PWC)",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:46:16.539Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:46:35.340Z",
+     "unit": "m",
+     "value": "60"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:46:38.838Z",
+     "unit": "m",
+     "value": "20"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:46:44.619Z",
+     "unit": "m",
+     "value": "114"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:46:58.090Z",
+     "unit": "m",
+     "value": "130"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:47:04.144Z",
+     "unit": "m",
+     "value": "143"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:47:11.576Z",
+     "unit": "m",
+     "value": "160"
+    }
+   ],
+   "updated": "2026-11-22T23:47:40.029Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:47:50.261Z",
+   "id": "mwshlp4qkj1iky",
+   "kind": "quiet",
+   "label": "",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:47:43.610Z",
+   "updated": "2026-11-22T23:47:50.261Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:49:15.171Z",
+   "id": "mwshnflrhve7do",
+   "kind": "quiet",
+   "label": "",
+   "notes": "Jet ski is zooming sr",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:49:04.575Z",
+   "updated": "2026-11-22T23:49:15.171Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:50:09.332Z",
+   "id": "mwsholcqe7c8zf",
+   "kind": "quiet",
+   "label": "",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:49:58.682Z",
+   "updated": "2026-11-22T23:50:09.332Z"
+  },
+  {
+   "closest": "",
+   "distance": "M",
+   "end": "2026-11-22T23:51:36.021Z",
+   "id": "mwshourng76ge8",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "Slowly moving ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:50:10.883Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:50:20.114Z",
+     "unit": "m",
+     "value": "95"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:50:33.911Z",
+     "unit": "m",
+     "value": ""
+    }
+   ],
+   "updated": "2026-11-22T23:51:36.021Z"
+  },
+  {
+   "closest": "",
+   "distance": "M",
+   "end": "2026-11-22T23:51:34.672Z",
+   "id": "mwshpgwsa7uxdm",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:50:39.580Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:50:49.169Z",
+     "unit": "m",
+     "value": "280"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:50:52.507Z",
+     "unit": "m",
+     "value": "270"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:51:00.600Z",
+     "unit": "m",
+     "value": "280"
+    }
+   ],
+   "updated": "2026-11-22T23:51:34.672Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:54:29.100Z",
+   "id": "mwshqrdjjfk04s",
+   "kind": "quiet",
+   "label": "",
+   "notes": "I can hear a jet ski lightly in the back tho but it’s far away. Jet ski coming back closer",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:51:39.799Z",
+   "updated": "2026-11-22T23:54:29.100Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "2026-11-22T23:59:58.227Z",
+   "id": "mwshuf5iul7npv",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:54:30.582Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:54:37.932Z",
+     "unit": "m",
+     "value": "272"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:54:41.258Z",
+     "unit": "m",
+     "value": "222"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:54:46.539Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:54:52.619Z",
+     "unit": "m",
+     "value": "98"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:54:56.431Z",
+     "unit": "m",
+     "value": "69"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:55:21.475Z",
+     "unit": "m",
+     "value": "56"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:55:51.183Z",
+     "unit": "m",
+     "value": "80"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:55:56.446Z",
+     "unit": "m",
+     "value": "70"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:56:07.056Z",
+     "unit": "m",
+     "value": "110"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:56:12.112Z",
+     "unit": "m",
+     "value": "180"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:56:21.528Z",
+     "unit": "m",
+     "value": "216"
+    }
+   ],
+   "updated": "2026-11-22T23:59:58.227Z"
+  },
+  {
+   "closest": "2026-11-22T23:55:09.802Z",
+   "distance": "N",
+   "end": "2026-11-22T23:56:37.593Z",
+   "id": "mwshv2gjpg77ul",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:55:00.787Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-22T23:55:05.858Z",
+     "unit": "m",
+     "value": "64"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:55:10.569Z",
+     "unit": "m",
+     "value": "33"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:55:14.436Z",
+     "unit": "m",
+     "value": "50"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:55:26.549Z",
+     "unit": "m",
+     "value": "114"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:55:32.699Z",
+     "unit": "m",
+     "value": "38"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:55:42.271Z",
+     "unit": "m",
+     "value": "50"
+    }
+   ],
+   "updated": "2026-11-22T23:56:37.593Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:55:31.695Z",
+   "id": "mwshvqb3rlh248",
+   "kind": "sync",
+   "label": "3 taps",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:55:31.695Z",
+   "updated": "2026-11-22T23:55:31.695Z"
+  },
+  {
+   "closest": "2026-11-22T23:58:54.450Z",
+   "distance": "N",
+   "end": "2026-11-22T23:59:57.107Z",
+   "id": "mwshy8ug06ho1u",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:57:29.032Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-22T23:57:33.856Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:57:37.506Z",
+     "unit": "m",
+     "value": "155"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:57:48.770Z",
+     "unit": "m",
+     "value": "125"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-22T23:57:51.302Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:57:58.908Z",
+     "unit": "m",
+     "value": "60"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:58:12.583Z",
+     "unit": "m",
+     "value": "58"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:58:23.349Z",
+     "unit": "m",
+     "value": "40"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:58:31.911Z",
+     "unit": "m",
+     "value": ""
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:58:51.220Z",
+     "unit": "m",
+     "value": "25"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-22T23:59:22.612Z",
+     "unit": "m",
+     "value": "25"
+    }
+   ],
+   "updated": "2026-11-22T23:59:57.107Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-22T23:59:41.831Z",
+   "id": "mwsi09s9lk9ya3",
+   "kind": "noise",
+   "label": "Animals / birds",
+   "notes": "Ducks whakxing  ",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-22T23:59:03.561Z",
+   "updated": "2026-11-22T23:59:41.831Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsi1ok0ww8uav",
+   "kind": "vessel",
+   "label": "Ski / wake boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-23T00:00:09.360Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-23T00:00:30.476Z",
+     "unit": "m",
+     "value": "83"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-23T00:00:40.115Z",
+     "unit": "m",
+     "value": "66"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-23T00:00:51.746Z",
+     "unit": "m",
+     "value": "50"
+    }
+   ],
+   "updated": "2026-11-23T00:00:59.106Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "",
+   "id": "mwsi1tdk77tcck",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-23T00:00:15.608Z",
+   "track": [
+    {
+     "d": "M",
+     "t": "2026-11-23T00:00:34.061Z",
+     "unit": "m",
+     "value": "100"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-23T00:00:44.864Z",
+     "unit": "m",
+     "value": "78"
+    },
+    {
+     "d": "M",
+     "t": "2026-11-23T00:00:59.108Z",
+     "unit": "m",
+     "value": "60"
+    }
+   ],
+   "updated": "2026-11-23T00:01:05.083Z"
+  },
+  {
+   "closest": "",
+   "distance": "N",
+   "end": "2026-11-23T00:02:12.356Z",
+   "id": "mwsi2wr342ddfv",
+   "kind": "vessel",
+   "label": "Bass / fishing boat",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-23T00:01:06.639Z",
+   "track": [
+    {
+     "d": "N",
+     "t": "2026-11-23T00:01:12.531Z",
+     "unit": "m",
+     "value": "25"
+    },
+    {
+     "d": "N",
+     "t": "2026-11-23T00:01:42.685Z",
+     "unit": "m",
+     "value": "33"
+    }
+   ],
+   "updated": "2026-11-23T00:02:12.356Z"
+  },
+  {
+   "closest": "",
+   "distance": "",
+   "end": "2026-11-23T00:02:15.052Z",
+   "id": "mwsi3im99zbn5d",
+   "kind": "noise",
+   "label": "Animals / birds",
+   "notes": "",
+   "session": "mwsh0p8ybxcdsz",
+   "start": "2026-11-23T00:01:34.977Z",
+   "updated": "2026-11-23T00:02:15.052Z"
+  }
+ ]
+}

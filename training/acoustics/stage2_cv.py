@@ -305,6 +305,64 @@ def cross_validate(X: np.ndarray, t: pd.DataFrame, label: str, n_folds: int = N_
             "per_fold": per_fold, "oof_probability": p}
 
 
+def cross_validate_train_subsets(X: np.ndarray, t: pd.DataFrame, label: str, subsets: dict, n_folds: int = N_FOLDS,
+                                 seed: int = SEED, make_model=classifier) -> dict:
+    """Paired comparison of training sets: the same block-grouped folds and held-out windows for every
+    subset; only the training rows differ. subsets: name -> boolean column of t (True = may train on).
+    A fold whose training rows lack a class is skipped for that subset (recorded)."""
+    keep = (t[label] >= 0).to_numpy()
+    X, t = np.asarray(X)[keep], t[keep].reset_index(drop=True)
+    folds = make_folds(t, n_folds, seed, label)
+    out = {}
+    for name, col in subsets.items():
+        allowed = t[col].to_numpy()
+        p = np.full(len(t), np.nan)
+        per_fold = []
+        for k, (tr, te) in enumerate(folds):
+            rows = tr[allowed[tr]]
+            y = t.loc[rows, label].to_numpy()
+            info = {"fold": k, "train_windows": int(len(rows)), "train_passes": int(t.loc[rows, "pass_id"].nunique()),
+                    "train_yes_passes": int(t.loc[rows][t.loc[rows, label] == 1]["pass_id"].nunique()),
+                    "train_no_passes": int(t.loc[rows][t.loc[rows, label] == 0]["pass_id"].nunique())}
+            if len(np.unique(y)) < 2:
+                info["skipped"] = "training rows hold one class only"
+            else:
+                p[te] = make_model().fit(X[rows], y).predict_proba(X[te])[:, 1]
+                info["balanced_accuracy_per_pass"] = pass_metrics(t.loc[te], p[te], label)["all"]["balanced_accuracy"]
+            per_fold.append(info)
+        scored = ~np.isnan(p)
+        ts = t[scored]
+        out[name] = {"scored_windows": int(scored.sum()),
+                     "per_window": _window_metrics(ts[label].to_numpy(), p[scored]),
+                     "per_window_single_vessel": _window_metrics(ts.loc[ts["single"], label].to_numpy(),
+                                                                 p[scored][ts["single"].to_numpy()]),
+                     "per_pass": pass_metrics(ts, p[scored], label), "per_fold": per_fold}
+    return {"label": label, "windows": int(len(t)), "passes": int(t["pass_id"].nunique()),
+            "single_vessel_passes": int(t.loc[t["single"], "pass_id"].nunique()), "train_sets": out}
+
+
+def run_single(name: str, model: str = "lr") -> Path:
+    """QiandaoEar22 train+val: train on all clips vs on single-vessel clips only, same held-out blocks."""
+    import runs
+    code_git = runs.envinfo.git_info(HERE)
+    loader, splits = DATASETS["qiandao"]
+    t, views = loader()
+    X, key = features(name, t, views, splits)
+    t = t.assign(all_clips=True)
+    subsets = {"all_clips": "all_clips", "single_vessel_only": "single"}
+    res = {o: cross_validate_train_subsets(X, t, o, subsets, make_model=MODELS[model]) for o in ("small", "large")}
+    tag = f"single__{name}" + ("" if model == "lr" else f"__{model}")
+    out = {"made_at": runs.now_iso(), "code_git": code_git, "features": name, "feature_key": key, "data": "qiandao",
+           "splits": list(splits), "folds": N_FOLDS, "seed": SEED, "threshold": THRESHOLD,
+           "classifier": MODEL_TEXT[model],
+           "question": "does training only on single-vessel clips (one vessel per clip) beat training on all clips, "
+                       "judged on held-out single-vessel passes? Same folds and held-out windows for both.",
+           "small_craft": res["small"], "large_craft": res["large"],
+           "reproduce": f".venv/Scripts/python.exe stage2_cv.py single {name} --model {model}"}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    return runs.save_json(OUT_DIR / f"{tag}.json", out)
+
+
 # --- data and features ------------------------------------------------------------------------
 
 def load_table(splits=("train", "val")) -> tuple[pd.DataFrame, list]:
@@ -492,7 +550,25 @@ def main() -> int:
     co = sub.add_parser("combined", help="one classifier on QiandaoEar22 + HearMyShip, results per site")
     co.add_argument("features")
     co.add_argument("--per-site-norm", action="store_true")
+    si = sub.add_parser("single", help="QiandaoEar22: train on all clips vs single-vessel clips only")
+    si.add_argument("features")
+    si.add_argument("--model", default="lr", choices=sorted(MODELS))
     args = ap.parse_args()
+    if args.cmd == "single":
+        path = run_single(args.features, args.model)
+        d = json.loads(path.read_text(encoding="utf-8"))
+        for o in ("small_craft", "large_craft"):
+            for name, r in d[o]["train_sets"].items():
+                pp = r["per_pass"]
+                fmt = lambda v: "n/a" if v is None else f"{v:.3f}"
+                sv = pp["single_vessel"]
+                print(f"{o:12s} {name:19s} pass BA all {fmt(pp['all']['balanced_accuracy'])}  "
+                      f"single {fmt(sv['balanced_accuracy'])} (yes {sv['yes']['correct']}/{sv['yes']['passes']}, "
+                      f"no {sv['no']['correct']}/{sv['no']['passes']})  multiple "
+                      f"{fmt(pp['multiple_vessels']['balanced_accuracy'])}  "
+                      f"window AUC single {fmt(r['per_window_single_vessel']['roc_auc'])}")
+        print(path)
+        return 0
     if args.cmd == "combined":
         path = run_combined(args.features, args.per_site_norm)
         d = json.loads(path.read_text(encoding="utf-8"))

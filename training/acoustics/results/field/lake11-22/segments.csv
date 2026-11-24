@@ -1,0 +1,36 @@
+start_local,end_local,label,basis
+# Reviewed by eye on the 5-minute spectrogram pages (data/field/lake11-22/review_spectrograms/), 2026-11-23.
+# Times are 2026-11-22, local UTC-7. label: vessel | no_vessel | uncertain | excluded.
+# Rules agreed with the user: quiet audio is no_vessel; where the log has a fresh vessel entry inside a quiet-looking
+# stretch the two disagree and it is uncertain (left out of scoring); the observer was in a canoe (no own engine).
+15:57:35,15:57:58,uncertain,level raised before the first log entry
+15:57:58,15:59:40,vessel,bass boat pass with interference stripes
+15:59:40,15:59:58,uncertain,fade-out and a single burst
+15:59:58,16:02:45,no_vessel,noise floor; not logged as quiet
+16:02:45,16:03:23,uncertain,level rising before the logged jet ski
+16:03:23,16:09:50,vessel,jet ski and bass boats; loud pass to 16:08:53
+16:09:50,16:10:02,uncertain,short dip between passes
+16:10:02,16:16:57,vessel,boats circling and a slow bass boat; engine stop at 16:15:55
+16:16:57,16:18:00,uncertain,ski boat docking with engine off; impulsive sounds
+16:18:00,16:32:15,excluded,hydrophone handling and redeploy (team note: 23:18-23:32:13 UTC)
+16:32:15,16:34:22,vessel,jet skis and ski boat
+16:34:25,16:34:45,uncertain,audio at floor but log tracks a ski boat at 100-104 m with 'engine really low'
+16:34:45,16:36:25,no_vessel,noise floor (log quiet 16:35:14 'not accurate'; jet ski end times logged late); waves 16:35:36-58
+16:36:25,16:37:00,uncertain,jet ski approaching
+16:37:00,16:39:22,vessel,jet ski and bass boat
+16:39:22,16:40:36,no_vessel,noise floor; logged quiet 16:39:46-16:40:37 (runabout logged 16:40:39)
+16:40:36,16:40:40,uncertain,runabout logged as the quiet stretch ends
+16:40:40,16:44:20,vessel,loud jet ski pass and runabout
+16:44:20,16:45:00,uncertain,residual raised level
+16:45:00,16:45:33,vessel,ski boat pass (Doppler harmonics)
+16:45:35,16:46:08,no_vessel,noise floor; log ski boat end time late ('opening the box')
+16:46:08,16:46:50,vessel,jet ski
+16:46:50,16:47:40,uncertain,audio near floor but log tracks a jet ski at 130-160 m
+16:47:40,16:48:28,no_vessel,noise floor; logged quiet 16:47:43-50
+16:48:28,16:51:27,vessel,raised with stripes (logged quiet 16:49:04 and 16:49:58 disagree with audio)
+16:51:27,16:53:40,no_vessel,noise floor; logged quiet with a far jet ski not visible
+16:53:40,16:54:00,uncertain,ski boat approaching
+16:54:00,16:59:50,vessel,ski boats and bass boat passes
+16:59:50,17:00:55,uncertain,audio near floor but log tracks boats at about 83 m
+17:00:55,17:01:30,vessel,bass boat
+17:01:30,17:02:47,uncertain,ducks and a logged bass boat mixed

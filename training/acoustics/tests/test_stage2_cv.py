@@ -142,3 +142,25 @@ def test_combined_cv_reports_each_site_and_keeps_groups_apart():
     assert out["per_site"]["a"]["per_pass"]["all"]["balanced_accuracy"] > 0.9
     assert out["per_site"]["b"]["per_pass"]["all"]["balanced_accuracy"] > 0.9
     assert out["passes"] == a["pass_id"].nunique() + b["pass_id"].nunique()
+
+
+def test_train_subsets_share_held_out_windows_and_only_train_rows_differ():
+    t = table()
+    t["all_clips"] = True
+    X = np.c_[t["small"] + 0.3 * t["noise"]]
+    out = stage2_cv.cross_validate_train_subsets(X, t, "small", {"all": "all_clips", "single": "single"},
+                                                 n_folds=5, seed=0)
+    a, s = out["train_sets"]["all"], out["train_sets"]["single"]
+    assert a["scored_windows"] == s["scored_windows"] == len(t)
+    for fa, fs in zip(a["per_fold"], s["per_fold"]):
+        assert fs["train_windows"] < fa["train_windows"]
+        assert fs["train_passes"] * 2 == fa["train_passes"]   # one of each group's two passes is single
+    assert s["per_pass"]["single_vessel"]["balanced_accuracy"] == pytest.approx(1.0)
+
+
+def test_train_subset_with_one_class_skips_the_fold():
+    t = table()
+    t["only_yes"] = t["small"] == 1
+    out = stage2_cv.cross_validate_train_subsets(np.c_[t["noise"]], t, "small", {"yes": "only_yes"}, n_folds=5, seed=0)
+    r = out["train_sets"]["yes"]
+    assert r["scored_windows"] == 0 and all("skipped" in f for f in r["per_fold"])

@@ -4,7 +4,7 @@
 
 Each page covers 10 minutes as ten 60 s rows (time in mm:ss from the file start), 20 Hz to 16 kHz on a
 log axis, after resampling to 32 kHz as the models do. No model scores are drawn, so labels made from
-these pages stay independent of the models. Fill data/balaton/labels.csv (file, start_s, end_s, what).
+these pages stay independent of the models. Fill data/balaton/labels.csv (file, start_s, end_s, what, vessels, notes).
 """
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def main() -> int:
             print(path.name, flush=True)
     labels = DATA / "labels.csv"
     if not labels.exists():
-        labels.write_text("file,start_s,end_s,what,notes\n", encoding="utf-8")
+        labels.write_text("file,start_s,end_s,what,vessels,notes\n", encoding="utf-8")
     print(f"label sheet: {labels}")
     return 0
 

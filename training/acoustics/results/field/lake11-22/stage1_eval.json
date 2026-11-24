@@ -1,0 +1,369 @@
+{
+  "made_at": "2026-11-24T15:15:21+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "adb766416e5d8f6cee12085081977410ad63b828",
+    "dirty": true
+  },
+  "purpose": "Stage 1 (kraken_package/stage1-v1.1.0) on the labelled Saguaro Lake run, 2026-11-22: first measurement on AS-1 audio.",
+  "package": {
+    "stage1": "stage1-v1.1.0",
+    "threshold": 0.938748836517334,
+    "alert_rule": "4 of 5",
+    "close_rule": "m=4 below t_off"
+  },
+  "recording": {
+    "run": "20261122T225734Z_nessie",
+    "first_sample_utc": "2026-11-22T22:57:34.980000Z",
+    "seconds": 3911.0,
+    "windows": 1303,
+    "windows_above": 184,
+    "events": 11
+  },
+  "labels": "results/field/lake11-22/windows.csv (from segments.csv; see field_labels.py)",
+  "per_window": {
+    "threshold": 0.938748836517334,
+    "recall": 0.2381679389312977,
+    "false_positive_rate": 0.03468208092485549,
+    "balanced_accuracy": 0.601742929003221,
+    "roc_auc": 0.5919957640206504,
+    "windows": {
+      "vessel": 655,
+      "no_vessel": 173
+    }
+  },
+  "recall_by_closest_logged_distance": {
+    "near <100 m": {
+      "windows": 334,
+      "recall": 0.23652694610778444,
+      "share_in_event": 0.2155688622754491,
+      "median_score": 0.8635673525
+    },
+    "medium 100-500 m": {
+      "windows": 181,
+      "recall": 0.23204419889502761,
+      "share_in_event": 0.2541436464088398,
+      "median_score": 0.890816569
+    },
+    "far >500 m": {
+      "windows": 18,
+      "recall": 0.2222222222222222,
+      "share_in_event": 0.1111111111111111,
+      "median_score": 0.7399204075000001
+    },
+    "no logged vessel": {
+      "windows": 122,
+      "recall": 0.2540983606557377,
+      "share_in_event": 0.26229508196721313,
+      "median_score": 0.8802974225
+    }
+  },
+  "time_in_event": {
+    "vessel_windows_in_event": 0.23206106870229007,
+    "no_vessel_windows_in_event": 0.005780346820809248,
+    "excluded_windows_in_event": 0.017482517482517484
+  },
+  "per_vessel_stretch": {
+    "detected": 6,
+    "stretches": 11,
+    "list": [
+      {
+        "start_local": "15:57:58",
+        "end_local": "15:59:40",
+        "basis": "bass boat pass with interference stripes",
+        "windows": 33,
+        "detected": false,
+        "share_in_event": 0.0,
+        "first_event_window_after_s": null
+      },
+      {
+        "start_local": "16:03:23",
+        "end_local": "16:09:50",
+        "basis": "jet ski and bass boats; loud pass to 16:08:53",
+        "windows": 128,
+        "detected": true,
+        "share_in_event": 0.09375,
+        "first_event_window_after_s": 278.98
+      },
+      {
+        "start_local": "16:10:02",
+        "end_local": "16:16:57",
+        "basis": "boats circling and a slow bass boat; engine stop at 16:15:55",
+        "windows": 137,
+        "detected": true,
+        "share_in_event": 0.20437956204379562,
+        "first_event_window_after_s": 83.98
+      },
+      {
+        "start_local": "16:32:15",
+        "end_local": "16:34:22",
+        "basis": "jet skis and ski boat",
+        "windows": 41,
+        "detected": true,
+        "share_in_event": 0.926829268292683,
+        "first_event_window_after_s": 1.98
+      },
+      {
+        "start_local": "16:37:00",
+        "end_local": "16:39:22",
+        "basis": "jet ski and bass boat",
+        "windows": 46,
+        "detected": false,
+        "share_in_event": 0.0,
+        "first_event_window_after_s": null
+      },
+      {
+        "start_local": "16:40:40",
+        "end_local": "16:44:20",
+        "basis": "loud jet ski pass and runabout",
+        "windows": 73,
+        "detected": true,
+        "share_in_event": 0.3424657534246575,
+        "first_event_window_after_s": 63.98
+      },
+      {
+        "start_local": "16:45:00",
+        "end_local": "16:45:33",
+        "basis": "ski boat pass (Doppler harmonics)",
+        "windows": 10,
+        "detected": true,
+        "share_in_event": 0.8,
+        "first_event_window_after_s": 7.98
+      },
+      {
+        "start_local": "16:46:08",
+        "end_local": "16:46:50",
+        "basis": "jet ski",
+        "windows": 13,
+        "detected": false,
+        "share_in_event": 0.0,
+        "first_event_window_after_s": null
+      },
+      {
+        "start_local": "16:48:28",
+        "end_local": "16:51:27",
+        "basis": "raised with stripes (logged quiet 16:49:04 and 16:49:58 disagree with audio)",
+        "windows": 59,
+        "detected": false,
+        "share_in_event": 0.0,
+        "first_event_window_after_s": null
+      },
+      {
+        "start_local": "16:54:00",
+        "end_local": "16:59:50",
+        "basis": "ski boats and bass boat passes",
+        "windows": 116,
+        "detected": true,
+        "share_in_event": 0.3620689655172414,
+        "first_event_window_after_s": 1.98
+      },
+      {
+        "start_local": "17:00:55",
+        "end_local": "17:01:30",
+        "basis": "bass boat",
+        "windows": 11,
+        "detected": false,
+        "share_in_event": 0.0,
+        "first_event_window_after_s": null
+      }
+    ]
+  },
+  "events": {
+    "count": 11,
+    "opened_in_no_vessel": 0,
+    "list": [
+      {
+        "event": 1,
+        "start_local": "16:08:01",
+        "end_local": "16:08:37",
+        "windows": 12,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 12
+        }
+      },
+      {
+        "event": 2,
+        "start_local": "16:11:25",
+        "end_local": "16:11:55",
+        "windows": 10,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 10
+        }
+      },
+      {
+        "event": 3,
+        "start_local": "16:15:49",
+        "end_local": "16:16:43",
+        "windows": 18,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 18
+        }
+      },
+      {
+        "event": 4,
+        "start_local": "16:32:01",
+        "end_local": "16:32:46",
+        "windows": 15,
+        "opening_window_label": "excluded",
+        "labels": {
+          "vessel": 10,
+          "excluded": 5
+        }
+      },
+      {
+        "event": 5,
+        "start_local": "16:32:55",
+        "end_local": "16:34:25",
+        "windows": 30,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 28,
+          "uncertain": 2
+        }
+      },
+      {
+        "event": 6,
+        "start_local": "16:41:43",
+        "end_local": "16:42:58",
+        "windows": 25,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 25
+        }
+      },
+      {
+        "event": 7,
+        "start_local": "16:45:07",
+        "end_local": "16:45:40",
+        "windows": 11,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 7,
+          "no_vessel": 1,
+          "uncertain": 3
+        }
+      },
+      {
+        "event": 8,
+        "start_local": "16:53:49",
+        "end_local": "16:54:13",
+        "windows": 8,
+        "opening_window_label": "uncertain",
+        "labels": {
+          "vessel": 4,
+          "uncertain": 4
+        }
+      },
+      {
+        "event": 9,
+        "start_local": "16:55:01",
+        "end_local": "16:55:25",
+        "windows": 8,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 8
+        }
+      },
+      {
+        "event": 10,
+        "start_local": "16:55:43",
+        "end_local": "16:56:34",
+        "windows": 17,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 17
+        }
+      },
+      {
+        "event": 11,
+        "start_local": "16:57:31",
+        "end_local": "16:58:10",
+        "windows": 13,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 13
+        }
+      }
+    ]
+  },
+  "threshold_diagnostic": {
+    "note": "same recording; not a basis for a new threshold on its own",
+    "table": [
+      {
+        "threshold": 0.5,
+        "recall": 0.8900763358778626,
+        "false_positive_rate": 0.9595375722543352,
+        "balanced_accuracy": 0.46526938181176364
+      },
+      {
+        "threshold": 0.7,
+        "recall": 0.7648854961832061,
+        "false_positive_rate": 0.8497109826589595,
+        "balanced_accuracy": 0.4575872567621233
+      },
+      {
+        "threshold": 0.8,
+        "recall": 0.665648854961832,
+        "false_positive_rate": 0.5895953757225434,
+        "balanced_accuracy": 0.5380267396196443
+      },
+      {
+        "threshold": 0.9,
+        "recall": 0.40458015267175573,
+        "false_positive_rate": 0.1907514450867052,
+        "balanced_accuracy": 0.6069143537925253
+      },
+      {
+        "threshold": 0.9387,
+        "recall": 0.2381679389312977,
+        "false_positive_rate": 0.03468208092485549,
+        "balanced_accuracy": 0.601742929003221
+      },
+      {
+        "threshold": 0.97,
+        "recall": 0.06259541984732825,
+        "false_positive_rate": 0.005780346820809248,
+        "balanced_accuracy": 0.5284075365132594
+      },
+      {
+        "threshold": 0.99,
+        "recall": 0.0030534351145038168,
+        "false_positive_rate": 0.0,
+        "balanced_accuracy": 0.5015267175572519
+      }
+    ]
+  },
+  "score_quantiles": {
+    "vessel": {
+      "10": 0.484796506,
+      "25": 0.7179628315,
+      "50": 0.87431848,
+      "75": 0.9364064935,
+      "90": 0.9604161978
+    },
+    "no_vessel": {
+      "10": 0.6349691749999999,
+      "25": 0.768213868,
+      "50": 0.822600245,
+      "75": 0.882294118,
+      "90": 0.9183647036
+    }
+  },
+  "level_baseline": {
+    "band_hz": [
+      200,
+      6000
+    ],
+    "roc_auc": 0.9701451705422937,
+    "median_dbfs": {
+      "vessel": -64.7571404341615,
+      "no_vessel": -76.30337011239668
+    },
+    "note": "same recording, no threshold chosen; context only"
+  },
+  "reproduce": ".venv/Scripts/python.exe field_labels.py && .venv/Scripts/python.exe field_eval.py"
+}
