@@ -864,6 +864,11 @@ craft balanced accuracy per pass (a pass = one recording):
   0.9387 threshold may be too strict. Stage 2 (main) called all 16 catamaran
   events small craft. `balaton_spectrograms.py` makes pages for labelling
   pass times by eye; labels go in `data/balaton/` (Audacity label export).
+  `all_spectrograms.py` (2026-11-19) does the same for every other
+  recording (HearMyShip, PORTIA, QiandaoEar22 subset and full): contact
+  sheets of clips grouped by class, Balaton-style row pages for files over
+  60 s, with a per-dataset `index.csv` mapping page and tile to file
+  (output in `data/spectrograms/`, not committed).
 
 - **Stage 1 cross-site check (2026-11-18; `stage1_cv.py`,
   `results/stage1_cross_site.json`):** detectors trained on QiandaoEar22,
