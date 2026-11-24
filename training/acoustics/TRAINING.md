@@ -947,6 +947,26 @@ craft balanced accuracy per pass (a pass = one recording):
   also carry 60 Hz hum (peak 26 dB over 55-65 Hz, median) that training
   data does not (about 3 dB).
 
+- **Stage 1 with a 20 Hz high-pass (2026-11-24; `stage1_hpf_check.py`,
+  `results/stage1_hpf_check.json`):** stage1-v1.1.0 unchanged, 4th-order
+  Butterworth 20 Hz high-pass, causal, before resampling. QiandaoEar22
+  validation: ROC-AUC 0.9451 -> 0.9451, BA 0.877 -> 0.874, so no harm on
+  training-like audio. Balaton (file descriptions only, no labels): windows
+  above threshold rise on vessel files (catamaran 00002 15% -> 22%, electric
+  00013 5% -> 11%), soundscape files stay at 0. Lake 11-22 against the
+  reviewed labels (655 vessel / 173 no_vessel windows), unfiltered ->
+  filtered: ROC-AUC 0.592 -> 0.807; at 0.9387 recall 0.238 -> 0.350 (near
+  0.24 -> 0.38, medium 0.23 -> 0.34), false alarm rate 0.035 -> 0.064;
+  events 11 -> 16. Threshold for 70% recall picked on one part of the run
+  and tested on the other (before / after the handling break): filtered,
+  picked before -> after: recall 0.79, false alarms 0.43; picked after ->
+  before: recall 0.60, false alarms 0.00 (unfiltered 0.76 / 0.87 and
+  0.59 / 0.15). The high-pass clearly helps and belongs in front of the
+  model (and on any retraining audio), but no single threshold carries
+  across the two parts of the run: 70% recall at a low false alarm rate is
+  not reached on the lake as packaged. Baseline reproduces
+  `stage1_scores.csv` (max diff 5e-10).
+
 ### Phase 4: FedAvg (IID and non-IID)
 
 Simulate 3 stations on one GPU, one after another; no separate machines.
