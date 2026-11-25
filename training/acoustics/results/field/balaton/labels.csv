@@ -1,0 +1,10 @@
+file,start_s,end_s,what,vessels,notes
+00001.wav,0.0,261.3,none,0,by ear (Audacity point labels): nothing heard before first label
+00001.wav,261.3,270.5,unsure,1,light whirring 261.3-265.4 then gap before engine start
+00001.wav,270.5,314.0,outboard,1,engine on; loudness varies (manoeuvring near hydrophone)
+00001.wav,314.0,318.3,engine_off,1,'stops completely' to 'faint'
+00001.wav,318.3,355.5,outboard,1,engine on; very faint 318-335 then louder
+00001.wav,355.5,356.6,engine_off,1,'stops' to 'starts'
+00001.wav,356.6,364.5,outboard,1,engine on
+00001.wav,364.5,366.2,engine_off,1,'engine cut' to 'on again'
+00001.wav,366.2,429.7,outboard,1,engine on to end of file; very faint 381-386 but audible
