@@ -1,0 +1,54 @@
+{
+ "purpose": "Release check for stage1-v1.2.0 on QiandaoEar22 validation: does the high-pass + 0.85 break training-like audio?",
+ "split": "QiandaoEar22 validation",
+ "windows": 2139,
+ "package_vs_run_scores_max_abs_diff": 0.001492887292831424,
+ "configs": {
+  "v1.1.0: no filter, 0.9387": {
+   "passes_detected": "57/61",
+   "passes_split": 0,
+   "false_events_per_hour": 8.57,
+   "background_events": 5,
+   "background_hours": 0.583,
+   "minutes_open_per_hour_of_background": 10.11,
+   "seconds_to_alert": {
+    "median": 12.0,
+    "p90": 15.0,
+    "max": 51.0
+   },
+   "window_recall": 0.9249,
+   "window_false_positive_rate": 0.1714
+  },
+  "high-pass, 0.9387": {
+   "passes_detected": "57/61",
+   "passes_split": 0,
+   "false_events_per_hour": 8.57,
+   "background_events": 5,
+   "background_hours": 0.583,
+   "minutes_open_per_hour_of_background": 10.37,
+   "seconds_to_alert": {
+    "median": 12.0,
+    "p90": 15.0,
+    "max": 51.0
+   },
+   "window_recall": 0.9236,
+   "window_false_positive_rate": 0.1757
+  },
+  "v1.2.0: high-pass, 0.85": {
+   "passes_detected": "58/61",
+   "passes_split": 0,
+   "false_events_per_hour": 10.29,
+   "background_events": 6,
+   "background_hours": 0.583,
+   "minutes_open_per_hour_of_background": 16.8,
+   "seconds_to_alert": {
+    "median": 12.0,
+    "p90": 12.0,
+    "max": 12.0
+   },
+   "window_recall": 0.9965,
+   "window_false_positive_rate": 0.2886
+  }
+ },
+ "reproduce": ".venv/Scripts/python.exe stage1_v12_val_check.py"
+}
