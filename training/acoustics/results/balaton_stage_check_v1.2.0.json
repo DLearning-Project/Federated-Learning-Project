@@ -1,0 +1,1321 @@
+{
+  "made_at": "2026-11-25T17:21:18+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "021c6c8cc1976916496b3e6f6bcf6fef45ffb412",
+    "dirty": true
+  },
+  "purpose": "Run the packaged KRAKEN stages on Lake Balaton recordings (Aquarian AS-1, 192 kHz): a first look on",
+  "packages": {
+    "stage1": "stage1-v1.2.0",
+    "stage2": "stage2-v1.1.0"
+  },
+  "stage2_answer": "mean of the event's last 5 windows",
+  "note": "no pass timestamps: descriptions only; 'soundscape' files may contain distant traffic",
+  "files": [
+    {
+      "file": "00001.wav",
+      "description": "Outer_Gasoline_Engine_10_HorsePower",
+      "minutes": 7.1612109375,
+      "windows": 143,
+      "windows_above": 51,
+      "events": 1,
+      "share_of_windows_in_event": 0.34265734265734266,
+      "event_list": [
+        {
+          "event": 1,
+          "start_s": 282.0,
+          "end_s": 429.0,
+          "windows": 49,
+          "mean_small_craft": 0.40000405567921005,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.898,
+          "mean_large_craft": 0.5999959443207878,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.102,
+          "answer_changes": [
+            {
+              "start_s": 282.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 411.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 417.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 420.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.536223252254242,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.6327,
+          "mean_large_craft_comparison": 0.40462782188938673,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.6735,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "00002.wav",
+      "description": "Katamaran_in_Marina_Tihany",
+      "minutes": 46.595166666666664,
+      "windows": 931,
+      "windows_above": 407,
+      "events": 16,
+      "share_of_windows_in_event": 0.4672395273899033,
+      "event_list": [
+        {
+          "event": 1,
+          "start_s": 9.0,
+          "end_s": 54.0,
+          "windows": 15,
+          "mean_small_craft": 0.8602157157773004,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.8,
+          "mean_large_craft": 0.13978428422269973,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.2,
+          "answer_changes": [
+            {
+              "start_s": 9.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 12.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 21.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.8184667014634561,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.6667,
+          "mean_large_craft_comparison": 0.2066644437053366,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.5333,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 2,
+          "start_s": 126.0,
+          "end_s": 183.0,
+          "windows": 19,
+          "mean_small_craft": 0.49674453890810816,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.9474,
+          "mean_large_craft": 0.503255461091892,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.0526,
+          "answer_changes": [
+            {
+              "start_s": 126.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 180.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.4625855567361931,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.6316,
+          "mean_large_craft_comparison": 0.6826087093208628,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.7368,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 3,
+          "start_s": 219.0,
+          "end_s": 351.0,
+          "windows": 44,
+          "mean_small_craft": 0.7850541799913536,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.8864,
+          "mean_large_craft": 0.21494582000864781,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.1136,
+          "answer_changes": [
+            {
+              "start_s": 219.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 282.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 285.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 288.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 291.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 315.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 324.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.40498024226665874,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.4318,
+          "mean_large_craft_comparison": 0.4654585444335524,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.75,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 4,
+          "start_s": 375.0,
+          "end_s": 453.0,
+          "windows": 26,
+          "mean_small_craft": 0.810523925380896,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 0.18947607461910482,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 375.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.8967763138503144,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.7308,
+          "mean_large_craft_comparison": 0.3163244308128565,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.8077,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 5,
+          "start_s": 483.0,
+          "end_s": 504.0,
+          "windows": 7,
+          "mean_small_craft": 0.7999997801194675,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 0.2000002198805325,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 483.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.8817314589570925,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.4010437499766709,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.8571,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 6,
+          "start_s": 654.0,
+          "end_s": 714.0,
+          "windows": 20,
+          "mean_small_craft": 0.2000021530521444,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.5,
+          "mean_large_craft": 0.7999978469478553,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.5,
+          "answer_changes": [
+            {
+              "start_s": 654.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 678.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 708.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.20946803612454512,
+          "small_craft_comparison": 0,
+          "share_yes_small_craft_comparison": 0.0,
+          "mean_large_craft_comparison": 0.9921323253748884,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 1.0,
+          "whole_event_mean_answer": {
+            "small_craft": 0,
+            "large_craft": 1
+          }
+        },
+        {
+          "event": 7,
+          "start_s": 762.0,
+          "end_s": 801.0,
+          "windows": 13,
+          "mean_small_craft": 0.39534960413014186,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.9231,
+          "mean_large_craft": 0.6046503958698582,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.0769,
+          "answer_changes": [
+            {
+              "start_s": 762.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 798.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.0026543443705707047,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.0769,
+          "mean_large_craft_comparison": 0.9964383120374519,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 1.0,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 8,
+          "start_s": 810.0,
+          "end_s": 882.0,
+          "windows": 24,
+          "mean_small_craft": 0.9998155308904696,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.5417,
+          "mean_large_craft": 0.00018446910953038299,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.4583,
+          "answer_changes": [
+            {
+              "start_s": 810.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 843.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.7585444686377005,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.5833,
+          "mean_large_craft_comparison": 0.9283215511524521,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.9583,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 9,
+          "start_s": 945.0,
+          "end_s": 1209.0,
+          "windows": 88,
+          "mean_small_craft": 2.1316282072803006e-14,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.4091,
+          "mean_large_craft": 0.9999999999999787,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.5909,
+          "answer_changes": [
+            {
+              "start_s": 945.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 966.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 969.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1002.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1020.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1032.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1059.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1062.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1068.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1104.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1119.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1161.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1200.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.7998061773731955,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.25,
+          "mean_large_craft_comparison": 0.9999516229788554,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.9659,
+          "whole_event_mean_answer": {
+            "small_craft": 0,
+            "large_craft": 1
+          }
+        },
+        {
+          "event": 10,
+          "start_s": 1290.0,
+          "end_s": 1305.0,
+          "windows": 5,
+          "mean_small_craft": 0.43267030302468096,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.2,
+          "mean_large_craft": 0.567329696975319,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.8,
+          "answer_changes": [
+            {
+              "start_s": 1290.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1299.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1302.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.9979061761906924,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.4015745533631782,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.8,
+          "whole_event_mean_answer": {
+            "small_craft": 0,
+            "large_craft": 1
+          }
+        },
+        {
+          "event": 11,
+          "start_s": 1317.0,
+          "end_s": 1350.0,
+          "windows": 11,
+          "mean_small_craft": 0.39999998552180893,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.9091,
+          "mean_large_craft": 0.600000014478191,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.0909,
+          "answer_changes": [
+            {
+              "start_s": 1317.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1347.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.8000001475975338,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.2727,
+          "mean_large_craft_comparison": 0.44394134503240146,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.9091,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 12,
+          "start_s": 1674.0,
+          "end_s": 1734.0,
+          "windows": 20,
+          "mean_small_craft": 0.40000070488715667,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.65,
+          "mean_large_craft": 0.5999992951128436,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.35,
+          "answer_changes": [
+            {
+              "start_s": 1674.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1680.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1710.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1719.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1722.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 1725.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 1731.0,
+              "small_craft": 0,
+              "large_craft": 1
+            }
+          ],
+          "mean_small_craft_comparison": 0.7996635515168282,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.8179593793856679,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.65,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 13,
+          "start_s": 2091.0,
+          "end_s": 2109.0,
+          "windows": 6,
+          "mean_small_craft": 0.7997524373795565,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.3333,
+          "mean_large_craft": 0.20024756262044355,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.6667,
+          "answer_changes": [
+            {
+              "start_s": 2091.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 2103.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.8442329990049219,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.4173425826743335,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.8333,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 14,
+          "start_s": 2151.0,
+          "end_s": 2220.0,
+          "windows": 23,
+          "mean_small_craft": 0.7978247087089265,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.913,
+          "mean_large_craft": 0.2021752912910741,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.087,
+          "answer_changes": [
+            {
+              "start_s": 2151.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 2154.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 2157.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 2160.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.6134888851142012,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.7826,
+          "mean_large_craft_comparison": 0.9700854155585393,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.7826,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 15,
+          "start_s": 2229.0,
+          "end_s": 2541.0,
+          "windows": 104,
+          "mean_small_craft": 0.7999722060610424,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.9712,
+          "mean_large_craft": 0.20002779393895942,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.0288,
+          "answer_changes": [
+            {
+              "start_s": 2229.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 2334.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 2337.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 2361.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 2367.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.9995412836489521,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.8077,
+          "mean_large_craft_comparison": 0.28376098153832174,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.7981,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 16,
+          "start_s": 2685.0,
+          "end_s": 2715.0,
+          "windows": 10,
+          "mean_small_craft": 0.9948557178920115,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.9,
+          "mean_large_craft": 0.00514428210798874,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.1,
+          "answer_changes": [
+            {
+              "start_s": 2685.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 2688.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.4934093357959169,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.9,
+          "mean_large_craft_comparison": 0.02724951951217731,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.5,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "00003.wav",
+      "description": "48_Volt_Electric_motor_underwater",
+      "minutes": 4.989477604166667,
+      "windows": 99,
+      "windows_above": 45,
+      "events": 2,
+      "share_of_windows_in_event": 0.5353535353535354,
+      "event_list": [
+        {
+          "event": 1,
+          "start_s": 21.0,
+          "end_s": 57.0,
+          "windows": 12,
+          "mean_small_craft": 0.9985446635348241,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 0.0014553364651760825,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 21.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.7544090871424307,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.9167,
+          "mean_large_craft_comparison": 0.3731427338704812,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.6667,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 2,
+          "start_s": 90.0,
+          "end_s": 213.0,
+          "windows": 41,
+          "mean_small_craft": 0.999960890864493,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 3.9109135505521755e-05,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 90.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.9746184910300542,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.6561301099416006,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.8293,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "00008.wav",
+      "description": "48_Volt_Electric_motor_underwater #2",
+      "minutes": 8.7285,
+      "windows": 174,
+      "windows_above": 32,
+      "events": 4,
+      "share_of_windows_in_event": 0.22988505747126436,
+      "event_list": [
+        {
+          "event": 1,
+          "start_s": 30.0,
+          "end_s": 57.0,
+          "windows": 9,
+          "mean_small_craft": 0.8235513404003336,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 0.17644865959966627,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 30.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.9933683969797974,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.39722309692735097,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.3333,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 2,
+          "start_s": 111.0,
+          "end_s": 165.0,
+          "windows": 18,
+          "mean_small_craft": 0.999665653312108,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 0.0003343466878915624,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 111.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.9053114823964947,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.8889,
+          "mean_large_craft_comparison": 0.3741792364122327,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.6111,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 3,
+          "start_s": 195.0,
+          "end_s": 210.0,
+          "windows": 5,
+          "mean_small_craft": 0.5998600125592656,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.4,
+          "mean_large_craft": 0.4001399874407344,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.6,
+          "answer_changes": [
+            {
+              "start_s": 195.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 198.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 207.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.9999993069187129,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.8298943780406617,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 1.0,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 4,
+          "start_s": 489.0,
+          "end_s": 513.0,
+          "windows": 8,
+          "mean_small_craft": 0.9999999948393633,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 5.160636662449037e-09,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 489.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.9726632890161616,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 1.0,
+          "mean_large_craft_comparison": 0.3096372430146171,
+          "large_craft_comparison": 0,
+          "share_yes_large_craft_comparison": 0.0,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "00009.wav",
+      "description": "Hajogy\u00e1r_marina_soundscape",
+      "minutes": 5.081922395833333,
+      "windows": 101,
+      "windows_above": 0,
+      "events": 0,
+      "share_of_windows_in_event": 0.0,
+      "event_list": []
+    },
+    {
+      "file": "00011.wav",
+      "description": "Katamaran_in_Marina_Tihany",
+      "minutes": 9.519255729166668,
+      "windows": 190,
+      "windows_above": 3,
+      "events": 0,
+      "share_of_windows_in_event": 0.0,
+      "event_list": []
+    },
+    {
+      "file": "00012.wav",
+      "description": "Medium size Public ship soundscape",
+      "minutes": 2.6598776041666667,
+      "windows": 53,
+      "windows_above": 1,
+      "events": 0,
+      "share_of_windows_in_event": 0.0,
+      "event_list": []
+    },
+    {
+      "file": "00013.wav",
+      "description": "Small Torkido Electric motor",
+      "minutes": 12.0693,
+      "windows": 241,
+      "windows_above": 71,
+      "events": 4,
+      "share_of_windows_in_event": 0.2572614107883817,
+      "event_list": [
+        {
+          "event": 1,
+          "start_s": 54.0,
+          "end_s": 84.0,
+          "windows": 10,
+          "mean_small_craft": 0.9834062450073855,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 0.016593754992614368,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 54.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.6002576573730639,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.3,
+          "mean_large_craft_comparison": 0.7828417609549747,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.9,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 2,
+          "start_s": 327.0,
+          "end_s": 360.0,
+          "windows": 11,
+          "mean_small_craft": 0.8601708856338949,
+          "small_craft": 1,
+          "share_yes_small_craft": 1.0,
+          "mean_large_craft": 0.13982911436610507,
+          "large_craft": 0,
+          "share_yes_large_craft": 0.0,
+          "answer_changes": [
+            {
+              "start_s": 327.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.7255798704196744,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.2727,
+          "mean_large_craft_comparison": 0.6990381521345747,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 1.0,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 3,
+          "start_s": 414.0,
+          "end_s": 486.0,
+          "windows": 24,
+          "mean_small_craft": 0.9549124468006778,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.7083,
+          "mean_large_craft": 0.04508755319932263,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.2917,
+          "answer_changes": [
+            {
+              "start_s": 414.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 417.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 420.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 423.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 462.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 477.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.8093224345722161,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.25,
+          "mean_large_craft_comparison": 0.743402018371398,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.8333,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 4,
+          "start_s": 615.0,
+          "end_s": 666.0,
+          "windows": 17,
+          "mean_small_craft": 0.5980104099040618,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.7059,
+          "mean_large_craft": 0.401989590095938,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.2941,
+          "answer_changes": [
+            {
+              "start_s": 615.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 618.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 627.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 630.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 633.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 651.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 654.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.8951320351005201,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.6471,
+          "mean_large_craft_comparison": 0.6323501142160779,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 1.0,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "00014.wav",
+      "description": "Tihany-Sz\u00e1nt\u00f3d ferry soudscape",
+      "minutes": 14.421655729166668,
+      "windows": 288,
+      "windows_above": 52,
+      "events": 2,
+      "share_of_windows_in_event": 0.1701388888888889,
+      "event_list": [
+        {
+          "event": 1,
+          "start_s": 591.0,
+          "end_s": 717.0,
+          "windows": 42,
+          "mean_small_craft": 0.6496875528655544,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.5238,
+          "mean_large_craft": 0.3503124471344449,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.4762,
+          "answer_changes": [
+            {
+              "start_s": 591.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 651.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.2835159557035821,
+          "small_craft_comparison": 0,
+          "share_yes_small_craft_comparison": 0.0,
+          "mean_large_craft_comparison": 0.7460506600601811,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.7857,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        },
+        {
+          "event": 2,
+          "start_s": 792.0,
+          "end_s": 813.0,
+          "windows": 7,
+          "mean_small_craft": 0.757121735706304,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.2857,
+          "mean_large_craft": 0.24287826429369605,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.7143,
+          "answer_changes": [
+            {
+              "start_s": 792.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 807.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.8548690344942006,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.4286,
+          "mean_large_craft_comparison": 0.41505142820902774,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 0.8571,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "00016.wav",
+      "description": "tihany katamaran",
+      "minutes": 1.5875223958333333,
+      "windows": 31,
+      "windows_above": 12,
+      "events": 1,
+      "share_of_windows_in_event": 0.41935483870967744,
+      "event_list": [
+        {
+          "event": 1,
+          "start_s": 24.0,
+          "end_s": 63.0,
+          "windows": 13,
+          "mean_small_craft": 0.5956297728204323,
+          "small_craft": 1,
+          "share_yes_small_craft": 0.8462,
+          "mean_large_craft": 0.4043702271795676,
+          "large_craft": 1,
+          "share_yes_large_craft": 0.1538,
+          "answer_changes": [
+            {
+              "start_s": 24.0,
+              "small_craft": 1,
+              "large_craft": 0
+            },
+            {
+              "start_s": 51.0,
+              "small_craft": 0,
+              "large_craft": 1
+            },
+            {
+              "start_s": 57.0,
+              "small_craft": 1,
+              "large_craft": 0
+            }
+          ],
+          "mean_small_craft_comparison": 0.7171668434683867,
+          "small_craft_comparison": 1,
+          "share_yes_small_craft_comparison": 0.9231,
+          "mean_large_craft_comparison": 0.6984573928810782,
+          "large_craft_comparison": 1,
+          "share_yes_large_craft_comparison": 1.0,
+          "whole_event_mean_answer": {
+            "small_craft": 1,
+            "large_craft": 0
+          }
+        }
+      ]
+    },
+    {
+      "file": "00018.wav",
+      "description": "Zamardi Soundscape",
+      "minutes": 15.663255729166668,
+      "windows": 313,
+      "windows_above": 0,
+      "events": 0,
+      "share_of_windows_in_event": 0.0,
+      "event_list": []
+    }
+  ],
+  "reproduce": ".venv/Scripts/python.exe balaton_check.py --stage1 1.2.0"
+}

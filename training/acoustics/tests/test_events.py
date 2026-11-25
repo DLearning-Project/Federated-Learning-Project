@@ -85,3 +85,28 @@ def test_event_classification_per_pass_uses_the_running_mean_over_event_windows(
     assert out["small_craft"]["all"]["yes"] == {"passes": 1, "correct": 1}
     assert out["small_craft"]["all"]["no"] == {"passes": 1, "correct": 1}
     assert out["large_craft"]["single_vessel"]["yes"] == {"passes": 1, "correct": 1}
+
+
+def test_recent_window_answer_follows_a_late_large_ship():
+    # one 20-window event: small craft throughout, a large ship only in the last 4 windows
+    events = np.array([0] + [1] * 20 + [0])
+    probs = np.full((22, 2), np.nan)
+    probs[1:21, 0] = 0.9
+    probs[1:21, 1] = 0.1
+    probs[17:21, 1] = 0.9
+    thr = np.array([0.5, 0.5])
+    whole, yes_whole = infer.classify_events(events, probs, thr, recent=0)
+    recent, yes_recent = infer.classify_events(events, probs, thr, recent=5)
+    assert not yes_whole[1:21, 1].any()               # whole-event mean never reaches 0.5 for large
+    assert yes_recent[19:21, 1].all() and not yes_recent[1:19, 1].any()  # last 5: 3 then 4 of 5 at 0.9
+    assert recent[20, 1] == pytest.approx((0.1 + 4 * 0.9) / 5)
+    assert yes_recent[1:21, 0].all()
+
+
+def test_recent_window_mean_starts_from_the_events_own_windows():
+    events = np.array([1, 1, 0, 2, 2, 2])
+    probs = np.array([[1.0], [1.0], [np.nan], [0.0], [0.0], [0.6]])
+    means, _ = infer.classify_events(events, probs, np.array([0.5]), recent=2)
+    assert means[3, 0] == pytest.approx(0.0)          # event 2 does not see event 1's windows
+    assert means[5, 0] == pytest.approx(0.3)          # last 2 windows of event 2
+    assert means[1, 0] == pytest.approx(1.0)

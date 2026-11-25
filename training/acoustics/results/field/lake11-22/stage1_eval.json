@@ -1,15 +1,16 @@
 {
-  "made_at": "2026-11-24T15:15:21+00:00",
+  "made_at": "2026-11-25T16:50:46+00:00",
   "code_git": {
     "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
     "branch": "feature/acoustics-phase3",
-    "commit": "adb766416e5d8f6cee12085081977410ad63b828",
+    "commit": "021c6c8cc1976916496b3e6f6bcf6fef45ffb412",
     "dirty": true
   },
-  "purpose": "Stage 1 (kraken_package/stage1-v1.1.0) on the labelled Saguaro Lake run, 2026-11-22: first measurement on AS-1 audio.",
+  "purpose": "Stage 1 (a kraken_package/stage1-v* package) on the labelled Saguaro Lake run, 2026-11-22 (AS-1 audio).",
   "package": {
     "stage1": "stage1-v1.1.0",
     "threshold": 0.938748836517334,
+    "highpass": null,
     "alert_rule": "4 of 5",
     "close_rule": "m=4 below t_off"
   },
@@ -22,6 +23,118 @@
     "events": 11
   },
   "labels": "results/field/lake11-22/windows.csv (from segments.csv; see field_labels.py)",
+  "per_pass": {
+    "passes": 11,
+    "detected": 6,
+    "per_pass_recall": 0.5455,
+    "detected_by_opening": 4,
+    "detected_already_open": 2,
+    "alert_delay_s": {
+      "median": 77.0,
+      "max": 282.0,
+      "min": 11.0
+    },
+    "events": 11,
+    "events_opened_on": {
+      "vessel": 9,
+      "no_vessel": 0,
+      "uncertain": 1,
+      "excluded": 1
+    },
+    "false_events": 0,
+    "quiet_hours": 0.144,
+    "false_events_per_hour": 0.0,
+    "list": [
+      {
+        "start_local": "15:57:58",
+        "end_local": "15:59:40",
+        "windows": 33,
+        "detected": false,
+        "how": null,
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:03:23",
+        "end_local": "16:09:50",
+        "windows": 128,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 282.0
+      },
+      {
+        "start_local": "16:10:02",
+        "end_local": "16:16:57",
+        "windows": 137,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 87.0
+      },
+      {
+        "start_local": "16:32:15",
+        "end_local": "16:34:22",
+        "windows": 41,
+        "detected": true,
+        "how": "already_open",
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:37:00",
+        "end_local": "16:39:22",
+        "windows": 46,
+        "detected": false,
+        "how": null,
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:40:40",
+        "end_local": "16:44:20",
+        "windows": 73,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 67.0
+      },
+      {
+        "start_local": "16:45:00",
+        "end_local": "16:45:33",
+        "windows": 10,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 11.0
+      },
+      {
+        "start_local": "16:46:08",
+        "end_local": "16:46:50",
+        "windows": 13,
+        "detected": false,
+        "how": null,
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:48:28",
+        "end_local": "16:51:27",
+        "windows": 59,
+        "detected": false,
+        "how": null,
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:54:00",
+        "end_local": "16:59:50",
+        "windows": 116,
+        "detected": true,
+        "how": "already_open",
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "17:00:55",
+        "end_local": "17:01:30",
+        "windows": 11,
+        "detected": false,
+        "how": null,
+        "alert_delay_s": null
+      }
+    ]
+  },
   "per_window": {
     "threshold": 0.938748836517334,
     "recall": 0.2381679389312977,
@@ -63,111 +176,6 @@
     "vessel_windows_in_event": 0.23206106870229007,
     "no_vessel_windows_in_event": 0.005780346820809248,
     "excluded_windows_in_event": 0.017482517482517484
-  },
-  "per_vessel_stretch": {
-    "detected": 6,
-    "stretches": 11,
-    "list": [
-      {
-        "start_local": "15:57:58",
-        "end_local": "15:59:40",
-        "basis": "bass boat pass with interference stripes",
-        "windows": 33,
-        "detected": false,
-        "share_in_event": 0.0,
-        "first_event_window_after_s": null
-      },
-      {
-        "start_local": "16:03:23",
-        "end_local": "16:09:50",
-        "basis": "jet ski and bass boats; loud pass to 16:08:53",
-        "windows": 128,
-        "detected": true,
-        "share_in_event": 0.09375,
-        "first_event_window_after_s": 278.98
-      },
-      {
-        "start_local": "16:10:02",
-        "end_local": "16:16:57",
-        "basis": "boats circling and a slow bass boat; engine stop at 16:15:55",
-        "windows": 137,
-        "detected": true,
-        "share_in_event": 0.20437956204379562,
-        "first_event_window_after_s": 83.98
-      },
-      {
-        "start_local": "16:32:15",
-        "end_local": "16:34:22",
-        "basis": "jet skis and ski boat",
-        "windows": 41,
-        "detected": true,
-        "share_in_event": 0.926829268292683,
-        "first_event_window_after_s": 1.98
-      },
-      {
-        "start_local": "16:37:00",
-        "end_local": "16:39:22",
-        "basis": "jet ski and bass boat",
-        "windows": 46,
-        "detected": false,
-        "share_in_event": 0.0,
-        "first_event_window_after_s": null
-      },
-      {
-        "start_local": "16:40:40",
-        "end_local": "16:44:20",
-        "basis": "loud jet ski pass and runabout",
-        "windows": 73,
-        "detected": true,
-        "share_in_event": 0.3424657534246575,
-        "first_event_window_after_s": 63.98
-      },
-      {
-        "start_local": "16:45:00",
-        "end_local": "16:45:33",
-        "basis": "ski boat pass (Doppler harmonics)",
-        "windows": 10,
-        "detected": true,
-        "share_in_event": 0.8,
-        "first_event_window_after_s": 7.98
-      },
-      {
-        "start_local": "16:46:08",
-        "end_local": "16:46:50",
-        "basis": "jet ski",
-        "windows": 13,
-        "detected": false,
-        "share_in_event": 0.0,
-        "first_event_window_after_s": null
-      },
-      {
-        "start_local": "16:48:28",
-        "end_local": "16:51:27",
-        "basis": "raised with stripes (logged quiet 16:49:04 and 16:49:58 disagree with audio)",
-        "windows": 59,
-        "detected": false,
-        "share_in_event": 0.0,
-        "first_event_window_after_s": null
-      },
-      {
-        "start_local": "16:54:00",
-        "end_local": "16:59:50",
-        "basis": "ski boats and bass boat passes",
-        "windows": 116,
-        "detected": true,
-        "share_in_event": 0.3620689655172414,
-        "first_event_window_after_s": 1.98
-      },
-      {
-        "start_local": "17:00:55",
-        "end_local": "17:01:30",
-        "basis": "bass boat",
-        "windows": 11,
-        "detected": false,
-        "share_in_event": 0.0,
-        "first_event_window_after_s": null
-      }
-    ]
   },
   "events": {
     "count": 11,
@@ -290,6 +298,96 @@
       }
     ]
   },
+  "open_rule_diagnostic": {
+    "note": "same recording, package threshold; earliest_alert_s = k windows of sound before the node can open an event",
+    "table": [
+      {
+        "k": 4,
+        "n": 5,
+        "earliest_alert_s": 12.0,
+        "per_pass_recall": 0.5455,
+        "detected": 6,
+        "passes": 11,
+        "detected_already_open": 2,
+        "alert_delay_s": {
+          "median": 77.0,
+          "max": 282.0,
+          "min": 11.0
+        },
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 11
+      },
+      {
+        "k": 3,
+        "n": 4,
+        "earliest_alert_s": 9.0,
+        "per_pass_recall": 0.6364,
+        "detected": 7,
+        "passes": 11,
+        "detected_already_open": 2,
+        "alert_delay_s": {
+          "median": 64.0,
+          "max": 279.0,
+          "min": 8.0
+        },
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 14
+      },
+      {
+        "k": 2,
+        "n": 3,
+        "earliest_alert_s": 6.0,
+        "per_pass_recall": 0.9091,
+        "detected": 10,
+        "passes": 11,
+        "detected_already_open": 2,
+        "alert_delay_s": {
+          "median": 39.5,
+          "max": 159.0,
+          "min": 5.0
+        },
+        "false_events": 2,
+        "false_events_per_hour": 13.87,
+        "events": 27
+      },
+      {
+        "k": 2,
+        "n": 2,
+        "earliest_alert_s": 6.0,
+        "per_pass_recall": 0.9091,
+        "detected": 10,
+        "passes": 11,
+        "detected_already_open": 2,
+        "alert_delay_s": {
+          "median": 58.0,
+          "max": 159.0,
+          "min": 5.0
+        },
+        "false_events": 1,
+        "false_events_per_hour": 6.94,
+        "events": 21
+      },
+      {
+        "k": 1,
+        "n": 1,
+        "earliest_alert_s": 3.0,
+        "per_pass_recall": 0.9091,
+        "detected": 10,
+        "passes": 11,
+        "detected_already_open": 2,
+        "alert_delay_s": {
+          "median": 18.5,
+          "max": 145.0,
+          "min": 2.0
+        },
+        "false_events": 4,
+        "false_events_per_hour": 27.75,
+        "events": 48
+      }
+    ]
+  },
   "threshold_diagnostic": {
     "note": "same recording; not a basis for a new threshold on its own",
     "table": [
@@ -297,43 +395,98 @@
         "threshold": 0.5,
         "recall": 0.8900763358778626,
         "false_positive_rate": 0.9595375722543352,
-        "balanced_accuracy": 0.46526938181176364
+        "balanced_accuracy": 0.46526938181176364,
+        "per_pass_recall": 1.0,
+        "alert_delay_s": null,
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 8
       },
       {
         "threshold": 0.7,
         "recall": 0.7648854961832061,
         "false_positive_rate": 0.8497109826589595,
-        "balanced_accuracy": 0.4575872567621233
+        "balanced_accuracy": 0.4575872567621233,
+        "per_pass_recall": 1.0,
+        "alert_delay_s": {
+          "median": 11.0,
+          "max": 15.0,
+          "min": 7.0
+        },
+        "false_events": 2,
+        "false_events_per_hour": 13.87,
+        "events": 13
       },
       {
         "threshold": 0.8,
         "recall": 0.665648854961832,
         "false_positive_rate": 0.5895953757225434,
-        "balanced_accuracy": 0.5380267396196443
+        "balanced_accuracy": 0.5380267396196443,
+        "per_pass_recall": 1.0,
+        "alert_delay_s": {
+          "median": 14.0,
+          "max": 18.0,
+          "min": 10.0
+        },
+        "false_events": 3,
+        "false_events_per_hour": 20.81,
+        "events": 19
       },
       {
         "threshold": 0.9,
         "recall": 0.40458015267175573,
         "false_positive_rate": 0.1907514450867052,
-        "balanced_accuracy": 0.6069143537925253
+        "balanced_accuracy": 0.6069143537925253,
+        "per_pass_recall": 0.7273,
+        "alert_delay_s": {
+          "median": 41.5,
+          "max": 198.0,
+          "min": 8.0
+        },
+        "false_events": 2,
+        "false_events_per_hour": 13.87,
+        "events": 21
       },
       {
         "threshold": 0.9387,
         "recall": 0.2381679389312977,
         "false_positive_rate": 0.03468208092485549,
-        "balanced_accuracy": 0.601742929003221
+        "balanced_accuracy": 0.601742929003221,
+        "per_pass_recall": 0.5455,
+        "alert_delay_s": {
+          "median": 77.0,
+          "max": 282.0,
+          "min": 11.0
+        },
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 11
       },
       {
         "threshold": 0.97,
         "recall": 0.06259541984732825,
         "false_positive_rate": 0.005780346820809248,
-        "balanced_accuracy": 0.5284075365132594
+        "balanced_accuracy": 0.5284075365132594,
+        "per_pass_recall": 0.1818,
+        "alert_delay_s": {
+          "median": 89.0,
+          "max": 107.0,
+          "min": 71.0
+        },
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 3
       },
       {
         "threshold": 0.99,
         "recall": 0.0030534351145038168,
         "false_positive_rate": 0.0,
-        "balanced_accuracy": 0.5015267175572519
+        "balanced_accuracy": 0.5015267175572519,
+        "per_pass_recall": 0.0,
+        "alert_delay_s": null,
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 0
       }
     ]
   },

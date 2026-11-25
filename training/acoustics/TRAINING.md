@@ -966,6 +966,106 @@ craft balanced accuracy per pass (a pass = one recording):
   across the two parts of the run: 70% recall at a low false alarm rate is
   not reached on the lake as packaged. Baseline reproduces
   `stage1_scores.csv` (max diff 5e-10).
+- **60 Hz hum and stage 1 (2026-11-24; notch check, not kept as a
+  script):** on the high-passed lake run, the hum (60-300 Hz lines, +-1 Hz)
+  is a median 0.4% of the 50 Hz-14 kHz band in vessel windows and 2.9% in
+  no_vessel windows (p90 9.7%). Notching 60, 120, 180, 240, 300 Hz (Q 30)
+  changes stage 1 little: ROC-AUC 0.807 -> 0.810, recall at 0.9387 0.350
+  -> 0.369, false alarms 0.064 -> 0.058. The hum is not what limits stage 1;
+  it is still worth fixing in hardware (stage 2's LOFAR looks for steady
+  tones in 20-100 Hz and was not checked).
+- **Stage 1 adapted to the lake (2026-11-24; `stage1_lake_adapt.py`,
+  `results/stage1_lake_adapt.json`):** all methods high-passed; fitted on
+  one part of the lake run, scored on the other (before the break: 295
+  vessel / 53 no_vessel windows, 3 vessel stretches; after: 360 / 120, 8
+  stretches); 70%-recall threshold picked on the fitting part (for methods
+  trained on it, on every 4th 30 s block held out of training).
+
+  | fitted on -> scored on | method | ROC-AUC | recall | false alarms | stretches | false events |
+  |---|---|---|---|---|---|---|
+  | before -> after | packaged | 0.765 | 0.79 | 0.43 | 8/8 | 4 |
+  | | level + packaged | 0.927 | 0.86 | 0.19 | 8/8 | 2 |
+  | | fine-tuned | 0.761 | 0.83 | 0.43 | 8/8 | 3 |
+  | | fine-tuned + level | 0.896 | 0.86 | 0.27 | 8/8 | 2 |
+  | after -> before | packaged | 0.963 | 0.60 | 0.00 | 3/3 | 0 |
+  | | level + packaged | 0.972 | 0.44 | 0.00 | 3/3 | 0 |
+  | | fine-tuned | 0.979 | 0.60 | 0.00 | 3/3 | 0 |
+  | | fine-tuned + level | 0.902 | 0.44 | 0.00 | 3/3 | 0 |
+
+  Level = band level 50 Hz-14 kHz and 1-8 kHz in dB over the 10th
+  percentile of the previous 5 minutes (causal), with the packaged logit in
+  a logistic regression. Fine-tuning (fixed recipe: all layers, lr 3e-5,
+  300 steps of 16, balanced lake / QiandaoEar22 draws) did not help on the
+  lake and cost QiandaoEar22 validation ROC-AUC (0.945 -> 0.80 / 0.81):
+  about 300 lake windows from one day are too few. Level over background
+  helped the harder direction (false alarms 0.43 -> 0.19 at higher recall)
+  and kept the easy one's ranking, but its threshold, like the network's,
+  does not carry between the parts; and it is partly circular (labels drawn
+  from spectrograms, where loud = visible). Every vessel stretch was
+  touched by an event in every method once the threshold was set at the
+  lake (11/11; 6/11 as packaged without the filter). One recording: none of
+  this is a test.
+- **stage1-v1.2.0 (2026-11-24; `export_stage1_hp.py`,
+  `results/kraken_release/stage1-v1.2.0.json`):** stage1-v1.1.0's network
+  unchanged, `input.highpass` added to the contract (order 4, 20 Hz, causal,
+  at the recording rate before resampling; `infer.highpass`, streaming with
+  carried state, `tests/test_highpass.py`). Stage 1 is now judged **per
+  boat pass** (decided 2026-11-25: recall = share of real passes the
+  watchstander was alerted to; per-window recall rewards lighting up every 3
+  s of a boat, which nobody needs), with false events per hour of quiet and
+  alert delay alongside (`pass_metrics.py`; `field_eval.py --version`).
+  Threshold t_on = t_off = 0.85 by the per-pass rule with margin: every
+  reviewed pass caught, threshold at least 0.05 below the weakest pass's
+  highest catching threshold (0.902; per pass 0.902 to 0.979). Two earlier
+  builds were deleted unreleased: 0.8291 (70% of vessel windows, the
+  per-window rule) and 0.90 (every pass, no margin). Lower thresholds catch
+  no more passes but keep events open longer, so passes are increasingly
+  "caught" by an event that was already open (at 0.70, 10 of 11) and false
+  events rise (0.90: 1, 0.85: 2, 0.70-0.80: 4-5). On the lake run it was
+  picked on (so not a test), 0.85: 11/11 passes (6 opened by the boat, 5
+  already open), 2 false events in 8.6 minutes of quiet, 24 events, alert
+  delay from the first visible sound median 17 s (10 to 21 s); 1.1.0 on the
+  same run: 6/11, 0 false events, median 77 s. Checks:
+  golden output matches (4.8e-7), the package reproduces the high-passed
+  lake scores (5e-7). Needs scipy on the node. Level over background is not
+  in the package: it waits for a second lake session to show it holds.
+- **Alert timing on the lake (2026-11-25; `field_eval.py` open-rule table,
+  plus a one-off 1 s hop check):** 4 of 5 at hop 3 s needs at least 12 s of
+  vessel sound before an event can open, so SRD 4.1.5 (alert <= 10 s)
+  cannot hold if counted from first sound. At 0.90: 2 of 3 gives median 12
+  s / max 18 s but 4 false events (vs 1); windows every 1 s (3 s long, 3x
+  the inference) with 4 of 5 open and 12 s close give median 7 s / max 28 s,
+  3 false events in ~9 quiet minutes; 8 of 10 at 1 s gives back 1 false
+  event but median 19.5 s. No rule tried alerts within 10 s of first sound
+  on every pass: boats are faint when they first show, so the delay is
+  mostly the detector's sensitivity, not the rule. Counted from the node's
+  decision, the delay is inference (0.02 s per window on a laptop; Pi not
+  measured) plus the HaLow link. (Numbers in this entry are at 0.90; at
+  0.85 with 4 of 5: median 17 s, max 21 s.) The project is changing SRD
+  4.1.5 to "the system shall alert the operator within 15 seconds of a
+  vessel being detected by any node", which counts from the node's
+  decision.
+- **Stage 2 answer from recent windows (2026-11-25; `infer.py --recent`,
+  default 5; `tests/test_events.py`):** one stage 1 event can hold several
+  boats (it stays open while any vessel is heard), and the old event answer
+  (mean over all the event's windows) lets a long small-craft event hide a
+  large ship that joins late. The answer is now the mean of the event's last
+  5 windows (15 s), updated every window, and the event summary says yes for
+  an output if it was yes at any window (plus the share of windows yes and
+  the times the answer changed). `--recent 0` gives the old rule. Stage 2
+  still cannot count boats (one hydrophone; counting is left to C2 across
+  nodes). Shipped in stage1-v1.2.0's infer.py; the stage 2 package is
+  unchanged (with 1.2.0 it now sees high-passed audio too).
+  Balaton with stage1-v1.2.0 + stage2-v1.1.0 (`balaton_check.py --stage1
+  1.2.0`, `results/balaton_stage_check_v1.2.0.json`; descriptions only, no
+  labels): 30 events. The ferry file's two events were small craft by the
+  whole-event mean and now also say large (large yes in 48% and 71% of
+  their windows). But "yes at any window" is trigger-happy: large craft is
+  flagged in 21 of the 30 events (whole-event mean: 3), including the 10 hp outboard (large
+  yes in 10% of windows) and the electric motors (29-60%). Stage 2 is
+  experimental (near chance across sites); the event summary will need a
+  hold rule (e.g. yes for a minimum share of windows or several answers in a
+  row), set once stage 2 is retrained and labelled lake passes exist.
 
 ### Phase 4: FedAvg (IID and non-IID)
 

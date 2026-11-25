@@ -3,12 +3,16 @@
   python infer.py <recording.wav|.flac> [--package DIR] [--stage2 DIR] [--out scores.csv]
                   [--start-utc 2026-11-22T17:00:00Z]
 
-Standalone: needs only numpy, soundfile, soxr and onnxruntime, and the package
-folder (detector.onnx + contract.json + SHA256SUMS). It is copied into every
-package, so the package runs on its own (laptop or Raspberry Pi).
+Standalone: needs only numpy, soundfile, soxr and onnxruntime (and scipy for a
+package with a high-pass, 1.2.0 on), and the package folder (detector.onnx +
+contract.json + SHA256SUMS). It is copied into every package, so the package
+runs on its own (laptop or Raspberry Pi).
 
 Steps, all set by contract.json:
   1. read one channel of the recording (any sample rate; KRAKEN records 48 kHz);
+     if the contract has input.highpass (1.2.0 on), filter it at the recording
+     rate first: Butterworth high-pass, causal, state carried through the
+     stream (highpass(); a node runs the same filter block by block);
   2. resample the whole recording to the model rate (32 kHz) with soxr HQ,
      as in training;
   3. cut full windows (3 s, hop 3 s; a shorter tail is dropped);
@@ -18,14 +22,19 @@ Steps, all set by contract.json:
      package 1.1.0 on), track_events (SDD Table 2.5); otherwise each run of
      alert windows is one event (package 1.0.0).
   6. with --stage2 (a stage 2 package): score each window inside an event for
-     small craft and large craft present; per output, the running mean over
-     the event's windows so far against that output's threshold is the
-     event's classification (the last window gives the final one).
+     small craft and large craft present. Per output, the mean over the
+     event's most recent windows (--recent, default 5 = 15 s) against that
+     output's threshold is the current answer, so it follows what is in the
+     water now: a large ship joining a long small-craft event shows up. The
+     event's summary says yes for an output if the answer was yes at any
+     window of the event. --recent 0 gives the earlier rule (running mean
+     over the whole event; the last window gives the event's answer).
 
 Writes one CSV row per window: window, start_s, end_s, [start_utc], score,
 above, alert, event (0 = no event, else the event number), and with --stage2:
-score_<output>, mean_<output>, <output> (blank outside events). The printed
-summary lists every event (start, end, windows, classification).
+score_<output>, mean_<output> (the mean the answer uses), <output> (blank
+outside events). The printed summary lists every event (start, end, windows,
+classification, and with --recent the times the answer changed).
 """
 from __future__ import annotations
 
@@ -69,6 +78,23 @@ def read_channel(path: Path, channel: int) -> tuple[np.ndarray, int]:
     if channel >= x.shape[1]:
         raise ValueError(f"{path} has {x.shape[1]} channel(s); channel {channel} requested")
     return np.ascontiguousarray(x[:, channel]), sr
+
+
+def highpass(x: np.ndarray, sr: int, spec: dict, zi: np.ndarray | None = None,
+             return_state: bool = False):
+    """Causal Butterworth high-pass from the contract's input.highpass ({"order", "cutoff_hz"}).
+
+    Streaming: pass the returned state as zi with the next block (zi=None = start from rest, as at
+    the start of a recording). Filtering block by block with the carried state gives the same
+    output as filtering the whole recording at once."""
+    from scipy import signal
+    sos = signal.butter(int(spec["order"]), float(spec["cutoff_hz"]), btype="highpass", fs=sr, output="sos")
+    state = np.zeros((sos.shape[0], 2)) if zi is None else zi
+    y = np.empty(len(x), np.float32)
+    block = 1 << 22  # flat memory on long recordings
+    for i in range(0, len(x), block):
+        y[i:i + block], state = signal.sosfilt(sos, x[i:i + block], zi=state)
+    return (y, state) if return_state else y
 
 
 def to_model_rate(x: np.ndarray, sr: int, rate: int) -> np.ndarray:
@@ -178,18 +204,28 @@ def stage2_probabilities(contract: dict, session, package: Path, wins: np.ndarra
     return {k: np.stack([linear_probability(clf["weight_sets"][k][n], X) for n in names], axis=1) for k in order}
 
 
-def classify_events(events: np.ndarray, probs: np.ndarray, thresholds: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Running mean of each output's probabilities over each event's windows so far, and yes/no
-    (mean >= threshold). probs: (windows, outputs), used only where events > 0."""
+RECENT_WINDOWS = 5  # stage 2 answer = mean of the event's last 5 windows (15 s)
+
+
+def classify_events(events: np.ndarray, probs: np.ndarray, thresholds: np.ndarray,
+                    recent: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Per window inside an event, the mean of each output's probabilities and yes/no (mean >= threshold).
+
+    recent = 0: over all of the event's windows so far. recent = r > 0: over the event's last r windows
+    (fewer at the event's start); windows of an earlier event never count. probs: (windows, outputs),
+    used only where events > 0."""
     means = np.full(probs.shape, np.nan)
     for e in np.unique(events[events > 0]):
         idx = np.flatnonzero(events == e)
-        means[idx] = np.cumsum(probs[idx], axis=0) / np.arange(1, len(idx) + 1)[:, None]
+        c = np.concatenate([np.zeros((1, probs.shape[1])), np.cumsum(probs[idx], axis=0)])
+        i = np.arange(1, len(idx) + 1)
+        lo = np.zeros_like(i) if recent <= 0 else np.maximum(0, i - recent)
+        means[idx] = (c[i] - c[lo]) / (i - lo)[:, None]
     return means, means >= thresholds[None, :]
 
 
 def run(package: Path, recording: Path, out_csv: Path, start_utc: str | None = None,
-        channel: int | None = None, stage2: Path | None = None) -> dict:
+        channel: int | None = None, stage2: Path | None = None, recent: int = RECENT_WINDOWS) -> dict:
     contract, session = load(package)
     inp = contract["input"]
     c2 = sess2 = None
@@ -198,6 +234,8 @@ def run(package: Path, recording: Path, out_csv: Path, start_utc: str | None = N
         if any(c2["input"][key] != inp[key] for key in _SAME_INPUT):
             raise ValueError(f"the stage 2 package uses other windows or rate than stage 1 ({_SAME_INPUT})")
     x, sr = read_channel(recording, inp["channel"] if channel is None else channel)
+    if inp.get("highpass"):
+        x = highpass(x, sr, inp["highpass"])
     x = to_model_rate(x, sr, inp["model_sample_rate"])
     wins = windows(x, inp["window_samples"], inp["hop_samples"])
     s = score(session, contract, wins)
@@ -221,7 +259,7 @@ def run(package: Path, recording: Path, out_csv: Path, start_utc: str | None = N
         for k, p in found.items():
             probs = np.full((len(s), len(names)), np.nan)
             probs[inside] = p
-            means, yes = classify_events(events, probs, thr2)
+            means, yes = classify_events(events, probs, thr2, recent)
             sets[k] = ("" if k == "main" else f"_{k}", probs, means, yes)
     start = datetime.fromisoformat(start_utc.replace("Z", "+00:00")).astimezone(timezone.utc) if start_utc else None
     rate, hop, size = inp["model_sample_rate"], inp["hop_samples"], inp["window_samples"]
@@ -253,13 +291,27 @@ def run(package: Path, recording: Path, out_csv: Path, start_utc: str | None = N
         for suf, _, means, yes in sets.values():
             for j, n in enumerate(names):
                 item[f"mean_{n}{suf}"] = float(means[idx[-1], j])
-                item[f"{n}{suf}"] = int(yes[idx[-1], j])
+                # recent: yes if the answer was yes at any window; whole-event mean: the last window
+                item[f"{n}{suf}"] = int(yes[idx, j].any()) if recent > 0 else int(yes[idx[-1], j])
+                if recent > 0:
+                    item[f"share_yes_{n}{suf}"] = round(float(yes[idx, j].mean()), 4)
+            if recent > 0 and suf == "":
+                changes, last = [], None
+                for i in idx:
+                    now = tuple(int(v) for v in yes[i])
+                    if now != last:
+                        changes.append({"start_s": float(i * hop / rate),
+                                        **{n: now[j] for j, n in enumerate(names)}})
+                        last = now
+                item["answer_changes"] = changes
         event_list.append(item)
     out = {"recording": str(recording), "input_sample_rate": sr, "seconds": len(x) / rate,
            "windows": int(len(s)), "windows_above": int(above.sum()), "events": int(len(event_list)),
            "package_version": contract["version"], "csv": str(out_csv), "event_list": event_list}
     if c2 is not None:
         out["stage2_package_version"] = c2["version"]
+        out["stage2_answer"] = (f"mean of the event's last {recent} windows" if recent > 0
+                                else "running mean over the whole event")
     return out
 
 
@@ -271,11 +323,13 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="CSV path (default: <recording>.scores.csv)")
     ap.add_argument("--start-utc", default=None, help="UTC time of the first sample, e.g. 2026-11-22T17:00:00Z")
     ap.add_argument("--channel", type=int, default=None, help="override the contract's channel")
+    ap.add_argument("--recent", type=int, default=RECENT_WINDOWS,
+                    help=f"stage 2 answer from the event's last N windows (default {RECENT_WINDOWS}); 0 = whole event")
     args = ap.parse_args()
     rec = Path(args.recording)
     out = Path(args.out) if args.out else rec.with_suffix(rec.suffix + ".scores.csv")
     print(json.dumps(run(Path(args.package), rec, out, args.start_utc, args.channel,
-                         Path(args.stage2) if args.stage2 else None), indent=1))
+                         Path(args.stage2) if args.stage2 else None, args.recent), indent=1))
     return 0
 
 

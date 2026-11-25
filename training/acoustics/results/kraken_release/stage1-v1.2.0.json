@@ -1,0 +1,59 @@
+{
+ "package": "kraken_package\\stage1-v1.2.0",
+ "version": "1.2.0",
+ "from": "stage1-v1.1.0",
+ "threshold": 0.85,
+ "threshold_rule": "per-pass rule with margin: every reviewed boat pass of the lake run 2026-11-22 (AS-1, high-passed, 4-of-5 open rule) caught, threshold at least 0.05 below the highest one that still catches every pass",
+ "all_passes_up_to": 0.902,
+ "highpass": {
+  "type": "butterworth",
+  "order": 4,
+  "cutoff_hz": 20.0,
+  "causal": true,
+  "where": "on the recording at its own rate (48 kHz), before resampling",
+  "streaming": "scipy.signal.sosfilt with the filter state carried from block to block (infer.highpass)",
+  "response": "-3 dB at 20 Hz, -24 dB at 10 Hz, -48 dB at 5 Hz, ~0 dB from 50 Hz up"
+ },
+ "on_the_lake_run_it_was_picked_on": {
+  "per_pass": {
+   "passes": 11,
+   "detected": 11,
+   "per_pass_recall": 1.0,
+   "detected_by_opening": 6,
+   "detected_already_open": 5,
+   "alert_delay_s": {
+    "median": 17.0,
+    "max": 21.0,
+    "min": 10.0
+   },
+   "events": 24,
+   "events_opened_on": {
+    "vessel": 13,
+    "no_vessel": 2,
+    "uncertain": 5,
+    "excluded": 4
+   },
+   "false_events": 2,
+   "quiet_hours": 0.144,
+   "false_events_per_hour": 13.87
+  },
+  "per_window": {
+   "recall": 0.665648854961832,
+   "false_positive_rate": 0.21965317919075145
+  },
+  "events": 24
+ },
+ "checks": {
+  "golden_max_abs_diff": 4.76837158203125e-07,
+  "lake_scores_vs_stage1_hpf_check_max_abs_diff": 4.989999999871486e-07
+ },
+ "sha256": {
+  "contract.json": "6a33d272701e621aa92643b78aab000c7ee0b8c83c919e4305e34278a1ea44ca",
+  "detector.onnx": "8e03db0e535250e344de0e1ac7b0afd250af9023ca554f696b6e717adbe0ce79",
+  "detector_state_dict.pt": "82b55800b983d7944449402ee420a2fac2b33fadc5c1fa1da0c86ceaae972493",
+  "golden_input.npy": "2d5a18034b10e5032d29297b86a9ebab02c4a4e4a4b7cb6ec730a4f9bbfb7f7d",
+  "golden_output.npy": "186bd71554b778ee6a6b828409da9000c923337557eabad03276d50c42bb07df",
+  "infer.py": "1a3f260ef48d48a08bf3ce736814f5456acd4f706418930bef3267bff1dedf57"
+ },
+ "reproduce": ".venv/Scripts/python.exe export_stage1_hp.py"
+}

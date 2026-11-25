@@ -1,0 +1,160 @@
+{
+ "purpose": "Stage 1 at the lake: 20 Hz high-pass, fine-tuning on lake windows, and level over background.",
+ "package": "stage1-v1.1.0",
+ "filter": "20 Hz high-pass on every method",
+ "recipe": {
+  "steps": 300,
+  "batch": 16,
+  "lr": 3e-05,
+  "weight_decay": 0.01,
+  "smoothing": 0.1,
+  "qiandao_clips": 1500,
+  "trainable": "all",
+  "augment": "circular shift + SpecAugment"
+ },
+ "seed": 20261124,
+ "recall_target": 0.7,
+ "history_windows": 100,
+ "block_windows": 10,
+ "labels": "results\\field\\lake11-22\\windows.csv",
+ "parts": {
+  "before": {
+   "vessel": 295,
+   "no_vessel": 53,
+   "stretches": 3
+  },
+  "after": {
+   "vessel": 360,
+   "no_vessel": 120,
+   "stretches": 8
+  }
+ },
+ "folds": {
+  "fit_before_score_after": {
+   "packaged": {
+    "roc_auc": 0.7648,
+    "threshold": 0.801,
+    "recall": 0.7917,
+    "false_alarm_rate": 0.4333,
+    "stretches_detected": "8/8",
+    "events_opened_on_no_vessel": 4,
+    "events_in_part": 20
+   },
+   "level": {
+    "roc_auc": 0.9269,
+    "threshold": 0.9742,
+    "recall": 0.8611,
+    "false_alarm_rate": 0.1917,
+    "stretches_detected": "8/8",
+    "events_opened_on_no_vessel": 2,
+    "events_in_part": 15,
+    "coefficients_std": {
+     "packaged_logit": 2.892,
+     "broad_db": 1.471,
+     "hi_db": 2.064
+    }
+   },
+   "level_only": {
+    "roc_auc": 0.9315,
+    "threshold": 0.7095,
+    "recall": 0.9139,
+    "false_alarm_rate": 0.2333,
+    "stretches_detected": "8/8",
+    "events_opened_on_no_vessel": 3,
+    "events_in_part": 15
+   },
+   "finetune": {
+    "roc_auc": 0.7609,
+    "threshold": 0.8772,
+    "recall": 0.8306,
+    "false_alarm_rate": 0.4333,
+    "stretches_detected": "8/8",
+    "events_opened_on_no_vessel": 3,
+    "events_in_part": 14,
+    "qiandaoear22_val_roc_auc": 0.8026,
+    "windows": {
+     "train": 265,
+     "threshold_pick": 83,
+     "threshold_pick_no_vessel": 10
+    },
+    "seconds": 61
+   },
+   "finetune+level": {
+    "roc_auc": 0.8958,
+    "threshold": 0.9751,
+    "recall": 0.8611,
+    "false_alarm_rate": 0.2667,
+    "stretches_detected": "8/8",
+    "events_opened_on_no_vessel": 2,
+    "events_in_part": 15
+   }
+  },
+  "fit_after_score_before": {
+   "packaged": {
+    "roc_auc": 0.9627,
+    "threshold": 0.853,
+    "recall": 0.5966,
+    "false_alarm_rate": 0.0,
+    "stretches_detected": "3/3",
+    "events_opened_on_no_vessel": 0,
+    "events_in_part": 8
+   },
+   "level": {
+    "roc_auc": 0.9721,
+    "threshold": 0.8268,
+    "recall": 0.4441,
+    "false_alarm_rate": 0.0,
+    "stretches_detected": "3/3",
+    "events_opened_on_no_vessel": 0,
+    "events_in_part": 3,
+    "coefficients_std": {
+     "packaged_logit": 0.874,
+     "broad_db": 2.829,
+     "hi_db": 1.047
+    }
+   },
+   "level_only": {
+    "roc_auc": 0.9053,
+    "threshold": 0.8088,
+    "recall": 0.4407,
+    "false_alarm_rate": 0.0,
+    "stretches_detected": "3/3",
+    "events_opened_on_no_vessel": 0,
+    "events_in_part": 3
+   },
+   "finetune": {
+    "roc_auc": 0.9791,
+    "threshold": 0.7855,
+    "recall": 0.5966,
+    "false_alarm_rate": 0.0,
+    "stretches_detected": "3/3",
+    "events_opened_on_no_vessel": 0,
+    "events_in_part": 8,
+    "qiandaoear22_val_roc_auc": 0.8149,
+    "windows": {
+     "train": 349,
+     "threshold_pick": 131,
+     "threshold_pick_no_vessel": 25
+    },
+    "seconds": 35
+   },
+   "finetune+level": {
+    "roc_auc": 0.9023,
+    "threshold": 0.8603,
+    "recall": 0.4407,
+    "false_alarm_rate": 0.0,
+    "stretches_detected": "3/3",
+    "events_opened_on_no_vessel": 0,
+    "events_in_part": 3
+   }
+  }
+ },
+ "final": {
+  "checkpoint": "checkpoints\\stage1_lake_v1.2_candidate.pt",
+  "threshold": 0.7477529048919678,
+  "trained_windows": 614,
+  "threshold_pick_windows": 214,
+  "note": "trained on both parts: no lake windows are left to test it on"
+ },
+ "reproduce": ".venv/Scripts/python.exe stage1_lake_adapt.py"
+}

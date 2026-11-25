@@ -1,0 +1,675 @@
+{
+  "made_at": "2026-11-25T17:18:42+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "021c6c8cc1976916496b3e6f6bcf6fef45ffb412",
+    "dirty": true
+  },
+  "purpose": "Stage 1 (a kraken_package/stage1-v* package) on the labelled Saguaro Lake run, 2026-11-22 (AS-1 audio).",
+  "package": {
+    "stage1": "stage1-v1.2.0",
+    "threshold": 0.85,
+    "highpass": {
+      "type": "butterworth",
+      "order": 4,
+      "cutoff_hz": 20.0,
+      "causal": true,
+      "where": "on the recording at its own rate (48 kHz), before resampling",
+      "streaming": "scipy.signal.sosfilt with the filter state carried from block to block (infer.highpass)",
+      "response": "-3 dB at 20 Hz, -24 dB at 10 Hz, -48 dB at 5 Hz, ~0 dB from 50 Hz up"
+    },
+    "alert_rule": "4 of 5",
+    "close_rule": "m=4 below t_off"
+  },
+  "recording": {
+    "run": "20261122T225734Z_nessie",
+    "first_sample_utc": "2026-11-22T22:57:34.980000Z",
+    "seconds": 3911.0,
+    "windows": 1303,
+    "windows_above": 675,
+    "events": 24
+  },
+  "labels": "results/field/lake11-22/windows.csv (from segments.csv; see field_labels.py)",
+  "per_pass": {
+    "passes": 11,
+    "detected": 11,
+    "per_pass_recall": 1.0,
+    "detected_by_opening": 6,
+    "detected_already_open": 5,
+    "alert_delay_s": {
+      "median": 17.0,
+      "max": 21.0,
+      "min": 10.0
+    },
+    "events": 24,
+    "events_opened_on": {
+      "vessel": 13,
+      "no_vessel": 2,
+      "uncertain": 5,
+      "excluded": 4
+    },
+    "false_events": 2,
+    "quiet_hours": 0.144,
+    "false_events_per_hour": 13.87,
+    "list": [
+      {
+        "start_local": "15:57:58",
+        "end_local": "15:59:40",
+        "windows": 33,
+        "detected": true,
+        "how": "already_open",
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:03:23",
+        "end_local": "16:09:50",
+        "windows": 128,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 21.0
+      },
+      {
+        "start_local": "16:10:02",
+        "end_local": "16:16:57",
+        "windows": 137,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 15.0
+      },
+      {
+        "start_local": "16:32:15",
+        "end_local": "16:34:22",
+        "windows": 41,
+        "detected": true,
+        "how": "already_open",
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:37:00",
+        "end_local": "16:39:22",
+        "windows": 46,
+        "detected": true,
+        "how": "already_open",
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:40:40",
+        "end_local": "16:44:20",
+        "windows": 73,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 19.0
+      },
+      {
+        "start_local": "16:45:00",
+        "end_local": "16:45:33",
+        "windows": 10,
+        "detected": true,
+        "how": "already_open",
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "16:46:08",
+        "end_local": "16:46:50",
+        "windows": 13,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 15.0
+      },
+      {
+        "start_local": "16:48:28",
+        "end_local": "16:51:27",
+        "windows": 59,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 19.0
+      },
+      {
+        "start_local": "16:54:00",
+        "end_local": "16:59:50",
+        "windows": 116,
+        "detected": true,
+        "how": "already_open",
+        "alert_delay_s": null
+      },
+      {
+        "start_local": "17:00:55",
+        "end_local": "17:01:30",
+        "windows": 11,
+        "detected": true,
+        "how": "opened",
+        "alert_delay_s": 10.0
+      }
+    ]
+  },
+  "per_window": {
+    "threshold": 0.85,
+    "recall": 0.665648854961832,
+    "false_positive_rate": 0.21965317919075145,
+    "balanced_accuracy": 0.7229978378855403,
+    "roc_auc": 0.8066010678197943,
+    "windows": {
+      "vessel": 655,
+      "no_vessel": 173
+    }
+  },
+  "recall_by_closest_logged_distance": {
+    "near <100 m": {
+      "windows": 334,
+      "recall": 0.6467065868263473,
+      "share_in_event": 0.6526946107784432,
+      "median_score": 0.910289675
+    },
+    "medium 100-500 m": {
+      "windows": 181,
+      "recall": 0.7679558011049724,
+      "share_in_event": 0.8729281767955801,
+      "median_score": 0.915286124
+    },
+    "far >500 m": {
+      "windows": 18,
+      "recall": 0.3888888888888889,
+      "share_in_event": 0.3333333333333333,
+      "median_score": 0.766474396
+    },
+    "no logged vessel": {
+      "windows": 122,
+      "recall": 0.6065573770491803,
+      "share_in_event": 0.5901639344262295,
+      "median_score": 0.8969804644999999
+    }
+  },
+  "time_in_event": {
+    "vessel_windows_in_event": 0.6931297709923664,
+    "no_vessel_windows_in_event": 0.2254335260115607,
+    "excluded_windows_in_event": 0.5174825174825175
+  },
+  "events": {
+    "count": 24,
+    "opened_in_no_vessel": 2,
+    "list": [
+      {
+        "event": 1,
+        "start_local": "15:57:43",
+        "end_local": "15:59:52",
+        "windows": 43,
+        "opening_window_label": "uncertain",
+        "labels": {
+          "vessel": 32,
+          "uncertain": 11
+        }
+      },
+      {
+        "event": 2,
+        "start_local": "16:03:40",
+        "end_local": "16:04:43",
+        "windows": 21,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 21
+        }
+      },
+      {
+        "event": 3,
+        "start_local": "16:05:58",
+        "end_local": "16:06:13",
+        "windows": 5,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 5
+        }
+      },
+      {
+        "event": 4,
+        "start_local": "16:06:34",
+        "end_local": "16:07:16",
+        "windows": 14,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 14
+        }
+      },
+      {
+        "event": 5,
+        "start_local": "16:07:28",
+        "end_local": "16:08:40",
+        "windows": 24,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 24
+        }
+      },
+      {
+        "event": 6,
+        "start_local": "16:09:19",
+        "end_local": "16:10:01",
+        "windows": 14,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 9,
+          "uncertain": 5
+        }
+      },
+      {
+        "event": 7,
+        "start_local": "16:10:13",
+        "end_local": "16:13:19",
+        "windows": 62,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 62
+        }
+      },
+      {
+        "event": 8,
+        "start_local": "16:15:46",
+        "end_local": "16:17:10",
+        "windows": 28,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 22,
+          "uncertain": 6
+        }
+      },
+      {
+        "event": 9,
+        "start_local": "16:17:37",
+        "end_local": "16:18:49",
+        "windows": 24,
+        "opening_window_label": "uncertain",
+        "labels": {
+          "uncertain": 7,
+          "excluded": 17
+        }
+      },
+      {
+        "event": 10,
+        "start_local": "16:23:43",
+        "end_local": "16:24:34",
+        "windows": 17,
+        "opening_window_label": "excluded",
+        "labels": {
+          "excluded": 17
+        }
+      },
+      {
+        "event": 11,
+        "start_local": "16:25:07",
+        "end_local": "16:25:43",
+        "windows": 12,
+        "opening_window_label": "excluded",
+        "labels": {
+          "excluded": 12
+        }
+      },
+      {
+        "event": 12,
+        "start_local": "16:27:01",
+        "end_local": "16:31:37",
+        "windows": 92,
+        "opening_window_label": "excluded",
+        "labels": {
+          "excluded": 92
+        }
+      },
+      {
+        "event": 13,
+        "start_local": "16:31:46",
+        "end_local": "16:34:43",
+        "windows": 59,
+        "opening_window_label": "excluded",
+        "labels": {
+          "vessel": 41,
+          "uncertain": 8,
+          "excluded": 10
+        }
+      },
+      {
+        "event": 14,
+        "start_local": "16:36:49",
+        "end_local": "16:38:22",
+        "windows": 31,
+        "opening_window_label": "uncertain",
+        "labels": {
+          "vessel": 27,
+          "uncertain": 4
+        }
+      },
+      {
+        "event": 15,
+        "start_local": "16:39:01",
+        "end_local": "16:40:13",
+        "windows": 24,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 6,
+          "no_vessel": 16,
+          "uncertain": 2
+        }
+      },
+      {
+        "event": 16,
+        "start_local": "16:40:55",
+        "end_local": "16:45:55",
+        "windows": 100,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 76,
+          "no_vessel": 6,
+          "uncertain": 18
+        }
+      },
+      {
+        "event": 17,
+        "start_local": "16:46:19",
+        "end_local": "16:47:04",
+        "windows": 15,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 9,
+          "uncertain": 6
+        }
+      },
+      {
+        "event": 18,
+        "start_local": "16:47:46",
+        "end_local": "16:48:01",
+        "windows": 5,
+        "opening_window_label": "no_vessel",
+        "labels": {
+          "no_vessel": 5
+        }
+      },
+      {
+        "event": 19,
+        "start_local": "16:48:43",
+        "end_local": "16:48:58",
+        "windows": 5,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 5
+        }
+      },
+      {
+        "event": 20,
+        "start_local": "16:50:40",
+        "end_local": "16:51:37",
+        "windows": 19,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 14,
+          "no_vessel": 3,
+          "uncertain": 2
+        }
+      },
+      {
+        "event": 21,
+        "start_local": "16:53:10",
+        "end_local": "16:58:04",
+        "windows": 98,
+        "opening_window_label": "no_vessel",
+        "labels": {
+          "vessel": 81,
+          "no_vessel": 9,
+          "uncertain": 8
+        }
+      },
+      {
+        "event": 22,
+        "start_local": "16:59:58",
+        "end_local": "17:00:43",
+        "windows": 15,
+        "opening_window_label": "uncertain",
+        "labels": {
+          "uncertain": 15
+        }
+      },
+      {
+        "event": 23,
+        "start_local": "17:01:01",
+        "end_local": "17:01:19",
+        "windows": 6,
+        "opening_window_label": "vessel",
+        "labels": {
+          "vessel": 6
+        }
+      },
+      {
+        "event": 24,
+        "start_local": "17:02:25",
+        "end_local": "17:02:40",
+        "windows": 5,
+        "opening_window_label": "uncertain",
+        "labels": {
+          "uncertain": 5
+        }
+      }
+    ]
+  },
+  "open_rule_diagnostic": {
+    "note": "same recording, package threshold; earliest_alert_s = k windows of sound before the node can open an event",
+    "table": [
+      {
+        "k": 4,
+        "n": 5,
+        "earliest_alert_s": 12.0,
+        "per_pass_recall": 1.0,
+        "detected": 11,
+        "passes": 11,
+        "detected_already_open": 5,
+        "alert_delay_s": {
+          "median": 17.0,
+          "max": 21.0,
+          "min": 10.0
+        },
+        "false_events": 2,
+        "false_events_per_hour": 13.87,
+        "events": 24
+      },
+      {
+        "k": 3,
+        "n": 4,
+        "earliest_alert_s": 9.0,
+        "per_pass_recall": 1.0,
+        "detected": 11,
+        "passes": 11,
+        "detected_already_open": 5,
+        "alert_delay_s": {
+          "median": 14.0,
+          "max": 18.0,
+          "min": 7.0
+        },
+        "false_events": 3,
+        "false_events_per_hour": 20.81,
+        "events": 28
+      },
+      {
+        "k": 2,
+        "n": 3,
+        "earliest_alert_s": 6.0,
+        "per_pass_recall": 1.0,
+        "detected": 11,
+        "passes": 11,
+        "detected_already_open": 8,
+        "alert_delay_s": {
+          "median": 6.0,
+          "max": 15.0,
+          "min": 4.0
+        },
+        "false_events": 5,
+        "false_events_per_hour": 34.68,
+        "events": 37
+      },
+      {
+        "k": 2,
+        "n": 2,
+        "earliest_alert_s": 6.0,
+        "per_pass_recall": 1.0,
+        "detected": 11,
+        "passes": 11,
+        "detected_already_open": 7,
+        "alert_delay_s": {
+          "median": 9.5,
+          "max": 15.0,
+          "min": 4.0
+        },
+        "false_events": 4,
+        "false_events_per_hour": 27.75,
+        "events": 33
+      },
+      {
+        "k": 1,
+        "n": 1,
+        "earliest_alert_s": 3.0,
+        "per_pass_recall": 1.0,
+        "detected": 11,
+        "passes": 11,
+        "detected_already_open": 9,
+        "alert_delay_s": {
+          "median": 2.0,
+          "max": 3.0,
+          "min": 1.0
+        },
+        "false_events": 8,
+        "false_events_per_hour": 55.49,
+        "events": 51
+      }
+    ]
+  },
+  "threshold_diagnostic": {
+    "note": "same recording; not a basis for a new threshold on its own",
+    "table": [
+      {
+        "threshold": 0.5,
+        "recall": 0.9419847328244275,
+        "false_positive_rate": 0.6242774566473989,
+        "balanced_accuracy": 0.6588536380885144,
+        "per_pass_recall": 1.0,
+        "alert_delay_s": {
+          "median": 14.0,
+          "max": 14.0,
+          "min": 14.0
+        },
+        "false_events": 2,
+        "false_events_per_hour": 13.87,
+        "events": 11
+      },
+      {
+        "threshold": 0.7,
+        "recall": 0.8473282442748091,
+        "false_positive_rate": 0.36416184971098264,
+        "balanced_accuracy": 0.7415831972819132,
+        "per_pass_recall": 1.0,
+        "alert_delay_s": {
+          "median": 16.0,
+          "max": 16.0,
+          "min": 16.0
+        },
+        "false_events": 4,
+        "false_events_per_hour": 27.75,
+        "events": 17
+      },
+      {
+        "threshold": 0.8,
+        "recall": 0.7526717557251908,
+        "false_positive_rate": 0.30057803468208094,
+        "balanced_accuracy": 0.7260468605215549,
+        "per_pass_recall": 1.0,
+        "alert_delay_s": {
+          "median": 19.0,
+          "max": 21.0,
+          "min": 7.0
+        },
+        "false_events": 4,
+        "false_events_per_hour": 27.75,
+        "events": 26
+      },
+      {
+        "threshold": 0.9,
+        "recall": 0.5358778625954198,
+        "false_positive_rate": 0.14450867052023122,
+        "balanced_accuracy": 0.6956845960375942,
+        "per_pass_recall": 1.0,
+        "alert_delay_s": {
+          "median": 15.0,
+          "max": 136.0,
+          "min": 2.0
+        },
+        "false_events": 1,
+        "false_events_per_hour": 6.94,
+        "events": 25
+      },
+      {
+        "threshold": 0.9387,
+        "recall": 0.34961832061068704,
+        "false_positive_rate": 0.06358381502890173,
+        "balanced_accuracy": 0.6430172527908927,
+        "per_pass_recall": 0.8182,
+        "alert_delay_s": {
+          "median": 34.0,
+          "max": 213.0,
+          "min": 11.0
+        },
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 16
+      },
+      {
+        "threshold": 0.97,
+        "recall": 0.09770992366412214,
+        "false_positive_rate": 0.005780346820809248,
+        "balanced_accuracy": 0.5459647884216564,
+        "per_pass_recall": 0.2727,
+        "alert_delay_s": {
+          "median": 71.0,
+          "max": 147.0,
+          "min": 5.0
+        },
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 5
+      },
+      {
+        "threshold": 0.99,
+        "recall": 0.0030534351145038168,
+        "false_positive_rate": 0.0,
+        "balanced_accuracy": 0.5015267175572519,
+        "per_pass_recall": 0.0,
+        "alert_delay_s": null,
+        "false_events": 0,
+        "false_events_per_hour": 0.0,
+        "events": 0
+      }
+    ]
+  },
+  "score_quantiles": {
+    "vessel": {
+      "10": 0.5891987678,
+      "25": 0.801512003,
+      "50": 0.909269214,
+      "75": 0.951958835,
+      "90": 0.9697564124
+    },
+    "no_vessel": {
+      "10": 0.2296071054,
+      "25": 0.386992007,
+      "50": 0.572894156,
+      "75": 0.824062884,
+      "90": 0.9141833067999999
+    }
+  },
+  "level_baseline": {
+    "band_hz": [
+      200,
+      6000
+    ],
+    "roc_auc": 0.9701451705422937,
+    "median_dbfs": {
+      "vessel": -64.7571404341615,
+      "no_vessel": -76.30337011239668
+    },
+    "note": "same recording, no threshold chosen; context only"
+  },
+  "reproduce": ".venv/Scripts/python.exe field_labels.py && .venv/Scripts/python.exe field_eval.py"
+}
