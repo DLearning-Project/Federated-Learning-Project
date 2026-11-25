@@ -1029,6 +1029,15 @@ craft balanced accuracy per pass (a pass = one recording):
   golden output matches (4.8e-7), the package reproduces the high-passed
   lake scores (5e-7). Needs scipy on the node. Level over background is not
   in the package: it waits for a second lake session to show it holds.
+  Release check on QiandaoEar22 validation (`stage1_v12_val_check.py`,
+  `results/kraken_release/stage1-v1.2.0_val_check.json`; validation, as
+  the test split was used for 1.1.0; it cannot judge the lake threshold,
+  only whether 1.2.0 misbehaves on clean audio): 1.1.0 57/61 passes, 5
+  false events in 35 min of background (8.6/h), events open 10.1 min per
+  hour of background; high-pass at 0.9387 the same (57/61, 5); 1.2.0
+  (high-pass, 0.85) 58/61, 6 false events (10.3/h), open 16.8 min/h, median
+  alert 12 s in all three. No breakage; the lower threshold costs one more
+  false event and longer open events on clean audio.
 - **Alert timing on the lake (2026-11-25; `field_eval.py` open-rule table,
   plus a one-off 1 s hop check):** 4 of 5 at hop 3 s needs at least 12 s of
   vessel sound before an event can open, so SRD 4.1.5 (alert <= 10 s)
