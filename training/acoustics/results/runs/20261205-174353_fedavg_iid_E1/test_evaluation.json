@@ -1,0 +1,267 @@
+{
+  "run_id": "20261205-174353_fedavg_iid_E1",
+  "split": "test",
+  "evaluated_at": "2026-12-05T18:26:47+00:00",
+  "env": {
+    "collected_at": "2026-12-05T18:26:47+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+      "dirty": true
+    }
+  },
+  "scoring": "float32 (train.predict)",
+  "previous_test_evaluations": [],
+  "checkpoint": "checkpoints/20261205-174353_fedavg_iid_E1/best.pt",
+  "checkpoint_sha256": "dc251a77b4c640f06d11d1c66bc9eea166981634fff24bcea0eff59aae437723",
+  "threshold": 0.9468238949775696,
+  "threshold_from": "selection_fp32.json (validation, float32)",
+  "distinct_scores": 2141,
+  "class_counts": [
+    700,
+    1445
+  ],
+  "window_metrics_at_threshold": {
+    "threshold": 0.9468238949775696,
+    "n": 2145,
+    "confusion": {
+      "tn": 646,
+      "fp": 54,
+      "fn": 316,
+      "tp": 1129
+    },
+    "precision_vessel": 0.9543533389687235,
+    "recall_vessel": 0.7813148788927335,
+    "f1_vessel": 0.8592085235920851,
+    "precision_no_vessel": 0.6715176715176715,
+    "recall_no_vessel": 0.9228571428571428,
+    "f1_no_vessel": 0.7773766546329722,
+    "macro_f1": 0.8182925891125287,
+    "accuracy": 0.8275058275058275,
+    "balanced_accuracy": 0.8520860108749382,
+    "roc_auc": 0.9435763717251606
+  },
+  "window_metrics_at_0.5": {
+    "threshold": 0.5,
+    "n": 2145,
+    "confusion": {
+      "tn": 485,
+      "fp": 215,
+      "fn": 25,
+      "tp": 1420
+    },
+    "precision_vessel": 0.8685015290519877,
+    "recall_vessel": 0.9826989619377162,
+    "f1_vessel": 0.922077922077922,
+    "precision_no_vessel": 0.9509803921568627,
+    "recall_no_vessel": 0.6928571428571428,
+    "f1_no_vessel": 0.8016528925619835,
+    "macro_f1": 0.8618654073199528,
+    "accuracy": 0.8881118881118881,
+    "balanced_accuracy": 0.8377780523974295,
+    "roc_auc": 0.9435763717251606
+  },
+  "buoy": {
+    "2_of_3": {
+      "background": {
+        "rule": "2 of 3",
+        "events": 8,
+        "windows": 700,
+        "hours": 0.5833333333333334,
+        "false_alarms_per_hour": 13.714285714285714,
+        "by_file": {
+          "noise_target/noise/DATA0001/DATA0032.WAV": {
+            "windows": 100,
+            "events": 2
+          },
+          "noise_target/noise/DATA0001/DATA0033.WAV": {
+            "windows": 100,
+            "events": 1
+          },
+          "noise_target/noise/DATA0001/DATA0034.WAV": {
+            "windows": 100,
+            "events": 3
+          },
+          "noise_target/noise/DATA0001/DATA0047.WAV": {
+            "windows": 100,
+            "events": 2
+          },
+          "noise_target/noise/DATA0001/DATA0048.WAV": {
+            "windows": 100,
+            "events": 0
+          },
+          "noise_target/noise/DATA0001/DATA0125.WAV": {
+            "windows": 100,
+            "events": 0
+          },
+          "noise_target/noise/DATA0001/DATA0126.WAV": {
+            "windows": 100,
+            "events": 0
+          }
+        }
+      },
+      "vessel_passes": {
+        "rule": "2 of 3",
+        "passes": 45,
+        "detected": 43,
+        "detected_share": 0.9555555555555556,
+        "passes_shorter_than_k": 1,
+        "pass_length_clips": {
+          "min": 1,
+          "median": 21.0,
+          "max": 100
+        },
+        "earliest_possible_s": 6.0,
+        "seconds_to_alert": {
+          "median": 6.0,
+          "p90": 12.0,
+          "max": 87.0
+        },
+        "by_closest_distance": {
+          "F": {
+            "passes": 6,
+            "detected": 6,
+            "share": 1.0
+          },
+          "M": {
+            "passes": 15,
+            "detected": 14,
+            "share": 0.9333333333333333
+          },
+          "N": {
+            "passes": 24,
+            "detected": 23,
+            "share": 0.9583333333333334
+          }
+        },
+        "missed": [
+          {
+            "pass": "20220625124843|SpeedBoat:M:M|0",
+            "clips": 30,
+            "closest_distance": "M"
+          },
+          {
+            "pass": "20220628152315|SpeedBoat:N:S&SpeedBoat:M:M&SpeedBoat:M:M&SpeedBoat:F:W|0",
+            "clips": 1,
+            "closest_distance": "N"
+          }
+        ]
+      }
+    },
+    "1_of_1": {
+      "background": {
+        "rule": "1 of 1",
+        "events": 20,
+        "windows": 700,
+        "hours": 0.5833333333333334,
+        "false_alarms_per_hour": 34.285714285714285,
+        "by_file": {
+          "noise_target/noise/DATA0001/DATA0032.WAV": {
+            "windows": 100,
+            "events": 4
+          },
+          "noise_target/noise/DATA0001/DATA0033.WAV": {
+            "windows": 100,
+            "events": 2
+          },
+          "noise_target/noise/DATA0001/DATA0034.WAV": {
+            "windows": 100,
+            "events": 11
+          },
+          "noise_target/noise/DATA0001/DATA0047.WAV": {
+            "windows": 100,
+            "events": 3
+          },
+          "noise_target/noise/DATA0001/DATA0048.WAV": {
+            "windows": 100,
+            "events": 0
+          },
+          "noise_target/noise/DATA0001/DATA0125.WAV": {
+            "windows": 100,
+            "events": 0
+          },
+          "noise_target/noise/DATA0001/DATA0126.WAV": {
+            "windows": 100,
+            "events": 0
+          }
+        }
+      },
+      "vessel_passes": {
+        "rule": "1 of 1",
+        "passes": 45,
+        "detected": 45,
+        "detected_share": 1.0,
+        "passes_shorter_than_k": 0,
+        "pass_length_clips": {
+          "min": 1,
+          "median": 21.0,
+          "max": 100
+        },
+        "earliest_possible_s": 3.0,
+        "seconds_to_alert": {
+          "median": 3.0,
+          "p90": 9.0,
+          "max": 66.0
+        },
+        "by_closest_distance": {
+          "F": {
+            "passes": 6,
+            "detected": 6,
+            "share": 1.0
+          },
+          "M": {
+            "passes": 15,
+            "detected": 15,
+            "share": 1.0
+          },
+          "N": {
+            "passes": 24,
+            "detected": 24,
+            "share": 1.0
+          }
+        },
+        "missed": []
+      }
+    }
+  },
+  "buoy_notes": [
+    "Alert rule 2 of 3 fixed before evaluation, not tuned; 1 of 1 (every window) shown for comparison.",
+    "Background files are hand-picked clean recordings, so false alarms per hour are optimistic for a real buoy.",
+    "Ship recordings contain only labeled vessel segments, so passes cannot measure false alarms.",
+    "Clips of one pass are assumed back to back in time (3 s each); the names do not give absolute times."
+  ],
+  "breakdown": "test_breakdown.json",
+  "reproduce": ".venv/Scripts/python.exe evaluate.py test results/runs/20261205-174353_fedavg_iid_E1 --k 2 --n 3"
+}

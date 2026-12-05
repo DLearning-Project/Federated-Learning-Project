@@ -5,7 +5,7 @@ from app.core.config import get_settings
 from . import service
 from .clips import ClipNotFound
 from .dsp import UnsupportedAudio
-from .schemas import ClipList, FedAvgInput, FedAvgResponse, SpectrogramInput, SpectrogramResponse
+from .schemas import ClipList, ExperimentsResponse, FedAvgInput, FedAvgResponse, SpectrogramInput, SpectrogramResponse
 
 router = APIRouter(prefix="/acoustics", tags=["acoustics"])
 
@@ -29,3 +29,12 @@ def spectrogram(body: SpectrogramInput) -> SpectrogramResponse:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except UnsupportedAudio as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/experiments", response_model=ExperimentsResponse)
+def experiments() -> ExperimentsResponse:
+    """Measured centralized and FedAvg training results (precomputed offline)."""
+    try:
+        return service.experiments()
+    except service.ExperimentsMissing as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

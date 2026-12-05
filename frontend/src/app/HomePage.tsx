@@ -56,8 +56,9 @@ export function HomePage() {
 
       <Card variant="inset" title="About this MVP">
         <p className="small">
-          All numbers are <strong>illustrative</strong>. Calculations run on a small FastAPI backend, and no real model training, dataset downloads or GPU
-          work happens yet. Your settings are kept while you move between pages, but reset when you refresh.
+          Most numbers are <strong>illustrative</strong> and computed by a small FastAPI backend. The underwater acoustics module also shows{' '}
+          <strong>measured</strong> results from CNN training runs done offline on a GPU; every chart says which kind it is. Your settings are kept while you
+          move between pages, but reset when you refresh.
         </p>
       </Card>
     </div>

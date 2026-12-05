@@ -1,0 +1,2220 @@
+{
+ "generated_at": "2026-12-05T18:59:07+00:00",
+ "source": "training/acoustics/export_web.py (from saved run records; nothing is trained or re-scored)",
+ "task": "vessel present / no vessel in a 3 s window (binary)",
+ "dataset": {
+  "name": "QiandaoEar22",
+  "split_counts": {
+   "train": {
+    "windows": 10808,
+    "vessel": 7208,
+    "no_vessel": 3600
+   },
+   "val": {
+    "windows": 2139,
+    "vessel": 1439,
+    "no_vessel": 700
+   },
+   "test": {
+    "windows": 2145,
+    "vessel": 1445,
+    "no_vessel": 700
+   }
+  },
+  "grouping": "recording sessions never span train / validation / test"
+ },
+ "experiments": [
+  {
+   "id": "centralized",
+   "label": "Centralized",
+   "method": "centralized",
+   "partition": null,
+   "local_epochs": null,
+   "run_id": "20261113-005739_lr3e-5_ls0.1",
+   "clients": 1,
+   "step_unit": "epoch",
+   "curve": [
+    {
+     "step": 1,
+     "passes": 1,
+     "stage": "head",
+     "train_loss": 0.28329149911043644,
+     "val_loss": 0.5754765272140503,
+     "val_roc_auc": 0.8904293656308944,
+     "val_balanced_accuracy_at_0_5": 0.780366822197955,
+     "seconds": 76.99503649998223
+    },
+    {
+     "step": 2,
+     "passes": 2,
+     "stage": "head",
+     "train_loss": 0.24494003865738254,
+     "val_loss": 0.537455141544342,
+     "val_roc_auc": 0.8933594758264668,
+     "val_balanced_accuracy_at_0_5": 0.7910811079122406,
+     "seconds": 20.579524399974616
+    },
+    {
+     "step": 3,
+     "passes": 3,
+     "stage": "all",
+     "train_loss": 0.2759021115161859,
+     "val_loss": 0.7120732069015503,
+     "val_roc_auc": 0.9125047155762931,
+     "val_balanced_accuracy_at_0_5": 0.7578571428571428,
+     "seconds": 53.854458299989346
+    },
+    {
+     "step": 4,
+     "passes": 4,
+     "stage": "all",
+     "train_loss": 0.24585859692599665,
+     "val_loss": 0.5467370748519897,
+     "val_roc_auc": 0.9377598530725701,
+     "val_balanced_accuracy_at_0_5": 0.8010811079122406,
+     "seconds": 51.11187580000842
+    },
+    {
+     "step": 5,
+     "passes": 5,
+     "stage": "all",
+     "train_loss": 0.23916240794229826,
+     "val_loss": 0.551691472530365,
+     "val_roc_auc": 0.94286161024521,
+     "val_balanced_accuracy_at_0_5": 0.79,
+     "seconds": 12230.551034100004
+    },
+    {
+     "step": 6,
+     "passes": 6,
+     "stage": "all",
+     "train_loss": 0.22733503624212292,
+     "val_loss": 0.5587915182113647,
+     "val_roc_auc": 0.9235892981236971,
+     "val_balanced_accuracy_at_0_5": 0.7857142857142857,
+     "seconds": 38.27413850001176
+    },
+    {
+     "step": 7,
+     "passes": 7,
+     "stage": "all",
+     "train_loss": 0.2262410360583546,
+     "val_loss": 0.5984618067741394,
+     "val_roc_auc": 0.9003221483172839,
+     "val_balanced_accuracy_at_0_5": 0.78,
+     "seconds": 28216.39209119999
+    },
+    {
+     "step": 8,
+     "passes": 8,
+     "stage": "all",
+     "train_loss": 0.2223963227914405,
+     "val_loss": 0.6461544632911682,
+     "val_roc_auc": 0.8917204407822894,
+     "val_balanced_accuracy_at_0_5": 0.7621428571428571,
+     "seconds": 30.47202039998956
+    },
+    {
+     "step": 9,
+     "passes": 9,
+     "stage": "all",
+     "train_loss": 0.2207081822842514,
+     "val_loss": 0.6626600623130798,
+     "val_roc_auc": 0.8659858036334757,
+     "val_balanced_accuracy_at_0_5": 0.7585714285714286,
+     "seconds": 30.466632900002878
+    }
+   ],
+   "selected": {
+    "step": 5,
+    "passes": 5,
+    "val_roc_auc": 0.94286161024521
+   },
+   "val": {
+    "accuracy": 0.8938756428237494,
+    "balanced_accuracy": 0.8771071180383203,
+    "precision_vessel": 0.9173553719008265,
+    "recall_vessel": 0.925642807505212,
+    "f1_vessel": 0.9214804565894155,
+    "precision_no_vessel": 0.8442503639010189,
+    "recall_no_vessel": 0.8285714285714286,
+    "f1_no_vessel": 0.83633741888969,
+    "macro_f1": 0.8789089377395527,
+    "roc_auc": 0.9450630398093914,
+    "threshold": 0.938748836517334,
+    "n": 2139,
+    "confusion": {
+     "tn": 580,
+     "fp": 120,
+     "fn": 107,
+     "tp": 1332
+    }
+   },
+   "val_scoring": "float32 re-score (selection_fp32.json)",
+   "test": {
+    "accuracy": 0.8391608391608392,
+    "balanced_accuracy": 0.8559490855165596,
+    "precision_vessel": 0.9457050243111832,
+    "recall_vessel": 0.8076124567474049,
+    "f1_vessel": 0.8712206047032476,
+    "precision_no_vessel": 0.6948408342480791,
+    "recall_no_vessel": 0.9042857142857142,
+    "f1_no_vessel": 0.7858472998137802,
+    "macro_f1": 0.8285339522585139,
+    "roc_auc": 0.9393306969846762,
+    "threshold": 0.938748836517334,
+    "n": 2145,
+    "confusion": {
+     "tn": 633,
+     "fp": 67,
+     "fn": 278,
+     "tp": 1167
+    }
+   },
+   "test_breakdown": {
+    "threshold": 0.938748836517334,
+    "vessel_recall_by_distance": [
+     {
+      "group": "far",
+      "windows": 158,
+      "recall": 0.7784810126582279
+     },
+     {
+      "group": "medium",
+      "windows": 768,
+      "recall": 0.7864583333333334
+     },
+     {
+      "group": "near",
+      "windows": 519,
+      "recall": 0.8477842003853564
+     }
+    ],
+    "vessel_recall_by_source": [
+     {
+      "group": "SpeedBoat",
+      "windows": 927,
+      "recall": 0.8263214670981661
+     },
+     {
+      "group": "QianDao",
+      "windows": 513,
+      "recall": 0.8148148148148148
+     },
+     {
+      "group": "ArtificialSignals",
+      "windows": 439,
+      "recall": 0.8314350797266514
+     },
+     {
+      "group": "UUV",
+      "windows": 439,
+      "recall": 0.8314350797266514
+     },
+     {
+      "group": "No7",
+      "windows": 264,
+      "recall": 0.678030303030303
+     },
+     {
+      "group": "KaiYuan",
+      "windows": 229,
+      "recall": 0.8646288209606987
+     },
+     {
+      "group": "FishBoat",
+      "windows": 194,
+      "recall": 0.8092783505154639
+     },
+     {
+      "group": "MotorBoat",
+      "windows": 100,
+      "recall": 0.9
+     }
+    ],
+    "background_windows": 700,
+    "note": "A vessel window can contain several sources, so source rows overlap. Sources with fewer than 50 test windows are left out."
+   },
+   "training": {
+    "steps": 9,
+    "passes_over_training_data": 9,
+    "median_seconds_per_step": 51.11187580000842,
+    "seconds_total_recorded": 40754.30917629998,
+    "seconds_note": "total includes time the laptop was asleep (two epochs took hours); use the median per epoch",
+    "peak_vram_mb": 369.9296875,
+    "lr": 3e-05,
+    "label_smoothing": 0.1,
+    "batch_size": 16,
+    "early_stopping": {
+     "metric": "val ROC-AUC",
+     "patience": 4
+    },
+    "optimizer": "AdamW, fresh per stage"
+   },
+   "federated": null,
+   "code": {
+    "commit": "9fc5c9b0fa994c30e1539872ef9f57fd908c30b5",
+    "dirty": false
+   },
+   "reproduce": ".venv/Scripts/python.exe train.py train --name lr3e-5_ls0.1 --batch-size 16 --head-epochs 2 --head-lr 0.001 --epochs 15 --lr 3e-05 --weight-decay 0.01 --patience 4 --label-smoothing 0.1 --workers 4 --seed 20261112 --limit 0"
+  },
+  {
+   "id": "fedavg_iid_e1",
+   "label": "FedAvg, IID, 1 local epoch",
+   "method": "fedavg",
+   "partition": "iid",
+   "local_epochs": 1,
+   "run_id": "20261205-174353_fedavg_iid_E1",
+   "clients": 3,
+   "step_unit": "round",
+   "curve": [
+    {
+     "step": 1,
+     "passes": 1,
+     "stage": "head",
+     "train_loss": 0.3419998473026614,
+     "client_train_loss": [
+      0.33727786049573516,
+      0.3415166835155614,
+      0.3472064429690347
+     ],
+     "val_loss": 0.5611018538475037,
+     "val_roc_auc": 0.8868529732949468,
+     "val_balanced_accuracy_at_0_5": 0.7764479301101956,
+     "client_val_roc_auc": [
+      0.8839432145339026,
+      0.8888623051722425,
+      0.8876441973592774
+     ],
+     "bytes_cumulative": 111695880,
+     "seconds": 82.73364829999628
+    },
+    {
+     "step": 2,
+     "passes": 2,
+     "stage": "head",
+     "train_loss": 0.25352580038669326,
+     "client_train_loss": [
+      0.25452344112518,
+      0.2520019671477247,
+      0.2540521389706012
+     ],
+     "val_loss": 0.5855605006217957,
+     "val_roc_auc": 0.8856557132929613,
+     "val_balanced_accuracy_at_0_5": 0.7810811079122406,
+     "client_val_roc_auc": [
+      0.8803484562692346,
+      0.8884984612329991,
+      0.8877474436612728
+     ],
+     "bytes_cumulative": 223391760,
+     "seconds": 47.10174420004478
+    },
+    {
+     "step": 3,
+     "passes": 3,
+     "stage": "all",
+     "train_loss": 0.32496973359026704,
+     "client_train_loss": [
+      0.3231055417508838,
+      0.3215310964986678,
+      0.3302740347114025
+     ],
+     "val_loss": 0.6221113801002502,
+     "val_roc_auc": 0.8864499156160033,
+     "val_balanced_accuracy_at_0_5": 0.7621428571428571,
+     "client_val_roc_auc": [
+      0.8691095006452895,
+      0.8956537277871538,
+      0.8918549588007544
+     ],
+     "bytes_cumulative": 335087640,
+     "seconds": 97.72317110002041
+    },
+    {
+     "step": 4,
+     "passes": 4,
+     "stage": "all",
+     "train_loss": 0.2589389961722998,
+     "client_train_loss": [
+      0.2620607194323491,
+      0.2622249000955217,
+      0.2525295900808712
+     ],
+     "val_loss": 0.6102069020271301,
+     "val_roc_auc": 0.908493993844932,
+     "val_balanced_accuracy_at_0_5": 0.79,
+     "client_val_roc_auc": [
+      0.9046267249081703,
+      0.905517224262881,
+      0.9097567755385685
+     ],
+     "bytes_cumulative": 446783520,
+     "seconds": 61.60117350000655
+    },
+    {
+     "step": 5,
+     "passes": 5,
+     "stage": "all",
+     "train_loss": 0.250822673395254,
+     "client_train_loss": [
+      0.2554862894947053,
+      0.24808190308062528,
+      0.24889929378317305
+     ],
+     "val_loss": 0.6020365357398987,
+     "val_roc_auc": 0.9207316588901022,
+     "val_balanced_accuracy_at_0_5": 0.7921428571428571,
+     "client_val_roc_auc": [
+      0.9093179787550878,
+      0.9114161620172739,
+      0.9372212846222575
+     ],
+     "bytes_cumulative": 558479400,
+     "seconds": 99.126505799999
+    },
+    {
+     "step": 6,
+     "passes": 6,
+     "stage": "all",
+     "train_loss": 0.24218282439669445,
+     "client_train_loss": [
+      0.2417291268156265,
+      0.24235411163273698,
+      0.24246531314548025
+     ],
+     "val_loss": 0.6306770443916321,
+     "val_roc_auc": 0.9230690956021046,
+     "val_balanced_accuracy_at_0_5": 0.7864285714285715,
+     "client_val_roc_auc": [
+      0.9196177901320362,
+      0.925577782190013,
+      0.9240241238955625
+     ],
+     "bytes_cumulative": 670175280,
+     "seconds": 106.55801199999405
+    },
+    {
+     "step": 7,
+     "passes": 7,
+     "stage": "all",
+     "train_loss": 0.24109446849235555,
+     "client_train_loss": [
+      0.24429745559407182,
+      0.23751416787517557,
+      0.24147188675893405
+     ],
+     "val_loss": 0.5813838839530945,
+     "val_roc_auc": 0.9306085575300307,
+     "val_balanced_accuracy_at_0_5": 0.7964285714285715,
+     "client_val_roc_auc": [
+      0.9340037724610345,
+      0.9315635858234885,
+      0.918936265263576
+     ],
+     "bytes_cumulative": 781871160,
+     "seconds": 96.87010120000923
+    },
+    {
+     "step": 8,
+     "passes": 8,
+     "stage": "all",
+     "train_loss": 0.2356857994528588,
+     "client_train_loss": [
+      0.2363904597873063,
+      0.23501669365500133,
+      0.23565023504549235
+     ],
+     "val_loss": 0.551915168762207,
+     "val_roc_auc": 0.9393447830834905,
+     "val_balanced_accuracy_at_0_5": 0.8010811079122406,
+     "client_val_roc_auc": [
+      0.9298500943115258,
+      0.9523781395810582,
+      0.9333152983222476
+     ],
+     "bytes_cumulative": 893567040,
+     "seconds": 88.22617600002559
+    },
+    {
+     "step": 9,
+     "passes": 9,
+     "stage": "all",
+     "train_loss": 0.23312411927166557,
+     "client_train_loss": [
+      0.23422188235096822,
+      0.23483809685660773,
+      0.23031159800201703
+     ],
+     "val_loss": 0.5335623025894165,
+     "val_roc_auc": 0.9426417154770179,
+     "val_balanced_accuracy_at_0_5": 0.8096525364836692,
+     "client_val_roc_auc": [
+      0.9502888910950066,
+      0.9398778913928323,
+      0.9334964757271915
+     ],
+     "bytes_cumulative": 1005262920,
+     "seconds": 82.74168249999639
+    },
+    {
+     "step": 10,
+     "passes": 10,
+     "stage": "all",
+     "train_loss": 0.2332169396167195,
+     "client_train_loss": [
+      0.23408695677403374,
+      0.23094436743012609,
+      0.23461988402829442
+     ],
+     "val_loss": 0.5949897766113281,
+     "val_roc_auc": 0.9248123697011813,
+     "val_balanced_accuracy_at_0_5": 0.7878571428571428,
+     "client_val_roc_auc": [
+      0.9218182269433137,
+      0.9139561203216519,
+      0.9330537079320956
+     ],
+     "bytes_cumulative": 1116958800,
+     "seconds": 66.37261630001012
+    },
+    {
+     "step": 11,
+     "passes": 11,
+     "stage": "all",
+     "train_loss": 0.23090311299477304,
+     "client_train_loss": [
+      0.23381356177414717,
+      0.2281251297769962,
+      0.23077061065761728
+     ],
+     "val_loss": 0.593062162399292,
+     "val_roc_auc": 0.9186667328501936,
+     "val_balanced_accuracy_at_0_5": 0.7857142857142857,
+     "client_val_roc_auc": [
+      0.9085227836791423,
+      0.9073632482875013,
+      0.9368306363546114
+     ],
+     "bytes_cumulative": 1228654680,
+     "seconds": 58.67294469999615
+    },
+    {
+     "step": 12,
+     "passes": 12,
+     "stage": "all",
+     "train_loss": 0.2305024949231252,
+     "client_train_loss": [
+      0.23465773271349713,
+      0.22734685785201997,
+      0.22950261669116573
+     ],
+     "val_loss": 0.5416951775550842,
+     "val_roc_auc": 0.9339183957113074,
+     "val_balanced_accuracy_at_0_5": 0.8007142857142857,
+     "client_val_roc_auc": [
+      0.9424034547801052,
+      0.931535788742182,
+      0.9272600019855057
+     ],
+     "bytes_cumulative": 1340350560,
+     "seconds": 62.5216007999843
+    },
+    {
+     "step": 13,
+     "passes": 13,
+     "stage": "all",
+     "train_loss": 0.22758492894007443,
+     "client_train_loss": [
+      0.23023741556858307,
+      0.22762424671878226,
+      0.22489237722458275
+     ],
+     "val_loss": 0.5722417831420898,
+     "val_roc_auc": 0.92714881366028,
+     "val_balanced_accuracy_at_0_5": 0.7942857142857143,
+     "client_val_roc_auc": [
+      0.9219065819517522,
+      0.9166251365035243,
+      0.9359773652337934
+     ],
+     "bytes_cumulative": 1452046440,
+     "seconds": 58.24362030002521
+    },
+    {
+     "step": 14,
+     "passes": 14,
+     "stage": "all",
+     "train_loss": 0.22952265125029975,
+     "client_train_loss": [
+      0.23149360327994595,
+      0.2295495187395849,
+      0.2275242770896363
+     ],
+     "val_loss": 0.5994473695755005,
+     "val_roc_auc": 0.9179047949965254,
+     "val_balanced_accuracy_at_0_5": 0.7835714285714286,
+     "client_val_roc_auc": [
+      0.9284786061749232,
+      0.9214762235679539,
+      0.9001613223468679
+     ],
+     "bytes_cumulative": 1563742320,
+     "seconds": 61.27742900000885
+    },
+    {
+     "step": 15,
+     "passes": 15,
+     "stage": "all",
+     "train_loss": 0.22956411977561203,
+     "client_train_loss": [
+      0.23514432401548582,
+      0.22513034701545867,
+      0.228417370019523
+     ],
+     "val_loss": 0.6210245490074158,
+     "val_roc_auc": 0.9092177107118039,
+     "val_balanced_accuracy_at_0_5": 0.78,
+     "client_val_roc_auc": [
+      0.8897061451404745,
+      0.922630795195076,
+      0.9087620371289588
+     ],
+     "bytes_cumulative": 1675438200,
+     "seconds": 80.10736480000196
+    },
+    {
+     "step": 16,
+     "passes": 16,
+     "stage": "all",
+     "train_loss": 0.23248695022117025,
+     "client_train_loss": [
+      0.23020222114749064,
+      0.23449417185260626,
+      0.232764534706013
+     ],
+     "val_loss": 0.5421372652053833,
+     "val_roc_auc": 0.9309307058473146,
+     "val_balanced_accuracy_at_0_5": 0.8096525364836692,
+     "client_val_roc_auc": [
+      0.9364469373572917,
+      0.9199166087560806,
+      0.9302119527449618
+     ],
+     "bytes_cumulative": 1787134080,
+     "seconds": 59.46034910000162
+    },
+    {
+     "step": 17,
+     "passes": 17,
+     "stage": "all",
+     "train_loss": 0.23154811872559553,
+     "client_train_loss": [
+      0.23393056166360618,
+      0.2313070904247436,
+      0.22940610958131932
+     ],
+     "val_loss": 0.5895264148712158,
+     "val_roc_auc": 0.9195487938052219,
+     "val_balanced_accuracy_at_0_5": 0.7849999999999999,
+     "client_val_roc_auc": [
+      0.9238270624441576,
+      0.9215973394222179,
+      0.9040524173533208
+     ],
+     "bytes_cumulative": 1898829960,
+     "seconds": 58.93283679999877
+    }
+   ],
+   "selected": {
+    "step": 9,
+    "passes": 9,
+    "val_roc_auc": 0.9426417154770179
+   },
+   "val": {
+    "accuracy": 0.9013557737260403,
+    "balanced_accuracy": 0.8830333564975678,
+    "precision_vessel": 0.9188267394270123,
+    "recall_vessel": 0.9360667129951356,
+    "f1_vessel": 0.9273666092943202,
+    "precision_no_vessel": 0.8632986627043091,
+    "recall_no_vessel": 0.83,
+    "f1_no_vessel": 0.8463219227967953,
+    "macro_f1": 0.8868442660455578,
+    "roc_auc": 0.9426417154770179,
+    "threshold": 0.9468238949775696,
+    "n": 2139,
+    "confusion": {
+     "tn": 581,
+     "fp": 119,
+     "fn": 92,
+     "tp": 1347
+    }
+   },
+   "val_scoring": "float32 re-score (selection_fp32.json)",
+   "test": {
+    "accuracy": 0.8275058275058275,
+    "balanced_accuracy": 0.8520860108749382,
+    "precision_vessel": 0.9543533389687235,
+    "recall_vessel": 0.7813148788927335,
+    "f1_vessel": 0.8592085235920851,
+    "precision_no_vessel": 0.6715176715176715,
+    "recall_no_vessel": 0.9228571428571428,
+    "f1_no_vessel": 0.7773766546329722,
+    "macro_f1": 0.8182925891125287,
+    "roc_auc": 0.9435763717251606,
+    "threshold": 0.9468238949775696,
+    "n": 2145,
+    "confusion": {
+     "tn": 646,
+     "fp": 54,
+     "fn": 316,
+     "tp": 1129
+    }
+   },
+   "test_breakdown": {
+    "threshold": 0.9468238949775696,
+    "vessel_recall_by_distance": [
+     {
+      "group": "far",
+      "windows": 158,
+      "recall": 0.7784810126582279
+     },
+     {
+      "group": "medium",
+      "windows": 768,
+      "recall": 0.7591145833333334
+     },
+     {
+      "group": "near",
+      "windows": 519,
+      "recall": 0.815028901734104
+     }
+    ],
+    "vessel_recall_by_source": [
+     {
+      "group": "SpeedBoat",
+      "windows": 927,
+      "recall": 0.785329018338727
+     },
+     {
+      "group": "QianDao",
+      "windows": 513,
+      "recall": 0.7992202729044834
+     },
+     {
+      "group": "ArtificialSignals",
+      "windows": 439,
+      "recall": 0.8314350797266514
+     },
+     {
+      "group": "UUV",
+      "windows": 439,
+      "recall": 0.8314350797266514
+     },
+     {
+      "group": "No7",
+      "windows": 264,
+      "recall": 0.6818181818181818
+     },
+     {
+      "group": "KaiYuan",
+      "windows": 229,
+      "recall": 0.8471615720524017
+     },
+     {
+      "group": "FishBoat",
+      "windows": 194,
+      "recall": 0.8350515463917526
+     },
+     {
+      "group": "MotorBoat",
+      "windows": 100,
+      "recall": 0.87
+     }
+    ],
+    "background_windows": 700,
+    "note": "A vessel window can contain several sources, so source rows overlap. Sources with fewer than 50 test windows are left out."
+   },
+   "training": {
+    "steps": 17,
+    "passes_over_training_data": 17,
+    "median_seconds_per_step": 66.37261630001012,
+    "seconds_total_recorded": 1268.5941812000237,
+    "seconds_note": null,
+    "peak_vram_mb": 371.82421875,
+    "lr": 3e-05,
+    "label_smoothing": 0.1,
+    "batch_size": 16,
+    "early_stopping": "none (all rounds run; best round selected on validation)",
+    "optimizer": "AdamW"
+   },
+   "federated": {
+    "client_sample_counts": [
+     3603,
+     3603,
+     3602
+    ],
+    "aggregation_weights": [
+     0.33336417468541824,
+     0.33336417468541824,
+     0.3332716506291636
+    ],
+    "head_rounds": 2,
+    "rounds_all_layers": 15,
+    "total_rounds": 17,
+    "local_epochs": 1,
+    "bytes_total": 1898829960,
+    "model_state_bytes": 18615980,
+    "optimizer_reset": "fresh AdamW per client per round (moments not kept between rounds)",
+    "participation": "all clients every round"
+   },
+   "code": {
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+   },
+   "reproduce": ".venv/Scripts/python.exe fedavg.py train --scheme iid --local-epochs 1 --head-rounds 2 --rounds 15 --head-lr 0.001 --lr 3e-05 --weight-decay 0.01 --label-smoothing 0.1 --batch-size 16 --workers 2 --seed 20261112 --eval-clients"
+  },
+  {
+   "id": "fedavg_day_e1",
+   "label": "FedAvg, by day, 1 local epoch",
+   "method": "fedavg",
+   "partition": "day",
+   "local_epochs": 1,
+   "run_id": "20261205-180524_fedavg_day_E1",
+   "clients": 3,
+   "step_unit": "round",
+   "curve": [
+    {
+     "step": 1,
+     "passes": 1,
+     "stage": "head",
+     "train_loss": 0.32854729939354166,
+     "client_train_loss": [
+      0.3711559015738117,
+      0.309091460639776,
+      0.3307064866265465
+     ],
+     "val_loss": 0.5772886276245117,
+     "val_roc_auc": 0.8984915119626724,
+     "val_balanced_accuracy_at_0_5": 0.7657142857142858,
+     "client_val_roc_auc": [
+      0.8989198848406632,
+      0.9018668718356002,
+      0.8725469075747048
+     ],
+     "bytes_cumulative": 111695880,
+     "seconds": 85.00558489997638
+    },
+    {
+     "step": 2,
+     "passes": 2,
+     "stage": "head",
+     "train_loss": 0.25071643340469596,
+     "client_train_loss": [
+      0.25522832210594487,
+      0.2516511853224767,
+      0.2465640160433755
+     ],
+     "val_loss": 0.5768143534660339,
+     "val_roc_auc": 0.8945666633574905,
+     "val_balanced_accuracy_at_0_5": 0.7785714285714286,
+     "client_val_roc_auc": [
+      0.8864965750024818,
+      0.9013709917601509,
+      0.8847622356795393
+     ],
+     "bytes_cumulative": 223391760,
+     "seconds": 25.54677040001843
+    },
+    {
+     "step": 3,
+     "passes": 3,
+     "stage": "all",
+     "train_loss": 0.3186225031125466,
+     "client_train_loss": [
+      0.3375769922800452,
+      0.31656309756158785,
+      0.3099349867706456
+     ],
+     "val_loss": 0.5740469694137573,
+     "val_roc_auc": 0.8873870743571924,
+     "val_balanced_accuracy_at_0_5": 0.7767953936265264,
+     "client_val_roc_auc": [
+      0.8546197756378439,
+      0.8776600814057381,
+      0.8991581455375757
+     ],
+     "bytes_cumulative": 335087640,
+     "seconds": 62.457153800001834
+    },
+    {
+     "step": 4,
+     "passes": 4,
+     "stage": "all",
+     "train_loss": 0.25671358589912946,
+     "client_train_loss": [
+      0.24772763860412803,
+      0.26359665976173574,
+      0.2521917117766486
+     ],
+     "val_loss": 0.5813300013542175,
+     "val_roc_auc": 0.9207445646778516,
+     "val_balanced_accuracy_at_0_5": 0.7921428571428571,
+     "client_val_roc_auc": [
+      0.8518882160230318,
+      0.9189725007445648,
+      0.9283326714980642
+     ],
+     "bytes_cumulative": 446783520,
+     "seconds": 60.26520139997592
+    },
+    {
+     "step": 5,
+     "passes": 5,
+     "stage": "all",
+     "train_loss": 0.24785749959744938,
+     "client_train_loss": [
+      0.24733863440742124,
+      0.2523512430597926,
+      0.2416042869469487
+     ],
+     "val_loss": 0.5826190114021301,
+     "val_roc_auc": 0.9323180780303781,
+     "val_balanced_accuracy_at_0_5": 0.7964285714285715,
+     "client_val_roc_auc": [
+      0.8663739700188622,
+      0.9277732552367716,
+      0.9451702571230021
+     ],
+     "bytes_cumulative": 558479400,
+     "seconds": 81.75076149997767
+    },
+    {
+     "step": 6,
+     "passes": 6,
+     "stage": "all",
+     "train_loss": 0.239938968902855,
+     "client_train_loss": [
+      0.23468473367908985,
+      0.24871727837564978,
+      0.23034125188114501
+     ],
+     "val_loss": 0.6216895580291748,
+     "val_roc_auc": 0.9232641715477018,
+     "val_balanced_accuracy_at_0_5": 0.7814285714285714,
+     "client_val_roc_auc": [
+      0.8598391740295841,
+      0.9230343492504716,
+      0.944136304973692
+     ],
+     "bytes_cumulative": 670175280,
+     "seconds": 62.46183300000848
+    },
+    {
+     "step": 7,
+     "passes": 7,
+     "stage": "all",
+     "train_loss": 0.2373034300601081,
+     "client_train_loss": [
+      0.23745130009378201,
+      0.24246004805877477,
+      0.22966900239407964
+     ],
+     "val_loss": 0.5472415089607239,
+     "val_roc_auc": 0.9426759654521989,
+     "val_balanced_accuracy_at_0_5": 0.8021428571428572,
+     "client_val_roc_auc": [
+      0.8701504020649261,
+      0.9447652139382507,
+      0.9562771766107415
+     ],
+     "bytes_cumulative": 781871160,
+     "seconds": 60.320610199996736
+    },
+    {
+     "step": 8,
+     "passes": 8,
+     "stage": "all",
+     "train_loss": 0.23261401539242418,
+     "client_train_loss": [
+      0.23149436042194332,
+      0.23594863173698277,
+      0.22842723481945246
+     ],
+     "val_loss": 0.54069983959198,
+     "val_roc_auc": 0.9394098083986897,
+     "val_balanced_accuracy_at_0_5": 0.8071428571428572,
+     "client_val_roc_auc": [
+      0.8976690161818722,
+      0.9395860220391145,
+      0.946927429762732
+     ],
+     "bytes_cumulative": 893567040,
+     "seconds": 62.80663000000641
+    },
+    {
+     "step": 9,
+     "passes": 9,
+     "stage": "all",
+     "train_loss": 0.2342494622735978,
+     "client_train_loss": [
+      0.23122090469987328,
+      0.2370229060047671,
+      0.23206187864082362
+     ],
+     "val_loss": 0.5055747628211975,
+     "val_roc_auc": 0.9446579966246401,
+     "val_balanced_accuracy_at_0_5": 0.8189382507693834,
+     "client_val_roc_auc": [
+      0.8733321751216122,
+      0.9545319170058573,
+      0.9495969423210563
+     ],
+     "bytes_cumulative": 1005262920,
+     "seconds": 58.971403099945746
+    },
+    {
+     "step": 10,
+     "passes": 10,
+     "stage": "all",
+     "train_loss": 0.23191414194403534,
+     "client_train_loss": [
+      0.22885250021546172,
+      0.236448056474778,
+      0.2271717460186402
+     ],
+     "val_loss": 0.5398054122924805,
+     "val_roc_auc": 0.9289576094510077,
+     "val_balanced_accuracy_at_0_5": 0.8078571428571428,
+     "client_val_roc_auc": [
+      0.8259580065521691,
+      0.9314692742976274,
+      0.9568946689169066
+     ],
+     "bytes_cumulative": 1116958800,
+     "seconds": 62.666112300008535
+    },
+    {
+     "step": 11,
+     "passes": 11,
+     "stage": "all",
+     "train_loss": 0.22938652405533236,
+     "client_train_loss": [
+      0.23010813756497614,
+      0.23180356237383445,
+      0.22540542614972975
+     ],
+     "val_loss": 0.5213133096694946,
+     "val_roc_auc": 0.9433604685793707,
+     "val_balanced_accuracy_at_0_5": 0.8121428571428572,
+     "client_val_roc_auc": [
+      0.8699374565670605,
+      0.9395443264171548,
+      0.9621344187431748
+     ],
+     "bytes_cumulative": 1228654680,
+     "seconds": 60.132111500017345
+    },
+    {
+     "step": 12,
+     "passes": 12,
+     "stage": "all",
+     "train_loss": 0.2322085677355881,
+     "client_train_loss": [
+      0.22445346836072916,
+      0.2380223315947241,
+      0.22849112554607517
+     ],
+     "val_loss": 0.5292608737945557,
+     "val_roc_auc": 0.9344088156457857,
+     "val_balanced_accuracy_at_0_5": 0.81,
+     "client_val_roc_auc": [
+      0.8635068996326815,
+      0.9292658592276383,
+      0.9538955623945199
+     ],
+     "bytes_cumulative": 1340350560,
+     "seconds": 61.43283429997973
+    },
+    {
+     "step": 13,
+     "passes": 13,
+     "stage": "all",
+     "train_loss": 0.22737243009536776,
+     "client_train_loss": [
+      0.22386524473365985,
+      0.2336050791220662,
+      0.22042012916616172
+     ],
+     "val_loss": 0.5044053196907043,
+     "val_roc_auc": 0.9369165094807903,
+     "val_balanced_accuracy_at_0_5": 0.8192857142857143,
+     "client_val_roc_auc": [
+      0.8720773354512062,
+      0.9182979251464312,
+      0.959914623250273
+     ],
+     "bytes_cumulative": 1452046440,
+     "seconds": 57.55924839997897
+    },
+    {
+     "step": 14,
+     "passes": 14,
+     "stage": "all",
+     "train_loss": 0.2267795591570332,
+     "client_train_loss": [
+      0.23208558932290732,
+      0.22725476670307002,
+      0.2228091682556111
+     ],
+     "val_loss": 0.5712613463401794,
+     "val_roc_auc": 0.9227836791422614,
+     "val_balanced_accuracy_at_0_5": 0.7892857142857144,
+     "client_val_roc_auc": [
+      0.8856954234091134,
+      0.9163898540653231,
+      0.9282755882060955
+     ],
+     "bytes_cumulative": 1563742320,
+     "seconds": 61.68124689999968
+    },
+    {
+     "step": 15,
+     "passes": 15,
+     "stage": "all",
+     "train_loss": 0.22909864028026491,
+     "client_train_loss": [
+      0.22626011701006637,
+      0.23409929498812387,
+      0.223535767891496
+     ],
+     "val_loss": 0.5639603137969971,
+     "val_roc_auc": 0.9180308746153083,
+     "val_balanced_accuracy_at_0_5": 0.7978571428571428,
+     "client_val_roc_auc": [
+      0.8912270425890996,
+      0.8952650650253152,
+      0.9410989774645091
+     ],
+     "bytes_cumulative": 1675438200,
+     "seconds": 59.32789850002155
+    },
+    {
+     "step": 16,
+     "passes": 16,
+     "stage": "all",
+     "train_loss": 0.2285051043583101,
+     "client_train_loss": [
+      0.22685132092441107,
+      0.23095982793349168,
+      0.22593514106575327
+     ],
+     "val_loss": 0.5203099250793457,
+     "val_roc_auc": 0.938438399682319,
+     "val_balanced_accuracy_at_0_5": 0.8057142857142857,
+     "client_val_roc_auc": [
+      0.8827156755683512,
+      0.9387560806115359,
+      0.9373811178397696
+     ],
+     "bytes_cumulative": 1787134080,
+     "seconds": 61.55166900000768
+    },
+    {
+     "step": 17,
+     "passes": 17,
+     "stage": "all",
+     "train_loss": 0.2292616904984131,
+     "client_train_loss": [
+      0.2311987527134456,
+      0.23382087637986584,
+      0.2213967780198559
+     ],
+     "val_loss": 0.529359757900238,
+     "val_roc_auc": 0.930492405440286,
+     "val_balanced_accuracy_at_0_5": 0.8092857142857143,
+     "client_val_roc_auc": [
+      0.8553797279857044,
+      0.9224456467785169,
+      0.9510428869254444
+     ],
+     "bytes_cumulative": 1898829960,
+     "seconds": 60.87576110003283
+    }
+   ],
+   "selected": {
+    "step": 9,
+    "passes": 9,
+    "val_roc_auc": 0.9446579966246401
+   },
+   "val": {
+    "accuracy": 0.9153810191678354,
+    "balanced_accuracy": 0.8839198848406631,
+    "precision_vessel": 0.9063307493540051,
+    "recall_vessel": 0.9749826268241835,
+    "f1_vessel": 0.9394040843655842,
+    "precision_no_vessel": 0.9390862944162437,
+    "recall_no_vessel": 0.7928571428571428,
+    "f1_no_vessel": 0.8597986057319906,
+    "macro_f1": 0.8996013450487874,
+    "roc_auc": 0.9446579966246401,
+    "threshold": 0.9194490313529968,
+    "n": 2139,
+    "confusion": {
+     "tn": 555,
+     "fp": 145,
+     "fn": 36,
+     "tp": 1403
+    }
+   },
+   "val_scoring": "float32 re-score (selection_fp32.json)",
+   "test": {
+    "accuracy": 0.862937062937063,
+    "balanced_accuracy": 0.874332674246169,
+    "precision_vessel": 0.9492583918813428,
+    "recall_vessel": 0.841522491349481,
+    "f1_vessel": 0.892149669845928,
+    "precision_no_vessel": 0.7349537037037037,
+    "recall_no_vessel": 0.9071428571428571,
+    "f1_no_vessel": 0.8120204603580563,
+    "macro_f1": 0.8520850651019922,
+    "roc_auc": 0.9477666831438457,
+    "threshold": 0.9194490313529968,
+    "n": 2145,
+    "confusion": {
+     "tn": 635,
+     "fp": 65,
+     "fn": 229,
+     "tp": 1216
+    }
+   },
+   "test_breakdown": {
+    "threshold": 0.9194490313529968,
+    "vessel_recall_by_distance": [
+     {
+      "group": "far",
+      "windows": 158,
+      "recall": 0.7911392405063291
+     },
+     {
+      "group": "medium",
+      "windows": 768,
+      "recall": 0.8072916666666666
+     },
+     {
+      "group": "near",
+      "windows": 519,
+      "recall": 0.9075144508670521
+     }
+    ],
+    "vessel_recall_by_source": [
+     {
+      "group": "SpeedBoat",
+      "windows": 927,
+      "recall": 0.866235167206041
+     },
+     {
+      "group": "QianDao",
+      "windows": 513,
+      "recall": 0.8693957115009746
+     },
+     {
+      "group": "ArtificialSignals",
+      "windows": 439,
+      "recall": 0.8132118451025057
+     },
+     {
+      "group": "UUV",
+      "windows": 439,
+      "recall": 0.8132118451025057
+     },
+     {
+      "group": "No7",
+      "windows": 264,
+      "recall": 0.7159090909090909
+     },
+     {
+      "group": "KaiYuan",
+      "windows": 229,
+      "recall": 0.868995633187773
+     },
+     {
+      "group": "FishBoat",
+      "windows": 194,
+      "recall": 0.8865979381443299
+     },
+     {
+      "group": "MotorBoat",
+      "windows": 100,
+      "recall": 0.9
+     }
+    ],
+    "background_windows": 700,
+    "note": "A vessel window can contain several sources, so source rows overlap. Sources with fewer than 50 test windows are left out."
+   },
+   "training": {
+    "steps": 17,
+    "passes_over_training_data": 17,
+    "median_seconds_per_step": 61.43283429997973,
+    "seconds_total_recorded": 1045.0952633999987,
+    "seconds_note": null,
+    "peak_vram_mb": 371.6015625,
+    "lr": 3e-05,
+    "label_smoothing": 0.1,
+    "batch_size": 16,
+    "early_stopping": "none (all rounds run; best round selected on validation)",
+    "optimizer": "AdamW"
+   },
+   "federated": {
+    "client_sample_counts": [
+     2166,
+     5133,
+     3509
+    ],
+    "aggregation_weights": [
+     0.20040710584752036,
+     0.4749259807549963,
+     0.3246669133974833
+    ],
+    "head_rounds": 2,
+    "rounds_all_layers": 15,
+    "total_rounds": 17,
+    "local_epochs": 1,
+    "bytes_total": 1898829960,
+    "model_state_bytes": 18615980,
+    "optimizer_reset": "fresh AdamW per client per round (moments not kept between rounds)",
+    "participation": "all clients every round"
+   },
+   "code": {
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+   },
+   "reproduce": ".venv/Scripts/python.exe fedavg.py train --scheme day --local-epochs 1 --head-rounds 2 --rounds 15 --head-lr 0.001 --lr 3e-05 --weight-decay 0.01 --label-smoothing 0.1 --batch-size 16 --workers 2 --seed 20261112 --eval-clients"
+  },
+  {
+   "id": "fedavg_iid_e3",
+   "label": "FedAvg, IID, 3 local epochs",
+   "method": "fedavg",
+   "partition": "iid",
+   "local_epochs": 3,
+   "run_id": "20261205-182312_fedavg_iid_E3",
+   "clients": 3,
+   "step_unit": "round",
+   "curve": [
+    {
+     "step": 1,
+     "passes": 3,
+     "stage": "head",
+     "train_loss": 0.28113402177752267,
+     "client_train_loss": [
+      0.2800823413928129,
+      0.27979280471040774,
+      0.28352758355401475
+     ],
+     "val_loss": 0.5855106115341187,
+     "val_roc_auc": 0.8860349449022138,
+     "val_balanced_accuracy_at_0_5": 0.7810811079122406,
+     "client_val_roc_auc": [
+      0.8815288394718555,
+      0.8873250273007048,
+      0.8890588702471953
+     ],
+     "bytes_cumulative": 111695880,
+     "seconds": 120.75242620002246
+    },
+    {
+     "step": 2,
+     "passes": 6,
+     "stage": "all",
+     "train_loss": 0.2817543045053056,
+     "client_train_loss": [
+      0.2827292293329466,
+      0.2803627919856842,
+      0.28217100785183685
+     ],
+     "val_loss": 0.6583895087242126,
+     "val_roc_auc": 0.911731361064231,
+     "val_balanced_accuracy_at_0_5": 0.7742857142857142,
+     "client_val_roc_auc": [
+      0.9134374069294153,
+      0.8813407127965849,
+      0.9281733346570038
+     ],
+     "bytes_cumulative": 223391760,
+     "seconds": 163.39177280000877
+    },
+    {
+     "step": 3,
+     "passes": 9,
+     "stage": "all",
+     "train_loss": 0.24279309325600346,
+     "client_train_loss": [
+      0.24253131917666879,
+      0.2416827105187677,
+      0.2441656310156101
+     ],
+     "val_loss": 0.5414347648620605,
+     "val_roc_auc": 0.9379718058175319,
+     "val_balanced_accuracy_at_0_5": 0.8067953936265264,
+     "client_val_roc_auc": [
+      0.9473007048545616,
+      0.9303151990469571,
+      0.9313685098778913
+     ],
+     "bytes_cumulative": 335087640,
+     "seconds": 159.26134250004543
+    },
+    {
+     "step": 4,
+     "passes": 12,
+     "stage": "all",
+     "train_loss": 0.23574576158395466,
+     "client_train_loss": [
+      0.2388245163707533,
+      0.23318619165321053,
+      0.23522643258996126
+     ],
+     "val_loss": 0.5546987652778625,
+     "val_roc_auc": 0.9314792018266653,
+     "val_balanced_accuracy_at_0_5": 0.7992857142857143,
+     "client_val_roc_auc": [
+      0.9346242430259111,
+      0.9309460935173236,
+      0.9239337833813164
+     ],
+     "bytes_cumulative": 446783520,
+     "seconds": 160.69766050000908
+    },
+    {
+     "step": 5,
+     "passes": 15,
+     "stage": "all",
+     "train_loss": 0.23235585829557867,
+     "client_train_loss": [
+      0.23448951972910606,
+      0.23139065433628234,
+      0.23118707643004446
+     ],
+     "val_loss": 0.6306589841842651,
+     "val_roc_auc": 0.9092951454383005,
+     "val_balanced_accuracy_at_0_5": 0.7814285714285714,
+     "client_val_roc_auc": [
+      0.8865978357986697,
+      0.9182120520202521,
+      0.9157053509381515
+     ],
+     "bytes_cumulative": 558479400,
+     "seconds": 156.59304980002344
+    },
+    {
+     "step": 6,
+     "passes": 18,
+     "stage": "all",
+     "train_loss": 0.2321346452041023,
+     "client_train_loss": [
+      0.23215235352036426,
+      0.23320638890959686,
+      0.23104489072481615
+     ],
+     "val_loss": 0.5372666120529175,
+     "val_roc_auc": 0.9281147622356796,
+     "val_balanced_accuracy_at_0_5": 0.8132239650550978,
+     "client_val_roc_auc": [
+      0.9298322247592575,
+      0.9182721135709321,
+      0.931631093020947
+     ],
+     "bytes_cumulative": 670175280,
+     "seconds": 155.44894610001938
+    }
+   ],
+   "selected": {
+    "step": 3,
+    "passes": 9,
+    "val_roc_auc": 0.9379718058175319
+   },
+   "val": {
+    "accuracy": 0.9064983637213652,
+    "balanced_accuracy": 0.8831872331976571,
+    "precision_vessel": 0.9138276553106213,
+    "recall_vessel": 0.9506601806810285,
+    "f1_vessel": 0.9318801089918256,
+    "precision_no_vessel": 0.8894080996884736,
+    "recall_no_vessel": 0.8157142857142857,
+    "f1_no_vessel": 0.8509687034277198,
+    "macro_f1": 0.8914244062097727,
+    "roc_auc": 0.9379718058175319,
+    "threshold": 0.9409173130989075,
+    "n": 2139,
+    "confusion": {
+     "tn": 571,
+     "fp": 129,
+     "fn": 71,
+     "tp": 1368
+    }
+   },
+   "val_scoring": "float32 re-score (selection_fp32.json)",
+   "test": {
+    "accuracy": 0.8200466200466201,
+    "balanced_accuracy": 0.8436035590706872,
+    "precision_vessel": 0.9475908706677938,
+    "recall_vessel": 0.7757785467128028,
+    "f1_vessel": 0.8531202435312023,
+    "precision_no_vessel": 0.6632016632016632,
+    "recall_no_vessel": 0.9114285714285715,
+    "f1_no_vessel": 0.7677496991576414,
+    "macro_f1": 0.8104349713444219,
+    "roc_auc": 0.9377592684132476,
+    "threshold": 0.9409173130989075,
+    "n": 2145,
+    "confusion": {
+     "tn": 638,
+     "fp": 62,
+     "fn": 324,
+     "tp": 1121
+    }
+   },
+   "test_breakdown": {
+    "threshold": 0.9409173130989075,
+    "vessel_recall_by_distance": [
+     {
+      "group": "far",
+      "windows": 158,
+      "recall": 0.7721518987341772
+     },
+     {
+      "group": "medium",
+      "windows": 768,
+      "recall": 0.75390625
+     },
+     {
+      "group": "near",
+      "windows": 519,
+      "recall": 0.8092485549132948
+     }
+    ],
+    "vessel_recall_by_source": [
+     {
+      "group": "SpeedBoat",
+      "windows": 927,
+      "recall": 0.7831715210355987
+     },
+     {
+      "group": "QianDao",
+      "windows": 513,
+      "recall": 0.7816764132553606
+     },
+     {
+      "group": "ArtificialSignals",
+      "windows": 439,
+      "recall": 0.8132118451025057
+     },
+     {
+      "group": "UUV",
+      "windows": 439,
+      "recall": 0.8132118451025057
+     },
+     {
+      "group": "No7",
+      "windows": 264,
+      "recall": 0.6439393939393939
+     },
+     {
+      "group": "KaiYuan",
+      "windows": 229,
+      "recall": 0.851528384279476
+     },
+     {
+      "group": "FishBoat",
+      "windows": 194,
+      "recall": 0.8402061855670103
+     },
+     {
+      "group": "MotorBoat",
+      "windows": 100,
+      "recall": 0.83
+     }
+    ],
+    "background_windows": 700,
+    "note": "A vessel window can contain several sources, so source rows overlap. Sources with fewer than 50 test windows are left out."
+   },
+   "training": {
+    "steps": 6,
+    "passes_over_training_data": 18,
+    "median_seconds_per_step": 157.92719615003443,
+    "seconds_total_recorded": 916.2423675999744,
+    "seconds_note": null,
+    "peak_vram_mb": 371.82421875,
+    "lr": 3e-05,
+    "label_smoothing": 0.1,
+    "batch_size": 16,
+    "early_stopping": "none (all rounds run; best round selected on validation)",
+    "optimizer": "AdamW"
+   },
+   "federated": {
+    "client_sample_counts": [
+     3603,
+     3603,
+     3602
+    ],
+    "aggregation_weights": [
+     0.33336417468541824,
+     0.33336417468541824,
+     0.3332716506291636
+    ],
+    "head_rounds": 1,
+    "rounds_all_layers": 5,
+    "total_rounds": 6,
+    "local_epochs": 3,
+    "bytes_total": 670175280,
+    "model_state_bytes": 18615980,
+    "optimizer_reset": "fresh AdamW per client per round (moments not kept between rounds)",
+    "participation": "all clients every round"
+   },
+   "code": {
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+   },
+   "reproduce": ".venv/Scripts/python.exe fedavg.py train --scheme iid --local-epochs 3 --head-rounds 1 --rounds 5 --head-lr 0.001 --lr 3e-05 --weight-decay 0.01 --label-smoothing 0.1 --batch-size 16 --workers 2 --seed 20261112 --eval-clients"
+  },
+  {
+   "id": "fedavg_day_e3",
+   "label": "FedAvg, by day, 3 local epochs",
+   "method": "fedavg",
+   "partition": "day",
+   "local_epochs": 3,
+   "run_id": "20261205-183849_fedavg_day_E3",
+   "clients": 3,
+   "step_unit": "round",
+   "curve": [
+    {
+     "step": 1,
+     "passes": 3,
+     "stage": "head",
+     "train_loss": 0.2725526775214375,
+     "client_train_loss": [
+      0.28669239235276556,
+      0.26721331307339014,
+      0.27163513274719153
+     ],
+     "val_loss": 0.5586305260658264,
+     "val_roc_auc": 0.9007247096197757,
+     "val_balanced_accuracy_at_0_5": 0.7778571428571428,
+     "client_val_roc_auc": [
+      0.8990787253052714,
+      0.9015278467189518,
+      0.8761754194381018
+     ],
+     "bytes_cumulative": 111695880,
+     "seconds": 109.61337430001004
+    },
+    {
+     "step": 2,
+     "passes": 6,
+     "stage": "all",
+     "train_loss": 0.2723400534691081,
+     "client_train_loss": [
+      0.2736462495140972,
+      0.2764350050147443,
+      0.2655436422644353
+     ],
+     "val_loss": 0.6659916639328003,
+     "val_roc_auc": 0.9114216221582448,
+     "val_balanced_accuracy_at_0_5": 0.7614285714285715,
+     "client_val_roc_auc": [
+      0.8682587114067309,
+      0.9138434428670703,
+      0.9164955822495782
+     ],
+     "bytes_cumulative": 223391760,
+     "seconds": 158.497296800022
+    },
+    {
+     "step": 3,
+     "passes": 9,
+     "stage": "all",
+     "train_loss": 0.23824817376280677,
+     "client_train_loss": [
+      0.2344558933040625,
+      0.24270509308816954,
+      0.23406940846686872
+     ],
+     "val_loss": 0.5633702874183655,
+     "val_roc_auc": 0.9326178894073265,
+     "val_balanced_accuracy_at_0_5": 0.7992857142857143,
+     "client_val_roc_auc": [
+      0.8680283927330487,
+      0.9381693636453886,
+      0.9383341606274198
+     ],
+     "bytes_cumulative": 335087640,
+     "seconds": 162.15821799996775
+    },
+    {
+     "step": 4,
+     "passes": 12,
+     "stage": "all",
+     "train_loss": 0.23233174504939713,
+     "client_train_loss": [
+      0.22795870619008785,
+      0.23799825773872998,
+      0.22674205925142574
+     ],
+     "val_loss": 0.5527970790863037,
+     "val_roc_auc": 0.9244117939044972,
+     "val_balanced_accuracy_at_0_5": 0.8042857142857143,
+     "client_val_roc_auc": [
+      0.8427141864389953,
+      0.921084582547404,
+      0.9503707932095702
+     ],
+     "bytes_cumulative": 446783520,
+     "seconds": 162.38416140002664
+    },
+    {
+     "step": 5,
+     "passes": 15,
+     "stage": "all",
+     "train_loss": 0.2290424318138998,
+     "client_train_loss": [
+      0.22705860065382863,
+      0.2334606596166201,
+      0.2238039635840198
+     ],
+     "val_loss": 0.5852463245391846,
+     "val_roc_auc": 0.9086498560508289,
+     "val_balanced_accuracy_at_0_5": 0.7914285714285714,
+     "client_val_roc_auc": [
+      0.8679390449717065,
+      0.8849002283331678,
+      0.9422232701280652
+     ],
+     "bytes_cumulative": 558479400,
+     "seconds": 262.7983191999956
+    },
+    {
+     "step": 6,
+     "passes": 18,
+     "stage": "all",
+     "train_loss": 0.2293189472626631,
+     "client_train_loss": [
+      0.22959637511194797,
+      0.2328498828789655,
+      0.22398261177106113
+     ],
+     "val_loss": 0.5353507995605469,
+     "val_roc_auc": 0.9237734537873523,
+     "val_balanced_accuracy_at_0_5": 0.8142857142857143,
+     "client_val_roc_auc": [
+      0.8634557728581357,
+      0.9015084880373275,
+      0.9558631986498559
+     ],
+     "bytes_cumulative": 670175280,
+     "seconds": 255.65784999995958
+    }
+   ],
+   "selected": {
+    "step": 3,
+    "passes": 9,
+    "val_roc_auc": 0.9326178894073265
+   },
+   "val": {
+    "accuracy": 0.9027582982702197,
+    "balanced_accuracy": 0.8727042589099573,
+    "precision_vessel": 0.9020248203788374,
+    "recall_vessel": 0.9596942321056289,
+    "f1_vessel": 0.92996632996633,
+    "precision_no_vessel": 0.9046052631578947,
+    "recall_no_vessel": 0.7857142857142857,
+    "f1_no_vessel": 0.8409785932721712,
+    "macro_f1": 0.8854724616192506,
+    "roc_auc": 0.9326178894073265,
+    "threshold": 0.9335139989852905,
+    "n": 2139,
+    "confusion": {
+     "tn": 550,
+     "fp": 150,
+     "fn": 58,
+     "tp": 1381
+    }
+   },
+   "val_scoring": "float32 re-score (selection_fp32.json)",
+   "test": {
+    "accuracy": 0.8191142191142191,
+    "balanced_accuracy": 0.8432797825012357,
+    "precision_vessel": 0.9482612383375743,
+    "recall_vessel": 0.7737024221453287,
+    "f1_vessel": 0.8521341463414633,
+    "precision_no_vessel": 0.6614906832298136,
+    "recall_no_vessel": 0.9128571428571428,
+    "f1_no_vessel": 0.7671068427370947,
+    "macro_f1": 0.8096204945392791,
+    "roc_auc": 0.9376737518536826,
+    "threshold": 0.9335139989852905,
+    "n": 2145,
+    "confusion": {
+     "tn": 639,
+     "fp": 61,
+     "fn": 327,
+     "tp": 1118
+    }
+   },
+   "test_breakdown": {
+    "threshold": 0.9335139989852905,
+    "vessel_recall_by_distance": [
+     {
+      "group": "far",
+      "windows": 158,
+      "recall": 0.7784810126582279
+     },
+     {
+      "group": "medium",
+      "windows": 768,
+      "recall": 0.7252604166666666
+     },
+     {
+      "group": "near",
+      "windows": 519,
+      "recall": 0.8439306358381503
+     }
+    ],
+    "vessel_recall_by_source": [
+     {
+      "group": "SpeedBoat",
+      "windows": 927,
+      "recall": 0.7950377562028047
+     },
+     {
+      "group": "QianDao",
+      "windows": 513,
+      "recall": 0.8245614035087719
+     },
+     {
+      "group": "ArtificialSignals",
+      "windows": 439,
+      "recall": 0.7198177676537585
+     },
+     {
+      "group": "UUV",
+      "windows": 439,
+      "recall": 0.7198177676537585
+     },
+     {
+      "group": "No7",
+      "windows": 264,
+      "recall": 0.6477272727272727
+     },
+     {
+      "group": "KaiYuan",
+      "windows": 229,
+      "recall": 0.851528384279476
+     },
+     {
+      "group": "FishBoat",
+      "windows": 194,
+      "recall": 0.7989690721649485
+     },
+     {
+      "group": "MotorBoat",
+      "windows": 100,
+      "recall": 0.81
+     }
+    ],
+    "background_windows": 700,
+    "note": "A vessel window can contain several sources, so source rows overlap. Sources with fewer than 50 test windows are left out."
+   },
+   "training": {
+    "steps": 6,
+    "passes_over_training_data": 18,
+    "median_seconds_per_step": 162.2711896999972,
+    "seconds_total_recorded": 1111.2051428999985,
+    "seconds_note": null,
+    "peak_vram_mb": 371.6015625,
+    "lr": 3e-05,
+    "label_smoothing": 0.1,
+    "batch_size": 16,
+    "early_stopping": "none (all rounds run; best round selected on validation)",
+    "optimizer": "AdamW"
+   },
+   "federated": {
+    "client_sample_counts": [
+     2166,
+     5133,
+     3509
+    ],
+    "aggregation_weights": [
+     0.20040710584752036,
+     0.4749259807549963,
+     0.3246669133974833
+    ],
+    "head_rounds": 1,
+    "rounds_all_layers": 5,
+    "total_rounds": 6,
+    "local_epochs": 3,
+    "bytes_total": 670175280,
+    "model_state_bytes": 18615980,
+    "optimizer_reset": "fresh AdamW per client per round (moments not kept between rounds)",
+    "participation": "all clients every round"
+   },
+   "code": {
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+   },
+   "reproduce": ".venv/Scripts/python.exe fedavg.py train --scheme day --local-epochs 3 --head-rounds 1 --rounds 5 --head-lr 0.001 --lr 3e-05 --weight-decay 0.01 --label-smoothing 0.1 --batch-size 16 --workers 2 --seed 20261112 --eval-clients"
+  }
+ ],
+ "partitions": {
+  "iid": [
+   {
+    "client": "Station A",
+    "windows": 3603,
+    "vessel": 2403,
+    "no_vessel": 1200,
+    "vessel_share": 0.6669442131557036,
+    "recording_days": {
+     "20220624": 186,
+     "20220625": 278,
+     "20220626": 1187,
+     "20220628": 752
+    },
+    "ship_sessions": 28,
+    "background_files": 36,
+    "sources_top": {
+     "SpeedBoat": 1592,
+     "QianDao": 1000,
+     "KaiYuan": 484,
+     "No7": 338,
+     "GreenCity": 229,
+     "TheEarl": 168,
+     "ArtificialSignals": 167,
+     "UUV": 150
+    },
+    "multiple_sources_share": 0.8605909280066584,
+    "closest_distance": {
+     "?": 2,
+     "F": 294,
+     "M": 1241,
+     "N": 866
+    },
+    "sources_all": {
+     "SpeedBoat": 1592,
+     "QianDao": 1000,
+     "KaiYuan": 484,
+     "No7": 338,
+     "GreenCity": 229,
+     "TheEarl": 168,
+     "ArtificialSignals": 167,
+     "UUV": 150,
+     "Cargo": 135,
+     "Unknown": 130,
+     "TheKnight": 110,
+     "WorkShip": 88,
+     "FishBoat": 85,
+     "BigPassengerShip": 44,
+     "QianDao296": 17,
+     "No5": 6,
+     "QianDao351": 5,
+     "QianDao_M_MS": 4,
+     "No7_Slow_Down": 2
+    }
+   },
+   {
+    "client": "Station B",
+    "windows": 3603,
+    "vessel": 2403,
+    "no_vessel": 1200,
+    "vessel_share": 0.6669442131557036,
+    "recording_days": {
+     "20220624": 215,
+     "20220625": 304,
+     "20220626": 1107,
+     "20220628": 777
+    },
+    "ship_sessions": 28,
+    "background_files": 36,
+    "sources_top": {
+     "SpeedBoat": 1547,
+     "QianDao": 1019,
+     "KaiYuan": 433,
+     "No7": 336,
+     "TheEarl": 202,
+     "GreenCity": 196,
+     "ArtificialSignals": 173,
+     "Unknown": 163
+    },
+    "multiple_sources_share": 0.8564294631710362,
+    "closest_distance": {
+     "?": 5,
+     "F": 286,
+     "M": 1218,
+     "N": 894
+    },
+    "sources_all": {
+     "SpeedBoat": 1547,
+     "QianDao": 1019,
+     "KaiYuan": 433,
+     "No7": 336,
+     "TheEarl": 202,
+     "GreenCity": 196,
+     "ArtificialSignals": 173,
+     "Unknown": 163,
+     "UUV": 153,
+     "TheKnight": 129,
+     "Cargo": 123,
+     "WorkShip": 90,
+     "FishBoat": 88,
+     "BigPassengerShip": 42,
+     "QianDao296": 19,
+     "No5": 13,
+     "QianDao351": 10,
+     "No7_Slow_Down": 5,
+     "QianDao_M_MS": 1
+    }
+   },
+   {
+    "client": "Station C",
+    "windows": 3602,
+    "vessel": 2402,
+    "no_vessel": 1200,
+    "vessel_share": 0.6668517490283176,
+    "recording_days": {
+     "20220624": 189,
+     "20220625": 294,
+     "20220626": 1139,
+     "20220628": 780
+    },
+    "ship_sessions": 28,
+    "background_files": 36,
+    "sources_top": {
+     "SpeedBoat": 1533,
+     "QianDao": 1021,
+     "KaiYuan": 484,
+     "No7": 346,
+     "GreenCity": 210,
+     "ArtificialSignals": 193,
+     "TheEarl": 189,
+     "UUV": 160
+    },
+    "multiple_sources_share": 0.8642797668609492,
+    "closest_distance": {
+     "?": 1,
+     "F": 292,
+     "M": 1226,
+     "N": 883
+    },
+    "sources_all": {
+     "SpeedBoat": 1533,
+     "QianDao": 1021,
+     "KaiYuan": 484,
+     "No7": 346,
+     "GreenCity": 210,
+     "ArtificialSignals": 193,
+     "TheEarl": 189,
+     "UUV": 160,
+     "Cargo": 136,
+     "TheKnight": 121,
+     "Unknown": 108,
+     "FishBoat": 93,
+     "WorkShip": 73,
+     "BigPassengerShip": 49,
+     "QianDao296": 16,
+     "No5": 10,
+     "QianDao351": 10,
+     "QianDao_M_MS": 5,
+     "No7_Slow_Down": 1
+    }
+   }
+  ],
+  "day": [
+   {
+    "client": "Station A",
+    "windows": 2166,
+    "vessel": 1466,
+    "no_vessel": 700,
+    "vessel_share": 0.6768236380424746,
+    "recording_days": {
+     "20220624": 590,
+     "20220625": 876
+    },
+    "ship_sessions": 13,
+    "background_files": 7,
+    "sources_top": {
+     "SpeedBoat": 736,
+     "No7": 593,
+     "ArtificialSignals": 533,
+     "UUV": 463,
+     "FishBoat": 266,
+     "Unknown": 171,
+     "No5": 29,
+     "No7_Slow_Down": 8
+    },
+    "multiple_sources_share": 0.5102319236016372,
+    "closest_distance": {
+     "?": 8,
+     "F": 330,
+     "M": 990,
+     "N": 138
+    },
+    "sources_all": {
+     "SpeedBoat": 736,
+     "No7": 593,
+     "ArtificialSignals": 533,
+     "UUV": 463,
+     "FishBoat": 266,
+     "Unknown": 171,
+     "No5": 29,
+     "No7_Slow_Down": 8
+    }
+   },
+   {
+    "client": "Station B",
+    "windows": 5133,
+    "vessel": 3433,
+    "no_vessel": 1700,
+    "vessel_share": 0.6688096629651276,
+    "recording_days": {
+     "20220626": 3433
+    },
+    "ship_sessions": 9,
+    "background_files": 17,
+    "sources_top": {
+     "SpeedBoat": 2637,
+     "QianDao": 1288,
+     "KaiYuan": 762,
+     "No7": 409,
+     "GreenCity": 400,
+     "WorkShip": 251,
+     "Unknown": 230,
+     "BigPassengerShip": 135
+    },
+    "multiple_sources_share": 0.9161083600349549,
+    "closest_distance": {
+     "F": 542,
+     "M": 2069,
+     "N": 822
+    },
+    "sources_all": {
+     "SpeedBoat": 2637,
+     "QianDao": 1288,
+     "KaiYuan": 762,
+     "No7": 409,
+     "GreenCity": 400,
+     "WorkShip": 251,
+     "Unknown": 230,
+     "BigPassengerShip": 135,
+     "QianDao_M_MS": 10
+    }
+   },
+   {
+    "client": "Station C",
+    "windows": 3509,
+    "vessel": 2309,
+    "no_vessel": 1200,
+    "vessel_share": 0.6580222285551439,
+    "recording_days": {
+     "20220628": 2309
+    },
+    "ship_sessions": 6,
+    "background_files": 12,
+    "sources_top": {
+     "QianDao": 1752,
+     "SpeedBoat": 1299,
+     "KaiYuan": 639,
+     "TheEarl": 559,
+     "Cargo": 394,
+     "TheKnight": 360,
+     "GreenCity": 235,
+     "QianDao296": 52
+    },
+    "multiple_sources_share": 1.0,
+    "closest_distance": {
+     "M": 626,
+     "N": 1683
+    },
+    "sources_all": {
+     "QianDao": 1752,
+     "SpeedBoat": 1299,
+     "KaiYuan": 639,
+     "TheEarl": 559,
+     "Cargo": 394,
+     "TheKnight": 360,
+     "GreenCity": 235,
+     "QianDao296": 52,
+     "QianDao351": 25,
+     "No7": 18
+    }
+   }
+  ]
+ },
+ "partition_rule": "(training split only; validation and test are untouched):\n  iid: every window goes to a random station, stratified by label.\n  day: vessel windows by recording day (A: 24-25 June, B: 26 June, C: 28 June).\n       Background files have no date, so each station gets its own contiguous\n       stretch of background (whole 5-minute files, in time order), sized so\n       every station has about the same vessel share. The skew is in recording\n       conditions, not in labels.",
+ "model": {
+  "name": "PANN MobileNetV2 (AudioSet-pretrained), new 1-logit head",
+  "input": "3 s of audio at 32 kHz (96,000 samples)",
+  "front_end": {
+   "sample_rate": 32000,
+   "window_size": 1024,
+   "hop_size": 320,
+   "mel_bins": 64,
+   "fmin": 50,
+   "fmax": 14000
+  },
+  "backbone_blocks": [
+   {
+    "name": "spectrogram_extractor",
+    "type": "Spectrogram",
+    "parameters": 1050624
+   },
+   {
+    "name": "logmel_extractor",
+    "type": "LogmelFilterBank",
+    "parameters": 32832
+   },
+   {
+    "name": "spec_augmenter",
+    "type": "SpecAugmentation",
+    "parameters": 0
+   },
+   {
+    "name": "bn0",
+    "type": "BatchNorm2d",
+    "parameters": 128
+   },
+   {
+    "name": "features",
+    "type": "Sequential",
+    "parameters": 2223296
+   },
+   {
+    "name": "fc1",
+    "type": "Linear",
+    "parameters": 1311744
+   }
+  ],
+  "head": [
+   {
+    "name": "dropout",
+    "type": "Dropout",
+    "parameters": 0
+   },
+   {
+    "name": "head",
+    "type": "Linear",
+    "parameters": 1025
+   }
+  ],
+  "total_parameters": 4619649,
+  "state_dict_bytes": 18615980,
+  "output_shape": [
+   1
+  ]
+ },
+ "selection_rule": "checkpoint with the highest validation ROC-AUC; threshold = max validation balanced accuracy; test evaluated once afterwards",
+ "limitations": [
+  "One training seed per configuration, so small differences between runs may be noise.",
+  "Three simulated stations on one GPU; no real network, dropouts or stragglers.",
+  "Training accuracy was not recorded; training loss is the class-weighted, label-smoothed loss.",
+  "The model detects whether any vessel is present; it does not name vessel classes. Per-source rows show how often vessel windows containing that source were detected."
+ ]
+}

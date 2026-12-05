@@ -1,0 +1,225 @@
+{
+  "run_id": "20261113-005739_lr3e-5_ls0.1",
+  "split": "val",
+  "made_at": "2026-11-13T18:42:48+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "026f1f8ee285b81c4245a4652692d2ab990ac648",
+    "dirty": true
+  },
+  "scores": "val_scores_fp32.csv",
+  "threshold": 0.938748836517334,
+  "threshold_from": "selection_fp32.json",
+  "window_seconds": 3.0,
+  "rules": [
+    {
+      "rule": "1 of 1",
+      "k": 1,
+      "n": 1,
+      "earliest_possible_s": 3.0,
+      "false_alarms_per_hour": 65.14285714285714,
+      "background_events": 38,
+      "background_hours": 0.5833333333333334,
+      "passes": 61,
+      "passes_detected": 61,
+      "passes_detected_share": 1.0,
+      "seconds_to_alert": {
+        "median": 3.0,
+        "p90": 3.0,
+        "max": 6.0
+      },
+      "missed": []
+    },
+    {
+      "rule": "2 of 2",
+      "k": 2,
+      "n": 2,
+      "earliest_possible_s": 6.0,
+      "false_alarms_per_hour": 27.428571428571427,
+      "background_events": 16,
+      "background_hours": 0.5833333333333334,
+      "passes": 61,
+      "passes_detected": 59,
+      "passes_detected_share": 0.9672131147540983,
+      "seconds_to_alert": {
+        "median": 6.0,
+        "p90": 9.0,
+        "max": 12.0
+      },
+      "missed": [
+        {
+          "pass": "20220628111729|SpeedBoat:N:S&SpeedBoat:N:S&SpeedBoat:N:S&QianDao:N:S|0",
+          "clips": 12,
+          "closest_distance": "N"
+        },
+        {
+          "pass": "20220628150311|SpeedBoat:N:M&SpeedBoat:N:M&QianDao:N:S|4",
+          "clips": 1,
+          "closest_distance": "N"
+        }
+      ]
+    },
+    {
+      "rule": "2 of 3",
+      "k": 2,
+      "n": 3,
+      "earliest_possible_s": 6.0,
+      "false_alarms_per_hour": 27.428571428571427,
+      "background_events": 16,
+      "background_hours": 0.5833333333333334,
+      "passes": 61,
+      "passes_detected": 60,
+      "passes_detected_share": 0.9836065573770492,
+      "seconds_to_alert": {
+        "median": 6.0,
+        "p90": 9.0,
+        "max": 21.0
+      },
+      "missed": [
+        {
+          "pass": "20220628150311|SpeedBoat:N:M&SpeedBoat:N:M&QianDao:N:S|4",
+          "clips": 1,
+          "closest_distance": "N"
+        }
+      ]
+    },
+    {
+      "rule": "3 of 3",
+      "k": 3,
+      "n": 3,
+      "earliest_possible_s": 9.0,
+      "false_alarms_per_hour": 20.57142857142857,
+      "background_events": 12,
+      "background_hours": 0.5833333333333334,
+      "passes": 61,
+      "passes_detected": 58,
+      "passes_detected_share": 0.9508196721311475,
+      "seconds_to_alert": {
+        "median": 9.0,
+        "p90": 12.900000000000013,
+        "max": 48.0
+      },
+      "missed": [
+        {
+          "pass": "20220626103733|No7::&:N:S&QianDao:F:W&QianDao:F:W|1",
+          "clips": 5,
+          "closest_distance": "N"
+        },
+        {
+          "pass": "20220628111729|SpeedBoat:N:S&SpeedBoat:N:S&SpeedBoat:N:S&QianDao:N:S|0",
+          "clips": 12,
+          "closest_distance": "N"
+        },
+        {
+          "pass": "20220628150311|SpeedBoat:N:M&SpeedBoat:N:M&QianDao:N:S|4",
+          "clips": 1,
+          "closest_distance": "N"
+        }
+      ]
+    },
+    {
+      "rule": "3 of 4",
+      "k": 3,
+      "n": 4,
+      "earliest_possible_s": 9.0,
+      "false_alarms_per_hour": 18.857142857142858,
+      "background_events": 11,
+      "background_hours": 0.5833333333333334,
+      "passes": 61,
+      "passes_detected": 59,
+      "passes_detected_share": 0.9672131147540983,
+      "seconds_to_alert": {
+        "median": 9.0,
+        "p90": 12.0,
+        "max": 48.0
+      },
+      "missed": [
+        {
+          "pass": "20220628111729|SpeedBoat:N:S&SpeedBoat:N:S&SpeedBoat:N:S&QianDao:N:S|0",
+          "clips": 12,
+          "closest_distance": "N"
+        },
+        {
+          "pass": "20220628150311|SpeedBoat:N:M&SpeedBoat:N:M&QianDao:N:S|4",
+          "clips": 1,
+          "closest_distance": "N"
+        }
+      ]
+    },
+    {
+      "rule": "3 of 5",
+      "k": 3,
+      "n": 5,
+      "earliest_possible_s": 9.0,
+      "false_alarms_per_hour": 18.857142857142858,
+      "background_events": 11,
+      "background_hours": 0.5833333333333334,
+      "passes": 61,
+      "passes_detected": 59,
+      "passes_detected_share": 0.9672131147540983,
+      "seconds_to_alert": {
+        "median": 9.0,
+        "p90": 12.0,
+        "max": 48.0
+      },
+      "missed": [
+        {
+          "pass": "20220628111729|SpeedBoat:N:S&SpeedBoat:N:S&SpeedBoat:N:S&QianDao:N:S|0",
+          "clips": 12,
+          "closest_distance": "N"
+        },
+        {
+          "pass": "20220628150311|SpeedBoat:N:M&SpeedBoat:N:M&QianDao:N:S|4",
+          "clips": 1,
+          "closest_distance": "N"
+        }
+      ]
+    },
+    {
+      "rule": "4 of 5",
+      "k": 4,
+      "n": 5,
+      "earliest_possible_s": 12.0,
+      "false_alarms_per_hour": 10.285714285714285,
+      "background_events": 6,
+      "background_hours": 0.5833333333333334,
+      "passes": 61,
+      "passes_detected": 57,
+      "passes_detected_share": 0.9344262295081968,
+      "seconds_to_alert": {
+        "median": 12.0,
+        "p90": 15.0,
+        "max": 51.0
+      },
+      "missed": [
+        {
+          "pass": "20220628111729|SpeedBoat:N:S&SpeedBoat:N:S&SpeedBoat:N:S&QianDao:N:S|0",
+          "clips": 12,
+          "closest_distance": "N"
+        },
+        {
+          "pass": "20220628145309|QianDao:N:S&SpeedBoat:M:M&KaiYuan:M:M&QianDao:M:M&SpeedBoat:F:W|5",
+          "clips": 3,
+          "closest_distance": "N"
+        },
+        {
+          "pass": "20220628145309|SpeedBoat:M:M&SpeedBoat:M:M&QianDao:M:S|0",
+          "clips": 3,
+          "closest_distance": "M"
+        },
+        {
+          "pass": "20220628150311|SpeedBoat:N:M&SpeedBoat:N:M&QianDao:N:S|4",
+          "clips": 1,
+          "closest_distance": "N"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Windows are 3 s and do not overlap, so k of n can first fire k * 3 s after a pass starts.",
+    "seconds_to_alert counts from the first labeled clip of a pass to the end of the window that fires; the label start is not the moment the sound first reaches the hydrophone.",
+    "Background files are hand-picked clean recordings, so false alarms per hour are optimistic."
+  ],
+  "reproduce": ".venv/Scripts/python.exe evaluate.py rules results/runs/20261113-005739_lr3e-5_ls0.1"
+}
