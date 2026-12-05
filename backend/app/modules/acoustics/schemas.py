@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -109,3 +109,30 @@ class ClipList(BaseModel):
     dataset_found: bool
     folder_hint: str
     clips: list[ClipInfo]
+
+
+class ExperimentsInput(BaseModel):
+    """GET /acoustics/experiments takes no inputs; the field records where the results came from."""
+
+    source_file: str
+
+
+class ExperimentsResult(BaseModel):
+    """Measured centralized and FedAvg training results exported by training/acoustics/export_web.py.
+
+    The nested objects are passed through unchanged from the export; the frontend types
+    (modules/acoustics/types.ts) describe their fields."""
+
+    generated_at: str
+    source: str
+    task: str
+    dataset: dict[str, Any]
+    experiments: list[dict[str, Any]]
+    partitions: dict[str, list[dict[str, Any]]]
+    partition_rule: str
+    model: dict[str, Any]
+    selection_rule: str
+    limitations: list[str]
+
+
+ExperimentsResponse = CalcEnvelope[ExperimentsInput, ExperimentsResult]

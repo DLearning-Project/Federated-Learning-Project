@@ -9,6 +9,7 @@ evaluation data separate from client training data.
 
 from __future__ import annotations
 
+import json
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -20,6 +21,9 @@ from .schemas import (
     ClientWeight,
     ClipInfo,
     ClipList,
+    ExperimentsInput,
+    ExperimentsResponse,
+    ExperimentsResult,
     FedAvgInput,
     FedAvgResponse,
     FedAvgResult,
@@ -164,4 +168,47 @@ def spectrogram(inp: SpectrogramInput, data_dir: Path) -> SpectrogramResponse:
         results=results,
         units=SPECTROGRAM_UNITS,
         assumptions=assumptions,
+    )
+
+
+EXPERIMENTS_FILE = Path(__file__).resolve().parents[2] / "data" / "acoustics_experiments.json"
+
+EXPERIMENT_UNITS = {
+    "val_roc_auc": "area under the ROC curve on the validation split (0.5 = chance, 1 = perfect)",
+    "accuracy": "fraction of 3 s windows classified correctly at the selected threshold",
+    "bytes": "bytes of float32 model state sent between server and stations (both directions)",
+    "passes": "passes over the full training data (epochs; FedAvg rounds x local epochs)",
+    "seconds": "wall-clock seconds on one RTX 4060 laptop GPU",
+}
+
+EXPERIMENT_ASSUMPTIONS = [
+    "Results were trained offline and are loaded from saved run records; nothing is trained in this request.",
+    "FedAvg stations are simulated one after another on one GPU with the same starting weights and settings "
+    "as the centralized run.",
+    "Test metrics come from a single evaluation of each selected checkpoint, after selection on validation.",
+]
+
+
+class ExperimentsMissing(Exception):
+    pass
+
+
+@lru_cache(maxsize=4)
+def _load_experiments(path: Path, mtime: float) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def experiments(path: Path = EXPERIMENTS_FILE) -> ExperimentsResponse:
+    if not path.exists():
+        raise ExperimentsMissing(
+            "No exported training results. Run training/acoustics/export_web.py to create "
+            "backend/app/data/acoustics_experiments.json."
+        )
+    data = _load_experiments(path, path.stat().st_mtime)
+    return ExperimentsResponse(
+        mode="measured",
+        inputs=ExperimentsInput(source_file=f"backend/app/data/{path.name}"),
+        results=ExperimentsResult(**data),
+        units=EXPERIMENT_UNITS,
+        assumptions=EXPERIMENT_ASSUMPTIONS,
     )

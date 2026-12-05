@@ -86,3 +86,36 @@ def test_invalid_settings_return_422(data_dir, bad):
     res = client.post(f"{API}/spectrogram", json=bad)
     assert res.status_code == 422
     assert isinstance(res.json()["detail"], str)
+
+
+# --- measured training results ----------------------------------------------------
+
+def test_experiments_returns_measured_envelope(tmp_path, monkeypatch):
+    import json
+
+    from app.modules.acoustics import service
+
+    data = {
+        "generated_at": "2026-12-05T00:00:00+00:00", "source": "test", "task": "binary",
+        "dataset": {"name": "QiandaoEar22"}, "partitions": {"iid": [], "day": []}, "partition_rule": "r",
+        "model": {}, "selection_rule": "s", "limitations": ["l"],
+        "experiments": [{"id": "centralized", "curve": [{"step": 1, "val_roc_auc": 0.9}]}],
+    }
+    path = tmp_path / "acoustics_experiments.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(service, "EXPERIMENTS_FILE", path)
+    monkeypatch.setattr(service.experiments, "__defaults__", (path,))
+    r = client.get(f"{API}/experiments")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "measured"
+    assert body["results"]["experiments"][0]["id"] == "centralized"
+
+
+def test_experiments_missing_file_is_404(tmp_path, monkeypatch):
+    from app.modules.acoustics import service
+
+    monkeypatch.setattr(service.experiments, "__defaults__", (tmp_path / "none.json",))
+    r = client.get(f"{API}/experiments")
+    assert r.status_code == 404
+    assert "export_web.py" in r.json()["detail"]

@@ -1,0 +1,32 @@
+{
+  "name": "PANNs MobileNetV2 (AudioSet tagging)",
+  "checked": "2026-11-12",
+  "code": {
+    "source": "https://github.com/qiuqiangkong/audioset_tagging_cnn (pytorch/models.py: MobileNetV2, InvertedResidual, init_layer, init_bn)",
+    "license": "MIT, Copyright (c) 2018-2020 Qiuqiang Kong (LICENSE.MIT)"
+  },
+  "checkpoint": {
+    "file": "checkpoints/pretrained/MobileNetV2_mAP=0.383.pth",
+    "url": "https://zenodo.org/records/3987831/files/MobileNetV2_mAP=0.383.pth?download=1",
+    "record": "https://zenodo.org/records/3987831",
+    "license": "CC-BY-4.0 (Zenodo record); cite Kong et al., PANNs, IEEE/ACM TASLP 2020",
+    "bytes": 20834417,
+    "md5": "838421a9262cce976aa247946d6e2983",
+    "md5_matches_zenodo": true,
+    "sha256": "22437af9eb5ed1854b5ad285b4a17d5fc566f1a3b23df40db5541f5705ca340f",
+    "load": "torch.load(..., weights_only=True)['model']; top-level keys: iteration, model",
+    "tensors": 324,
+    "parameters_and_buffers": 5193092
+  },
+  "front_end": {
+    "sample_rate": 32000,
+    "window_size": 1024,
+    "hop_size": 320,
+    "mel_bins": 64,
+    "fmin": 50,
+    "fmax": 14000,
+    "source": "pytorch/inference.py argparse defaults",
+    "verified": "LogmelFilterBank(sr=32000, n_fft=1024, n_mels=64, fmin=50, fmax=14000) equals the checkpoint's logmel_extractor.melW (max abs diff 1.9e-9; 16 kHz/8000 settings differ by 0.022)"
+  },
+  "head": "fc1 Linear(1280->1024) + ReLU, then fc_audioset Linear(1024->527) + sigmoid. Fine-tuning replaces fc_audioset and keeps fc1."
+}

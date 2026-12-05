@@ -1,0 +1,338 @@
+"""Phase 3 step 6-7: float32 validation threshold, then evaluate a selected run on TEST, once.
+
+  .venv/Scripts/python.exe evaluate.py rescore-val results/runs/<run_id>   # float32 threshold
+  .venv/Scripts/python.exe evaluate.py test results/runs/<run_id>          # once
+  .venv/Scripts/python.exe evaluate.py rules results/runs/<run_id>         # alert rules, validation
+
+rescore-val scores validation with the selected checkpoint in float32 and picks
+the threshold there (selection_fp32.json); training-time selection scored in
+bfloat16. test uses the run's selected checkpoint (hash checked) and the
+float32 validation threshold; nothing here is tuned on test. It refuses to run
+if the run already has test_scores.csv, and lists earlier (archived) test
+evaluations in its output. Writes into the run folder:
+
+  test_scores.csv       one row per window
+  test_breakdown.json   per background file, per distance, far-and-weak (breakdown.py)
+  test_evaluation.json  window metrics + buoy-style metrics + environment
+  test_plots.png        ROC curve and confusion matrix
+
+Buoy-style metrics use an alert rule fixed in advance (not tuned): alert when
+k of the last n windows score at or above the threshold (default 2 of 3).
+  - false alarms per hour: alert events (runs of alerting windows) in the
+    background files, in time order, per hour of background audio;
+  - share of vessel passes detected: a pass is the clips of one recording with
+    the same source label and segment number, ordered by clip number (assumed
+    back to back in time); detected if the rule fires anywhere in the pass.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from torch.utils.data import DataLoader
+
+import breakdown
+import dataset
+import qiandao
+import runs
+import train
+
+WINDOW_SECONDS = dataset.CLIP_SECONDS
+
+
+def alerts_k_of_n(above: np.ndarray, k: int, n: int) -> np.ndarray:
+    """alert[i] = at least k of windows i-n+1 .. i are above the threshold."""
+    above = np.asarray(above, bool).astype(int)
+    csum = np.concatenate([[0], np.cumsum(above)])
+    i = np.arange(len(above))
+    counts = csum[i + 1] - csum[np.maximum(0, i - n + 1)]
+    return counts >= k
+
+
+def count_events(alerts: np.ndarray) -> int:
+    """Number of separate alert runs (rising edges)."""
+    a = np.asarray(alerts, bool)
+    return int(a[0]) + int(np.sum(a[1:] & ~a[:-1])) if len(a) else 0
+
+
+def background_false_alarms(df: pd.DataFrame, threshold: float, k: int, n: int) -> dict:
+    noise = df[df["label"] == 0].assign(_t=lambda d: d["offset_s"].astype(float))
+    by_file, events, windows = {}, 0, 0
+    for clip_id, g in noise.sort_values(["clip_id", "_t"]).groupby("clip_id", sort=True):
+        e = count_events(alerts_k_of_n(g["score"].to_numpy() >= threshold, k, n))
+        by_file[clip_id] = {"windows": int(len(g)), "events": e}
+        events += e
+        windows += len(g)
+    hours = windows * WINDOW_SECONDS / 3600
+    return {"rule": f"{k} of {n}", "events": events, "windows": windows, "hours": hours,
+            "false_alarms_per_hour": events / hours if hours else float("nan"), "by_file": by_file}
+
+
+def _pass_key(row) -> tuple:
+    p = qiandao.parse_ship_stem(Path(row["clip_id"]).stem)
+    return p["recording_ts"], row["sources"], p["n"], p["idx"]
+
+
+def vessel_passes(df: pd.DataFrame, threshold: float, k: int, n: int) -> dict:
+    ves = df[df["label"] == 1].copy()
+    keys = ves.apply(_pass_key, axis=1, result_type="expand")
+    ves[["_rec", "_src", "_n", "_idx"]] = keys
+    rows, lengths = [], []
+    for (rec, src, seg), g in ves.groupby(["_rec", "_src", "_n"], sort=True):
+        g = g.sort_values("_idx")
+        alerts = alerts_k_of_n(g["score"].to_numpy() >= threshold, k, n)
+        detected = bool(alerts.any())
+        rows.append({"pass": f"{rec}|{src}|{seg}", "clips": len(g), "detected": detected,
+                     "closest_distance": g["closest_distance"].iloc[0],
+                     "seconds_to_alert": (int(np.argmax(alerts)) + 1) * WINDOW_SECONDS if detected else None})
+        lengths.append(len(g))
+    p = pd.DataFrame(rows)
+    by_dist = {}
+    for d, g in p.groupby("closest_distance", sort=True):
+        by_dist[d] = {"passes": int(len(g)), "detected": int(g["detected"].sum()), "share": float(g["detected"].mean())}
+    return {
+        "rule": f"{k} of {n}",
+        "passes": int(len(p)),
+        "detected": int(p["detected"].sum()),
+        "detected_share": float(p["detected"].mean()),
+        "passes_shorter_than_k": int((p["clips"] < k).sum()),
+        "pass_length_clips": {"min": int(min(lengths)), "median": float(np.median(lengths)), "max": int(max(lengths))},
+        "earliest_possible_s": float(k * WINDOW_SECONDS),
+        "seconds_to_alert": _latency(p.loc[p["detected"], "seconds_to_alert"].to_numpy(float)),
+        "by_closest_distance": by_dist,
+        "missed": p.loc[~p["detected"], ["pass", "clips", "closest_distance"]].to_dict("records"),
+    }
+
+
+def _latency(seconds: np.ndarray) -> dict | None:
+    """Seconds from the first window of a pass to the first alert (end of the alerting window)."""
+    if not len(seconds):
+        return None
+    return {"median": float(np.median(seconds)), "p90": float(np.percentile(seconds, 90)),
+            "max": float(seconds.max())}
+
+
+def compare_rules(df: pd.DataFrame, threshold: float, rules: list[tuple[int, int]]) -> list[dict]:
+    """False alarms per hour, passes detected and time to alert for each k-of-n rule, same scores."""
+    out = []
+    for k, n in rules:
+        bg = background_false_alarms(df, threshold, k, n)
+        vp = vessel_passes(df, threshold, k, n)
+        out.append({"rule": f"{k} of {n}", "k": k, "n": n,
+                    "earliest_possible_s": vp["earliest_possible_s"],
+                    "false_alarms_per_hour": bg["false_alarms_per_hour"], "background_events": bg["events"],
+                    "background_hours": bg["hours"],
+                    "passes": vp["passes"], "passes_detected": vp["detected"],
+                    "passes_detected_share": vp["detected_share"],
+                    "seconds_to_alert": vp["seconds_to_alert"], "missed": vp["missed"]})
+    return out
+
+
+def previous_test_evaluations(run_dir: Path) -> list[str]:
+    """Archived earlier test evaluations of this run (test_<tag>_evaluation.json)."""
+    return sorted(p.name for p in Path(run_dir).glob("test_*_evaluation.json"))
+
+
+def guard_single_evaluation(run_dir: Path) -> None:
+    if (Path(run_dir) / "test_scores.csv").exists():
+        raise RuntimeError(f"{run_dir} was already evaluated on test (test_scores.csv exists); "
+                           "the test split is evaluated once per run")
+
+
+def plot_test(scores: np.ndarray, labels: np.ndarray, m: dict, path: Path) -> Path:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import roc_curve
+    fpr, tpr, _ = roc_curve(labels, scores)
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4))
+    a.plot(fpr, tpr)
+    a.plot([0, 1], [0, 1], color="0.7", ls="--")
+    pt_fpr = 1 - m["recall_no_vessel"]
+    a.scatter([pt_fpr], [m["recall_vessel"]], color="C3", zorder=3, label=f"threshold {m['threshold']:.3f}")
+    a.set_xlabel("false-alarm share (no-vessel windows)"); a.set_ylabel("vessel windows detected")
+    a.set_title(f"Test ROC (AUC {m['roc_auc']:.3f})"); a.legend()
+    c = m["confusion"]
+    grid = np.array([[c["tn"], c["fp"]], [c["fn"], c["tp"]]])
+    b.imshow(grid, cmap="Blues")
+    for (i, j), v in np.ndenumerate(grid):
+        b.text(j, i, str(v), ha="center", va="center", fontsize=13)
+    b.set_xticks([0, 1], ["no vessel", "vessel"]); b.set_yticks([0, 1], ["no vessel", "vessel"])
+    b.set_xlabel("predicted"); b.set_ylabel("true"); b.set_title("Test windows at the threshold")
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+    return path
+
+
+def _load_selected(run_dir: Path):
+    import model as model_mod
+    rec = json.loads((run_dir / "record.json").read_text(encoding="utf-8"))
+    sel = rec["selection"]
+    ckpt = dataset.HERE / sel["checkpoint"]
+    sha = model_mod.sha256_file(ckpt)
+    if sha != sel["checkpoint_sha256"]:
+        raise ValueError(f"checkpoint {ckpt} has SHA-256 {sha}, record says {sel['checkpoint_sha256']}")
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    net = model_mod.VesselDetector(outputs=len(rec.get("data", {}).get("outputs") or [None]))
+    net.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True))
+    return rec, net.to(device), device, sha
+
+
+def _score(split: str, net, device: str, batch_size: int):
+    cache = dataset.build_cache(dataset.MANIFEST, dataset.DATA_ROOT, dataset.CACHE_DIR, split)
+    loader = DataLoader(dataset.WaveformDataset(cache), batch_size=batch_size, shuffle=False)
+    scores, labels = train.predict(net, loader, device)
+    return cache, scores, labels
+
+
+def rescore_validation(run_dir: Path) -> Path:
+    """Float32 validation scores and threshold for the selected checkpoint (selection_fp32.json)."""
+    run_dir = Path(run_dir)
+    if (run_dir / "selection_fp32.json").exists():
+        raise RuntimeError(f"{run_dir / 'selection_fp32.json'} already exists")
+    rec, net, device, sha = _load_selected(run_dir)
+    cache, scores, labels = _score("val", net, device, rec["training"]["batch_size"])
+    train.save_scores_csv(run_dir / "val_scores_fp32.csv", cache, scores, labels)
+    threshold = train.choose_threshold(scores, labels)
+    breakdown.run(run_dir, "val", threshold=threshold, scores_name="val_scores_fp32.csv",
+                  out_name="val_breakdown_fp32.json")
+    out = {
+        "run_id": rec["run_id"],
+        "made_at": runs.now_iso(),
+        "env": runs.envinfo.collect_env(),
+        "why": "Training-time scoring used bfloat16 autocast (a few hundred distinct validation scores, ties at "
+               "the threshold). This re-scores validation in float32, as the exported model will run.",
+        "checkpoint": rec["selection"]["checkpoint"], "checkpoint_sha256": sha,
+        "rule": "threshold = max validation balanced accuracy (train.choose_threshold)",
+        "threshold": threshold,
+        "distinct_scores": int(len(np.unique(scores))),
+        "val_at_threshold": train.window_metrics(scores, labels, threshold),
+        "val_at_0.5": train.window_metrics(scores, labels, 0.5),
+        "bfloat16_selection_threshold": rec["selection"]["threshold"],
+        "val_scores": "val_scores_fp32.csv",
+        "breakdown": "val_breakdown_fp32.json",
+        "reproduce": f".venv/Scripts/python.exe evaluate.py rescore-val {run_dir.relative_to(dataset.HERE).as_posix()}",
+    }
+    return runs.save_json(run_dir / "selection_fp32.json", out)
+
+
+def _scores_with_manifest(scores_csv: Path, split: str) -> pd.DataFrame:
+    table = pd.read_csv(scores_csv, dtype={"offset_s": str})
+    man = pd.DataFrame(dataset.load_manifest())
+    man = man[man["split"] == split][["clip_id", "offset_s", "sources", "closest_distance"]]
+    return table.merge(man, on=["clip_id", "offset_s"], how="left", validate="one_to_one")
+
+
+DEFAULT_RULES = [(1, 1), (2, 2), (2, 3), (3, 3), (3, 4), (3, 5), (4, 5)]
+
+
+def compare_rules_on_validation(run_dir: Path, rules=DEFAULT_RULES) -> Path:
+    """Alert rules on the float32 validation scores at the float32 validation threshold (no test data)."""
+    run_dir = Path(run_dir)
+    selection = json.loads((run_dir / "selection_fp32.json").read_text(encoding="utf-8"))
+    table = _scores_with_manifest(run_dir / "val_scores_fp32.csv", "val")
+    out = {
+        "run_id": selection["run_id"],
+        "split": "val",
+        "made_at": runs.now_iso(),
+        "code_git": runs.envinfo.git_info(dataset.HERE),
+        "scores": "val_scores_fp32.csv",
+        "threshold": selection["threshold"], "threshold_from": "selection_fp32.json",
+        "window_seconds": WINDOW_SECONDS,
+        "rules": compare_rules(table, selection["threshold"], rules),
+        "notes": [
+            "Windows are 3 s and do not overlap, so k of n can first fire k * 3 s after a pass starts.",
+            "seconds_to_alert counts from the first labeled clip of a pass to the end of the window that "
+            "fires; the label start is not the moment the sound first reaches the hydrophone.",
+            "Background files are hand-picked clean recordings, so false alarms per hour are optimistic.",
+        ],
+        "reproduce": f".venv/Scripts/python.exe evaluate.py rules {run_dir.relative_to(dataset.HERE).as_posix()}",
+    }
+    return runs.save_json(run_dir / "val_alert_rules.json", out)
+
+
+
+
+CLOSE_T_OFF = [0.5, 0.7, 0.8, 0.9]   # plus t_on itself
+CLOSE_M = [1, 2, 3, 4, 5, 6]
+MAX_EVENT_S = 600.0                   # safety cap, not tuned (decided 2026-11-16)
+
+
+def evaluate_run(run_dir: Path, k: int = 2, n: int = 3) -> Path:
+    run_dir = Path(run_dir)
+    guard_single_evaluation(run_dir)
+    sel_path = run_dir / "selection_fp32.json"
+    if not sel_path.exists():
+        raise RuntimeError(f"run `evaluate.py rescore-val {run_dir}` first (float32 threshold)")
+    selection = json.loads(sel_path.read_text(encoding="utf-8"))
+    rec, net, device, sha = _load_selected(run_dir)
+    cache, scores, labels = _score("test", net, device, rec["training"]["batch_size"])
+    train.save_scores_csv(run_dir / "test_scores.csv", cache, scores, labels)  # written first: marks "evaluated"
+
+    threshold = selection["threshold"]
+    m_thr = train.window_metrics(scores, labels, threshold)
+    m_half = train.window_metrics(scores, labels, 0.5)
+    breakdown.run(run_dir, "test", threshold=threshold)
+
+    table = _scores_with_manifest(run_dir / "test_scores.csv", "test")
+    buoy = {}
+    for kk, nn in ((k, n), (1, 1)):
+        buoy[f"{kk}_of_{nn}"] = {"background": background_false_alarms(table, threshold, kk, nn),
+                                 "vessel_passes": vessel_passes(table, threshold, kk, nn)}
+    plot_test(scores, labels, m_thr, run_dir / "test_plots.png")
+
+    out = {
+        "run_id": rec["run_id"],
+        "split": "test",
+        "evaluated_at": runs.now_iso(),
+        "env": runs.envinfo.collect_env(),
+        "scoring": "float32 (train.predict)",
+        "previous_test_evaluations": previous_test_evaluations(run_dir),
+        "checkpoint": rec["selection"]["checkpoint"], "checkpoint_sha256": sha,
+        "threshold": threshold, "threshold_from": "selection_fp32.json (validation, float32)",
+        "distinct_scores": int(len(np.unique(scores))),
+        "class_counts": np.bincount(labels, minlength=2).tolist(),
+        "window_metrics_at_threshold": m_thr,
+        "window_metrics_at_0.5": m_half,
+        "buoy": buoy,
+        "buoy_notes": [
+            f"Alert rule {k} of {n} fixed before evaluation, not tuned; 1 of 1 (every window) shown for comparison.",
+            "Background files are hand-picked clean recordings, so false alarms per hour are optimistic for a real buoy.",
+            "Ship recordings contain only labeled vessel segments, so passes cannot measure false alarms.",
+            "Clips of one pass are assumed back to back in time (3 s each); the names do not give absolute times.",
+        ],
+        "breakdown": "test_breakdown.json",
+        "reproduce": f".venv/Scripts/python.exe evaluate.py test {run_dir.relative_to(dataset.HERE).as_posix()} --k {k} --n {n}",
+    }
+    return runs.save_json(run_dir / "test_evaluation.json", out)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Float32 validation threshold, then the one-time test evaluation")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("rescore-val")
+    r.add_argument("run_dir")
+    t = sub.add_parser("test")
+    t.add_argument("run_dir")
+    t.add_argument("--k", type=int, default=2)
+    t.add_argument("--n", type=int, default=3)
+    ru = sub.add_parser("rules", help="compare k-of-n alert rules on validation")
+    ru.add_argument("run_dir")
+    args = ap.parse_args()
+    run_dir = Path(args.run_dir).resolve()
+    if args.cmd == "rescore-val":
+        print(rescore_validation(run_dir))
+    elif args.cmd == "rules":
+        print(compare_rules_on_validation(run_dir))
+    else:
+        print(evaluate_run(run_dir, args.k, args.n))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

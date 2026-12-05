@@ -1,0 +1,197 @@
+{
+  "seed": 20261205,
+  "rule": "(training split only; validation and test are untouched):\n  iid: every window goes to a random station, stratified by label.\n  day: vessel windows by recording day (A: 24-25 June, B: 26 June, C: 28 June).\n       Background files have no date, so each station gets its own contiguous\n       stretch of background (whole 5-minute files, in time order), sized so\n       every station has about the same vessel share. The skew is in recording\n       conditions, not in labels.",
+  "iid": {
+    "path": "results/federated/partitions/iid.csv",
+    "sha256": "a950e71b76b3d91e228851c8f3e7639d0e6125465ea3a7637f32b3130a57a739",
+    "clients": [
+      {
+        "client": "Station A",
+        "windows": 3603,
+        "vessel": 2403,
+        "no_vessel": 1200,
+        "vessel_share": 0.6669442131557036,
+        "recording_days": {
+          "20220624": 186,
+          "20220625": 278,
+          "20220626": 1187,
+          "20220628": 752
+        },
+        "ship_sessions": 28,
+        "background_files": 36,
+        "sources_top": {
+          "SpeedBoat": 1592,
+          "QianDao": 1000,
+          "KaiYuan": 484,
+          "No7": 338,
+          "GreenCity": 229,
+          "TheEarl": 168,
+          "ArtificialSignals": 167,
+          "UUV": 150
+        },
+        "multiple_sources_share": 0.8605909280066584,
+        "closest_distance": {
+          "?": 2,
+          "F": 294,
+          "M": 1241,
+          "N": 866
+        }
+      },
+      {
+        "client": "Station B",
+        "windows": 3603,
+        "vessel": 2403,
+        "no_vessel": 1200,
+        "vessel_share": 0.6669442131557036,
+        "recording_days": {
+          "20220624": 215,
+          "20220625": 304,
+          "20220626": 1107,
+          "20220628": 777
+        },
+        "ship_sessions": 28,
+        "background_files": 36,
+        "sources_top": {
+          "SpeedBoat": 1547,
+          "QianDao": 1019,
+          "KaiYuan": 433,
+          "No7": 336,
+          "TheEarl": 202,
+          "GreenCity": 196,
+          "ArtificialSignals": 173,
+          "Unknown": 163
+        },
+        "multiple_sources_share": 0.8564294631710362,
+        "closest_distance": {
+          "?": 5,
+          "F": 286,
+          "M": 1218,
+          "N": 894
+        }
+      },
+      {
+        "client": "Station C",
+        "windows": 3602,
+        "vessel": 2402,
+        "no_vessel": 1200,
+        "vessel_share": 0.6668517490283176,
+        "recording_days": {
+          "20220624": 189,
+          "20220625": 294,
+          "20220626": 1139,
+          "20220628": 780
+        },
+        "ship_sessions": 28,
+        "background_files": 36,
+        "sources_top": {
+          "SpeedBoat": 1533,
+          "QianDao": 1021,
+          "KaiYuan": 484,
+          "No7": 346,
+          "GreenCity": 210,
+          "ArtificialSignals": 193,
+          "TheEarl": 189,
+          "UUV": 160
+        },
+        "multiple_sources_share": 0.8642797668609492,
+        "closest_distance": {
+          "?": 1,
+          "F": 292,
+          "M": 1226,
+          "N": 883
+        }
+      }
+    ]
+  },
+  "day": {
+    "path": "results/federated/partitions/day.csv",
+    "sha256": "14542c21ecaab06b9b311e7c13a0721fc9c2821d9cfb432b53464d3b2797e3e3",
+    "clients": [
+      {
+        "client": "Station A",
+        "windows": 2166,
+        "vessel": 1466,
+        "no_vessel": 700,
+        "vessel_share": 0.6768236380424746,
+        "recording_days": {
+          "20220624": 590,
+          "20220625": 876
+        },
+        "ship_sessions": 13,
+        "background_files": 7,
+        "sources_top": {
+          "SpeedBoat": 736,
+          "No7": 593,
+          "ArtificialSignals": 533,
+          "UUV": 463,
+          "FishBoat": 266,
+          "Unknown": 171,
+          "No5": 29,
+          "No7_Slow_Down": 8
+        },
+        "multiple_sources_share": 0.5102319236016372,
+        "closest_distance": {
+          "?": 8,
+          "F": 330,
+          "M": 990,
+          "N": 138
+        }
+      },
+      {
+        "client": "Station B",
+        "windows": 5133,
+        "vessel": 3433,
+        "no_vessel": 1700,
+        "vessel_share": 0.6688096629651276,
+        "recording_days": {
+          "20220626": 3433
+        },
+        "ship_sessions": 9,
+        "background_files": 17,
+        "sources_top": {
+          "SpeedBoat": 2637,
+          "QianDao": 1288,
+          "KaiYuan": 762,
+          "No7": 409,
+          "GreenCity": 400,
+          "WorkShip": 251,
+          "Unknown": 230,
+          "BigPassengerShip": 135
+        },
+        "multiple_sources_share": 0.9161083600349549,
+        "closest_distance": {
+          "F": 542,
+          "M": 2069,
+          "N": 822
+        }
+      },
+      {
+        "client": "Station C",
+        "windows": 3509,
+        "vessel": 2309,
+        "no_vessel": 1200,
+        "vessel_share": 0.6580222285551439,
+        "recording_days": {
+          "20220628": 2309
+        },
+        "ship_sessions": 6,
+        "background_files": 12,
+        "sources_top": {
+          "QianDao": 1752,
+          "SpeedBoat": 1299,
+          "KaiYuan": 639,
+          "TheEarl": 559,
+          "Cargo": 394,
+          "TheKnight": 360,
+          "GreenCity": 235,
+          "QianDao296": 52
+        },
+        "multiple_sources_share": 1.0,
+        "closest_distance": {
+          "M": 626,
+          "N": 1683
+        }
+      }
+    ]
+  }
+}
