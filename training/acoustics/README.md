@@ -2,31 +2,35 @@
 
 Offline PyTorch experiments for the underwater acoustics module: binary
 vessel-present / no-vessel detection with an AudioSet-pretrained PANN
-MobileNetV2, first centralized, then FedAvg with 3 simulated clients (IID and
-non-IID). Measured results will later be exported as JSON for
-`backend/app/modules/acoustics/`. Nothing here runs inside the API.
+MobileNetV2, trained centralized and with FedAvg across 3 simulated stations
+(IID and by recording day). Measured results are exported as JSON for
+`backend/app/modules/acoustics/` (`export_web.py`). Nothing here runs inside
+the API.
 
-Owner: Bryn. Status: **Phase 1 (environment) done.** No model has been trained
-yet. For the full plan, progress so far, dataset notes and the required run
-record fields, see [TRAINING.md](TRAINING.md).
+Owner: Bryn. Status: **Phases 0–5 done.** Results, decisions and the required
+run-record fields are in [TRAINING.md](TRAINING.md).
 
 ## Layout
 
 ```text
 training/acoustics/
   README.md               this file: setup and GPU verification
-  TRAINING.md             plan, progress, dataset notes, run-record rules
-  requirements.txt        direct dependencies, exact pins
-  requirements.lock.txt   full `pip freeze` of the verified environment
+  TRAINING.md             results, decisions, run-record rules
+  requirements*.txt       direct dependencies / full verified lockfile
   envinfo.py              environment provenance + GPU smoke test
-  results/env/            saved environment reports (committed)
-  data/                   raw audio and manifests' sources (gitignored)
-  checkpoints/            model weights (gitignored)
-  .venv/                  virtual environment (gitignored)
+  qiandao.py extract.py audit.py split.py   dataset parsing, audit, leakage-safe splits
+  dataset.py              manifest -> cached 32 kHz 3 s windows
+  model.py pretrained.json  PANN MobileNetV2 + new vessel head, checkpoint provenance
+  train.py                centralized training (reusable train/predict/metrics)
+  fedavg.py               partitions + FedAvg with 3 simulated stations
+  evaluate.py breakdown.py  float32 re-scoring, the one-time test evaluation
+  export_web.py           run records -> backend/app/data/acoustics_experiments.json
+  runs.py                 run IDs and records
+  splits/                 split manifest (committed)
+  results/                audit, partitions, run records (committed, never hand-edited)
+  tests/                  pytest suite (CPU, synthetic data)
+  data/ checkpoints/ .venv/   audio, weights, environment (gitignored)
 ```
-
-Later phases add `dataset.py`, `preprocessing.py`, `model.py`, `train.py`,
-`evaluate.py` and `federated/`.
 
 ## 1. Set up the environment
 

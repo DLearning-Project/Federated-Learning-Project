@@ -1,0 +1,155 @@
+{
+  "run_id": "20261205-182312_fedavg_iid_E3",
+  "split": "test",
+  "scores": "test_scores.csv",
+  "made_at": "2026-12-05T18:58:29+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+  },
+  "threshold": 0.9409173130989075,
+  "background_groups": [
+    "noise/DATA0001/DATA0032",
+    "noise/DATA0001/DATA0047",
+    "noise/DATA0001/DATA0125"
+  ],
+  "score_quantiles": {
+    "no_vessel": {
+      "p1": 0.016612448759,
+      "p5": 0.02157718118,
+      "p10": 0.02727527156,
+      "p25": 0.043206223275,
+      "p50": 0.108132977,
+      "p75": 0.717732504,
+      "p90": 0.9331873831999999,
+      "p95": 0.9607059297499999,
+      "p99": 0.98284067662
+    },
+    "vessel": {
+      "p1": 0.11075265218399999,
+      "p5": 0.804299486,
+      "p10": 0.8827356342,
+      "p25": 0.946054757,
+      "p50": 0.970909119,
+      "p75": 0.981387734,
+      "p90": 0.9866428493999999,
+      "p95": 0.989062524,
+      "p99": 0.99175422652
+    }
+  },
+  "at_threshold": {
+    "false_alarms_by_file": {
+      "noise_target/noise/DATA0001/DATA0032.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.2
+      },
+      "noise_target/noise/DATA0001/DATA0033.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.05
+      },
+      "noise_target/noise/DATA0001/DATA0034.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.27
+      },
+      "noise_target/noise/DATA0001/DATA0047.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.1
+      },
+      "noise_target/noise/DATA0001/DATA0048.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0125.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0126.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      }
+    },
+    "vessel_recall": {
+      "all": {
+        "clips": 1445,
+        "recall": 0.7757785467128028
+      },
+      "by_closest_distance": {
+        "F": {
+          "clips": 158,
+          "recall": 0.7721518987341772
+        },
+        "M": {
+          "clips": 768,
+          "recall": 0.75390625
+        },
+        "N": {
+          "clips": 519,
+          "recall": 0.8092485549132948
+        }
+      },
+      "all_far_weak": {
+        "clips": 158,
+        "recall": 0.7721518987341772
+      }
+    }
+  },
+  "at_0.5": {
+    "false_alarms_by_file": {
+      "noise_target/noise/DATA0001/DATA0032.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.96
+      },
+      "noise_target/noise/DATA0001/DATA0033.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.41
+      },
+      "noise_target/noise/DATA0001/DATA0034.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.58
+      },
+      "noise_target/noise/DATA0001/DATA0047.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.24
+      },
+      "noise_target/noise/DATA0001/DATA0048.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0125.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0126.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      }
+    },
+    "vessel_recall": {
+      "all": {
+        "clips": 1445,
+        "recall": 0.9826989619377162
+      },
+      "by_closest_distance": {
+        "F": {
+          "clips": 158,
+          "recall": 0.8481012658227848
+        },
+        "M": {
+          "clips": 768,
+          "recall": 0.9986979166666666
+        },
+        "N": {
+          "clips": 519,
+          "recall": 1.0
+        }
+      },
+      "all_far_weak": {
+        "clips": 158,
+        "recall": 0.8481012658227848
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe breakdown.py results/runs/20261205-182312_fedavg_iid_E3 --split test"
+}

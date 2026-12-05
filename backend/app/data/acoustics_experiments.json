@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T18:27:20+00:00",
+ "generated_at": "2026-12-05T18:59:07+00:00",
  "source": "training/acoustics/export_web.py (from saved run records; nothing is trained or re-scored)",
  "task": "vessel present / no vessel in a 3 s window (binary)",
  "dataset": {
@@ -1291,6 +1291,578 @@
     "dirty": true
    },
    "reproduce": ".venv/Scripts/python.exe fedavg.py train --scheme day --local-epochs 1 --head-rounds 2 --rounds 15 --head-lr 0.001 --lr 3e-05 --weight-decay 0.01 --label-smoothing 0.1 --batch-size 16 --workers 2 --seed 20261112 --eval-clients"
+  },
+  {
+   "id": "fedavg_iid_e3",
+   "label": "FedAvg, IID, 3 local epochs",
+   "method": "fedavg",
+   "partition": "iid",
+   "local_epochs": 3,
+   "run_id": "20261205-182312_fedavg_iid_E3",
+   "clients": 3,
+   "step_unit": "round",
+   "curve": [
+    {
+     "step": 1,
+     "passes": 3,
+     "stage": "head",
+     "train_loss": 0.28113402177752267,
+     "client_train_loss": [
+      0.2800823413928129,
+      0.27979280471040774,
+      0.28352758355401475
+     ],
+     "val_loss": 0.5855106115341187,
+     "val_roc_auc": 0.8860349449022138,
+     "val_balanced_accuracy_at_0_5": 0.7810811079122406,
+     "client_val_roc_auc": [
+      0.8815288394718555,
+      0.8873250273007048,
+      0.8890588702471953
+     ],
+     "bytes_cumulative": 111695880,
+     "seconds": 120.75242620002246
+    },
+    {
+     "step": 2,
+     "passes": 6,
+     "stage": "all",
+     "train_loss": 0.2817543045053056,
+     "client_train_loss": [
+      0.2827292293329466,
+      0.2803627919856842,
+      0.28217100785183685
+     ],
+     "val_loss": 0.6583895087242126,
+     "val_roc_auc": 0.911731361064231,
+     "val_balanced_accuracy_at_0_5": 0.7742857142857142,
+     "client_val_roc_auc": [
+      0.9134374069294153,
+      0.8813407127965849,
+      0.9281733346570038
+     ],
+     "bytes_cumulative": 223391760,
+     "seconds": 163.39177280000877
+    },
+    {
+     "step": 3,
+     "passes": 9,
+     "stage": "all",
+     "train_loss": 0.24279309325600346,
+     "client_train_loss": [
+      0.24253131917666879,
+      0.2416827105187677,
+      0.2441656310156101
+     ],
+     "val_loss": 0.5414347648620605,
+     "val_roc_auc": 0.9379718058175319,
+     "val_balanced_accuracy_at_0_5": 0.8067953936265264,
+     "client_val_roc_auc": [
+      0.9473007048545616,
+      0.9303151990469571,
+      0.9313685098778913
+     ],
+     "bytes_cumulative": 335087640,
+     "seconds": 159.26134250004543
+    },
+    {
+     "step": 4,
+     "passes": 12,
+     "stage": "all",
+     "train_loss": 0.23574576158395466,
+     "client_train_loss": [
+      0.2388245163707533,
+      0.23318619165321053,
+      0.23522643258996126
+     ],
+     "val_loss": 0.5546987652778625,
+     "val_roc_auc": 0.9314792018266653,
+     "val_balanced_accuracy_at_0_5": 0.7992857142857143,
+     "client_val_roc_auc": [
+      0.9346242430259111,
+      0.9309460935173236,
+      0.9239337833813164
+     ],
+     "bytes_cumulative": 446783520,
+     "seconds": 160.69766050000908
+    },
+    {
+     "step": 5,
+     "passes": 15,
+     "stage": "all",
+     "train_loss": 0.23235585829557867,
+     "client_train_loss": [
+      0.23448951972910606,
+      0.23139065433628234,
+      0.23118707643004446
+     ],
+     "val_loss": 0.6306589841842651,
+     "val_roc_auc": 0.9092951454383005,
+     "val_balanced_accuracy_at_0_5": 0.7814285714285714,
+     "client_val_roc_auc": [
+      0.8865978357986697,
+      0.9182120520202521,
+      0.9157053509381515
+     ],
+     "bytes_cumulative": 558479400,
+     "seconds": 156.59304980002344
+    },
+    {
+     "step": 6,
+     "passes": 18,
+     "stage": "all",
+     "train_loss": 0.2321346452041023,
+     "client_train_loss": [
+      0.23215235352036426,
+      0.23320638890959686,
+      0.23104489072481615
+     ],
+     "val_loss": 0.5372666120529175,
+     "val_roc_auc": 0.9281147622356796,
+     "val_balanced_accuracy_at_0_5": 0.8132239650550978,
+     "client_val_roc_auc": [
+      0.9298322247592575,
+      0.9182721135709321,
+      0.931631093020947
+     ],
+     "bytes_cumulative": 670175280,
+     "seconds": 155.44894610001938
+    }
+   ],
+   "selected": {
+    "step": 3,
+    "passes": 9,
+    "val_roc_auc": 0.9379718058175319
+   },
+   "val": {
+    "accuracy": 0.9064983637213652,
+    "balanced_accuracy": 0.8831872331976571,
+    "precision_vessel": 0.9138276553106213,
+    "recall_vessel": 0.9506601806810285,
+    "f1_vessel": 0.9318801089918256,
+    "precision_no_vessel": 0.8894080996884736,
+    "recall_no_vessel": 0.8157142857142857,
+    "f1_no_vessel": 0.8509687034277198,
+    "macro_f1": 0.8914244062097727,
+    "roc_auc": 0.9379718058175319,
+    "threshold": 0.9409173130989075,
+    "n": 2139,
+    "confusion": {
+     "tn": 571,
+     "fp": 129,
+     "fn": 71,
+     "tp": 1368
+    }
+   },
+   "val_scoring": "float32 re-score (selection_fp32.json)",
+   "test": {
+    "accuracy": 0.8200466200466201,
+    "balanced_accuracy": 0.8436035590706872,
+    "precision_vessel": 0.9475908706677938,
+    "recall_vessel": 0.7757785467128028,
+    "f1_vessel": 0.8531202435312023,
+    "precision_no_vessel": 0.6632016632016632,
+    "recall_no_vessel": 0.9114285714285715,
+    "f1_no_vessel": 0.7677496991576414,
+    "macro_f1": 0.8104349713444219,
+    "roc_auc": 0.9377592684132476,
+    "threshold": 0.9409173130989075,
+    "n": 2145,
+    "confusion": {
+     "tn": 638,
+     "fp": 62,
+     "fn": 324,
+     "tp": 1121
+    }
+   },
+   "test_breakdown": {
+    "threshold": 0.9409173130989075,
+    "vessel_recall_by_distance": [
+     {
+      "group": "far",
+      "windows": 158,
+      "recall": 0.7721518987341772
+     },
+     {
+      "group": "medium",
+      "windows": 768,
+      "recall": 0.75390625
+     },
+     {
+      "group": "near",
+      "windows": 519,
+      "recall": 0.8092485549132948
+     }
+    ],
+    "vessel_recall_by_source": [
+     {
+      "group": "SpeedBoat",
+      "windows": 927,
+      "recall": 0.7831715210355987
+     },
+     {
+      "group": "QianDao",
+      "windows": 513,
+      "recall": 0.7816764132553606
+     },
+     {
+      "group": "ArtificialSignals",
+      "windows": 439,
+      "recall": 0.8132118451025057
+     },
+     {
+      "group": "UUV",
+      "windows": 439,
+      "recall": 0.8132118451025057
+     },
+     {
+      "group": "No7",
+      "windows": 264,
+      "recall": 0.6439393939393939
+     },
+     {
+      "group": "KaiYuan",
+      "windows": 229,
+      "recall": 0.851528384279476
+     },
+     {
+      "group": "FishBoat",
+      "windows": 194,
+      "recall": 0.8402061855670103
+     },
+     {
+      "group": "MotorBoat",
+      "windows": 100,
+      "recall": 0.83
+     }
+    ],
+    "background_windows": 700,
+    "note": "A vessel window can contain several sources, so source rows overlap. Sources with fewer than 50 test windows are left out."
+   },
+   "training": {
+    "steps": 6,
+    "passes_over_training_data": 18,
+    "median_seconds_per_step": 157.92719615003443,
+    "seconds_total_recorded": 916.2423675999744,
+    "seconds_note": null,
+    "peak_vram_mb": 371.82421875,
+    "lr": 3e-05,
+    "label_smoothing": 0.1,
+    "batch_size": 16,
+    "early_stopping": "none (all rounds run; best round selected on validation)",
+    "optimizer": "AdamW"
+   },
+   "federated": {
+    "client_sample_counts": [
+     3603,
+     3603,
+     3602
+    ],
+    "aggregation_weights": [
+     0.33336417468541824,
+     0.33336417468541824,
+     0.3332716506291636
+    ],
+    "head_rounds": 1,
+    "rounds_all_layers": 5,
+    "total_rounds": 6,
+    "local_epochs": 3,
+    "bytes_total": 670175280,
+    "model_state_bytes": 18615980,
+    "optimizer_reset": "fresh AdamW per client per round (moments not kept between rounds)",
+    "participation": "all clients every round"
+   },
+   "code": {
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+   },
+   "reproduce": ".venv/Scripts/python.exe fedavg.py train --scheme iid --local-epochs 3 --head-rounds 1 --rounds 5 --head-lr 0.001 --lr 3e-05 --weight-decay 0.01 --label-smoothing 0.1 --batch-size 16 --workers 2 --seed 20261112 --eval-clients"
+  },
+  {
+   "id": "fedavg_day_e3",
+   "label": "FedAvg, by day, 3 local epochs",
+   "method": "fedavg",
+   "partition": "day",
+   "local_epochs": 3,
+   "run_id": "20261205-183849_fedavg_day_E3",
+   "clients": 3,
+   "step_unit": "round",
+   "curve": [
+    {
+     "step": 1,
+     "passes": 3,
+     "stage": "head",
+     "train_loss": 0.2725526775214375,
+     "client_train_loss": [
+      0.28669239235276556,
+      0.26721331307339014,
+      0.27163513274719153
+     ],
+     "val_loss": 0.5586305260658264,
+     "val_roc_auc": 0.9007247096197757,
+     "val_balanced_accuracy_at_0_5": 0.7778571428571428,
+     "client_val_roc_auc": [
+      0.8990787253052714,
+      0.9015278467189518,
+      0.8761754194381018
+     ],
+     "bytes_cumulative": 111695880,
+     "seconds": 109.61337430001004
+    },
+    {
+     "step": 2,
+     "passes": 6,
+     "stage": "all",
+     "train_loss": 0.2723400534691081,
+     "client_train_loss": [
+      0.2736462495140972,
+      0.2764350050147443,
+      0.2655436422644353
+     ],
+     "val_loss": 0.6659916639328003,
+     "val_roc_auc": 0.9114216221582448,
+     "val_balanced_accuracy_at_0_5": 0.7614285714285715,
+     "client_val_roc_auc": [
+      0.8682587114067309,
+      0.9138434428670703,
+      0.9164955822495782
+     ],
+     "bytes_cumulative": 223391760,
+     "seconds": 158.497296800022
+    },
+    {
+     "step": 3,
+     "passes": 9,
+     "stage": "all",
+     "train_loss": 0.23824817376280677,
+     "client_train_loss": [
+      0.2344558933040625,
+      0.24270509308816954,
+      0.23406940846686872
+     ],
+     "val_loss": 0.5633702874183655,
+     "val_roc_auc": 0.9326178894073265,
+     "val_balanced_accuracy_at_0_5": 0.7992857142857143,
+     "client_val_roc_auc": [
+      0.8680283927330487,
+      0.9381693636453886,
+      0.9383341606274198
+     ],
+     "bytes_cumulative": 335087640,
+     "seconds": 162.15821799996775
+    },
+    {
+     "step": 4,
+     "passes": 12,
+     "stage": "all",
+     "train_loss": 0.23233174504939713,
+     "client_train_loss": [
+      0.22795870619008785,
+      0.23799825773872998,
+      0.22674205925142574
+     ],
+     "val_loss": 0.5527970790863037,
+     "val_roc_auc": 0.9244117939044972,
+     "val_balanced_accuracy_at_0_5": 0.8042857142857143,
+     "client_val_roc_auc": [
+      0.8427141864389953,
+      0.921084582547404,
+      0.9503707932095702
+     ],
+     "bytes_cumulative": 446783520,
+     "seconds": 162.38416140002664
+    },
+    {
+     "step": 5,
+     "passes": 15,
+     "stage": "all",
+     "train_loss": 0.2290424318138998,
+     "client_train_loss": [
+      0.22705860065382863,
+      0.2334606596166201,
+      0.2238039635840198
+     ],
+     "val_loss": 0.5852463245391846,
+     "val_roc_auc": 0.9086498560508289,
+     "val_balanced_accuracy_at_0_5": 0.7914285714285714,
+     "client_val_roc_auc": [
+      0.8679390449717065,
+      0.8849002283331678,
+      0.9422232701280652
+     ],
+     "bytes_cumulative": 558479400,
+     "seconds": 262.7983191999956
+    },
+    {
+     "step": 6,
+     "passes": 18,
+     "stage": "all",
+     "train_loss": 0.2293189472626631,
+     "client_train_loss": [
+      0.22959637511194797,
+      0.2328498828789655,
+      0.22398261177106113
+     ],
+     "val_loss": 0.5353507995605469,
+     "val_roc_auc": 0.9237734537873523,
+     "val_balanced_accuracy_at_0_5": 0.8142857142857143,
+     "client_val_roc_auc": [
+      0.8634557728581357,
+      0.9015084880373275,
+      0.9558631986498559
+     ],
+     "bytes_cumulative": 670175280,
+     "seconds": 255.65784999995958
+    }
+   ],
+   "selected": {
+    "step": 3,
+    "passes": 9,
+    "val_roc_auc": 0.9326178894073265
+   },
+   "val": {
+    "accuracy": 0.9027582982702197,
+    "balanced_accuracy": 0.8727042589099573,
+    "precision_vessel": 0.9020248203788374,
+    "recall_vessel": 0.9596942321056289,
+    "f1_vessel": 0.92996632996633,
+    "precision_no_vessel": 0.9046052631578947,
+    "recall_no_vessel": 0.7857142857142857,
+    "f1_no_vessel": 0.8409785932721712,
+    "macro_f1": 0.8854724616192506,
+    "roc_auc": 0.9326178894073265,
+    "threshold": 0.9335139989852905,
+    "n": 2139,
+    "confusion": {
+     "tn": 550,
+     "fp": 150,
+     "fn": 58,
+     "tp": 1381
+    }
+   },
+   "val_scoring": "float32 re-score (selection_fp32.json)",
+   "test": {
+    "accuracy": 0.8191142191142191,
+    "balanced_accuracy": 0.8432797825012357,
+    "precision_vessel": 0.9482612383375743,
+    "recall_vessel": 0.7737024221453287,
+    "f1_vessel": 0.8521341463414633,
+    "precision_no_vessel": 0.6614906832298136,
+    "recall_no_vessel": 0.9128571428571428,
+    "f1_no_vessel": 0.7671068427370947,
+    "macro_f1": 0.8096204945392791,
+    "roc_auc": 0.9376737518536826,
+    "threshold": 0.9335139989852905,
+    "n": 2145,
+    "confusion": {
+     "tn": 639,
+     "fp": 61,
+     "fn": 327,
+     "tp": 1118
+    }
+   },
+   "test_breakdown": {
+    "threshold": 0.9335139989852905,
+    "vessel_recall_by_distance": [
+     {
+      "group": "far",
+      "windows": 158,
+      "recall": 0.7784810126582279
+     },
+     {
+      "group": "medium",
+      "windows": 768,
+      "recall": 0.7252604166666666
+     },
+     {
+      "group": "near",
+      "windows": 519,
+      "recall": 0.8439306358381503
+     }
+    ],
+    "vessel_recall_by_source": [
+     {
+      "group": "SpeedBoat",
+      "windows": 927,
+      "recall": 0.7950377562028047
+     },
+     {
+      "group": "QianDao",
+      "windows": 513,
+      "recall": 0.8245614035087719
+     },
+     {
+      "group": "ArtificialSignals",
+      "windows": 439,
+      "recall": 0.7198177676537585
+     },
+     {
+      "group": "UUV",
+      "windows": 439,
+      "recall": 0.7198177676537585
+     },
+     {
+      "group": "No7",
+      "windows": 264,
+      "recall": 0.6477272727272727
+     },
+     {
+      "group": "KaiYuan",
+      "windows": 229,
+      "recall": 0.851528384279476
+     },
+     {
+      "group": "FishBoat",
+      "windows": 194,
+      "recall": 0.7989690721649485
+     },
+     {
+      "group": "MotorBoat",
+      "windows": 100,
+      "recall": 0.81
+     }
+    ],
+    "background_windows": 700,
+    "note": "A vessel window can contain several sources, so source rows overlap. Sources with fewer than 50 test windows are left out."
+   },
+   "training": {
+    "steps": 6,
+    "passes_over_training_data": 18,
+    "median_seconds_per_step": 162.2711896999972,
+    "seconds_total_recorded": 1111.2051428999985,
+    "seconds_note": null,
+    "peak_vram_mb": 371.6015625,
+    "lr": 3e-05,
+    "label_smoothing": 0.1,
+    "batch_size": 16,
+    "early_stopping": "none (all rounds run; best round selected on validation)",
+    "optimizer": "AdamW"
+   },
+   "federated": {
+    "client_sample_counts": [
+     2166,
+     5133,
+     3509
+    ],
+    "aggregation_weights": [
+     0.20040710584752036,
+     0.4749259807549963,
+     0.3246669133974833
+    ],
+    "head_rounds": 1,
+    "rounds_all_layers": 5,
+    "total_rounds": 6,
+    "local_epochs": 3,
+    "bytes_total": 670175280,
+    "model_state_bytes": 18615980,
+    "optimizer_reset": "fresh AdamW per client per round (moments not kept between rounds)",
+    "participation": "all clients every round"
+   },
+   "code": {
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+   },
+   "reproduce": ".venv/Scripts/python.exe fedavg.py train --scheme day --local-epochs 3 --head-rounds 1 --rounds 5 --head-lr 0.001 --lr 3e-05 --weight-decay 0.01 --label-smoothing 0.1 --batch-size 16 --workers 2 --seed 20261112 --eval-clients"
   }
  ],
  "partitions": {

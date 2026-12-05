@@ -1,11 +1,12 @@
 # Federated Learning Explorer
 
-An educational web app that explains federated learning through three independent modules: **language models** (LoRA / FLoRIST-inspired fine-tuning), **underwater acoustics** (live Mel spectrograms of real ship recordings, FedAvg, and a planned PANN MobileNetV2 vessel classifier) and **hardware-aware learning** (device time/energy tradeoffs). It has a React + TypeScript frontend and a FastAPI backend that runs small, bounded calculations.
+An educational web app that explains federated learning through three independent modules: **language models** (LoRA / FLoRIST-inspired fine-tuning), **underwater acoustics** (live Mel spectrograms of real ship recordings, and a PANN MobileNetV2 vessel detector trained centrally and with FedAvg, taught through Beginner / Intermediate / Advanced levels) and **hardware-aware learning** (device time/energy tradeoffs). It has a React + TypeScript frontend and a FastAPI backend that runs small, bounded calculations.
 
 **Current status (mid-project):**
 
 - **Real computation:** the acoustics spectrogram explorer reads real QiandaoEar22 recordings, resamples them, and computes the Mel spectrogram on the server for the exact settings you choose (labeled "measured" in the UI). The FedAvg weighting and LoRA/hardware calculators are exact formulas, not trained models.
-- **Illustrative or not built yet:** no neural network has been trained or run yet (the PANN MobileNetV2 vessel classifier is planned), and the language-model fine-tuning and device profiles are estimates. Anything labeled "illustrative" in the UI is not a measurement.
+- **Measured training results:** the acoustics module shows a PANN MobileNetV2 vessel detector trained offline on a GPU, centralized and with FedAvg across 3 simulated stations (IID and by recording day). The page loads saved results; nothing is trained in a request.
+- **Illustrative:** the language-model fine-tuning and device profiles are estimates. Anything labeled "illustrative" in the UI is not a measurement.
 - **Other limits:** no database and no authentication. Settings and results live only in browser memory (the server stores nothing): they survive moving between pages but reset when you refresh.
 
 ## Setup
@@ -58,7 +59,7 @@ frontend/src/
   services/api.ts   API client and error handling
   modules/
     language-models/  page, matrix visual, types, API calls
-    acoustics/        page, spectrogram explorer, FedAvg calculator
+    acoustics/        three learning levels, spectrogram explorer, FedAvg calculator, measured results, Developer View
     hardware/         page, resource bars, types, API calls
   styles/           tokens.css (colors from colors.md, spacing, type), global.css
 backend/app/
@@ -75,7 +76,7 @@ backend/tests/      pytest checks for calculations and invalid inputs
 | Module | Frontend folder | Backend package | Endpoint(s) | Owner |
 | --- | --- | --- | --- | --- |
 | Language models | `frontend/src/modules/language-models` | `backend/app/modules/language_models` | `POST /api/v1/language-models/calculate` | Nhi |
-| Underwater acoustics | `frontend/src/modules/acoustics` | `backend/app/modules/acoustics` | `POST /api/v1/acoustics/aggregate`, `GET /api/v1/acoustics/clips`, `POST /api/v1/acoustics/spectrogram` | Bryn |
+| Underwater acoustics | `frontend/src/modules/acoustics` | `backend/app/modules/acoustics` | `POST /api/v1/acoustics/aggregate`, `GET /api/v1/acoustics/clips`, `POST /api/v1/acoustics/spectrogram`, `GET /api/v1/acoustics/experiments` | Bryn |
 | Hardware-aware learning | `frontend/src/modules/hardware` | `backend/app/modules/hardware` | `GET /api/v1/hardware/device-profiles`, `POST /api/v1/hardware/estimate` | Sai |
 
 Shared files (`app/`, `components/`, `services/`, `styles/`, `backend/app/main.py`, `schemas/common.py`) change only after agreeing as a team.
@@ -88,11 +89,11 @@ Shared files (`app/`, `components/`, `services/`, `styles/`, `backend/app/main.p
 4. **Frontend**: mirror the types in `modules/<name>/types.ts` (same field names), add the call in `modules/<name>/api.ts`, and use `useApiAction` for loading/error states and ignoring stale responses. Don't re-implement backend formulas in the UI.
 5. **Verify**: add a hand-calculated test in `backend/tests/`, then run `pytest` (in `backend/`, after `pip install -r requirements-dev.txt`) and `npm run build` (in `frontend/`).
 
-Labelled "Extension point" cards on each page mark where real models (FLoRIST/SVT, PANN MobileNetV2 trained on QiandaoEar22, device calibration) will plug in.
+Labelled "Extension point" cards on each page mark where real models (FLoRIST/SVT, device calibration) will plug in.
 
 ## Offline model training (acoustics)
 
-Training runs outside the web app, never inside an API request. Its setup, plan and progress are in [`training/acoustics/README.md`](training/acoustics/README.md) and [`training/acoustics/TRAINING.md`](training/acoustics/TRAINING.md). It needs Python 3.12 and an NVIDIA GPU, and is not required to run the web app.
+Training runs outside the web app, never inside an API request. Its setup, results and decisions are in [`training/acoustics/README.md`](training/acoustics/README.md) and [`training/acoustics/TRAINING.md`](training/acoustics/TRAINING.md). It needs Python 3.12 and an NVIDIA GPU, and is not required to run the web app.
 
 ## Environment settings
 

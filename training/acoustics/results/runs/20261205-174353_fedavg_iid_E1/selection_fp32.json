@@ -1,0 +1,94 @@
+{
+  "run_id": "20261205-174353_fedavg_iid_E1",
+  "made_at": "2026-12-05T18:26:30+00:00",
+  "env": {
+    "collected_at": "2026-12-05T18:26:30+00:00",
+    "os": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchlibrosa": "0.1.0",
+      "librosa": "1.0.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "soxr": "1.1.0",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.0",
+      "matplotlib": "3.11.2",
+      "PyYAML": "6.0.3",
+      "tqdm": "4.70.1",
+      "pytest": "9.2.0"
+    },
+    "gpu": {
+      "cuda_available": true,
+      "torch_cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "devices": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+          "total_memory_mib": 8187,
+          "compute_capability": "8.9"
+        }
+      ],
+      "driver": "581.32"
+    },
+    "git": {
+      "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+      "branch": "feature/acoustics-phase3",
+      "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+      "dirty": true
+    }
+  },
+  "why": "Training-time scoring used bfloat16 autocast (a few hundred distinct validation scores, ties at the threshold). This re-scores validation in float32, as the exported model will run.",
+  "checkpoint": "checkpoints/20261205-174353_fedavg_iid_E1/best.pt",
+  "checkpoint_sha256": "dc251a77b4c640f06d11d1c66bc9eea166981634fff24bcea0eff59aae437723",
+  "rule": "threshold = max validation balanced accuracy (train.choose_threshold)",
+  "threshold": 0.9468238949775696,
+  "distinct_scores": 2137,
+  "val_at_threshold": {
+    "threshold": 0.9468238949775696,
+    "n": 2139,
+    "confusion": {
+      "tn": 581,
+      "fp": 119,
+      "fn": 92,
+      "tp": 1347
+    },
+    "precision_vessel": 0.9188267394270123,
+    "recall_vessel": 0.9360667129951356,
+    "f1_vessel": 0.9273666092943202,
+    "precision_no_vessel": 0.8632986627043091,
+    "recall_no_vessel": 0.83,
+    "f1_no_vessel": 0.8463219227967953,
+    "macro_f1": 0.8868442660455578,
+    "accuracy": 0.9013557737260403,
+    "balanced_accuracy": 0.8830333564975678,
+    "roc_auc": 0.9426417154770179
+  },
+  "val_at_0.5": {
+    "threshold": 0.5,
+    "n": 2139,
+    "confusion": {
+      "tn": 434,
+      "fp": 266,
+      "fn": 1,
+      "tp": 1438
+    },
+    "precision_vessel": 0.8438967136150235,
+    "recall_vessel": 0.9993050729673384,
+    "f1_vessel": 0.9150493159401845,
+    "precision_no_vessel": 0.9977011494252873,
+    "recall_no_vessel": 0.62,
+    "f1_no_vessel": 0.7647577092511013,
+    "macro_f1": 0.8399035125956429,
+    "accuracy": 0.8751753155680224,
+    "balanced_accuracy": 0.8096525364836692,
+    "roc_auc": 0.9426417154770179
+  },
+  "bfloat16_selection_threshold": 0.9468238949775696,
+  "val_scores": "val_scores_fp32.csv",
+  "breakdown": "val_breakdown_fp32.json",
+  "reproduce": ".venv/Scripts/python.exe evaluate.py rescore-val results/runs/20261205-174353_fedavg_iid_E1"
+}

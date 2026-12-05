@@ -208,7 +208,7 @@ function observations(exps: Experiment[]): ReactNode[] {
       <>
         Highest test ROC-AUC: <strong>{shortLabel(best[0])}</strong> ({best[0].test!.roc_auc.toFixed(3)}); lowest: {shortLabel(best[best.length - 1])} ({best[best.length - 1].test!.roc_auc.toFixed(3)}). The spread is{' '}
         <strong>{gap.toFixed(3)}</strong>
-        {gap < 0.01 ? ', small enough that a different random seed could reorder them.' : '.'}
+        {gap < 0.02 ? '. That is small: each configuration was trained once, so another random seed could reorder them.' : '.'}
       </>,
     );
   }
