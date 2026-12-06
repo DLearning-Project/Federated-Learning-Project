@@ -98,17 +98,36 @@ class SpectrogramResult(BaseModel):
 SpectrogramResponse = CalcEnvelope[SpectrogramInput, SpectrogramResult]
 
 
+class ClipScore(BaseModel):
+    run: str
+    score: float
+
+
 class ClipInfo(BaseModel):
     id: str
     label: str
-    category: Literal["speedboat_target", "speedboat_other", "noise"]
+    category: Literal["speedboat_target", "speedboat_other", "noise", "test_vessel", "test_noise"]
     recording_id: str
+    # Curated test-set clips only:
+    group: str | None = None
+    note: str | None = None
+    closest_distance: str | None = None
+    scores: list[ClipScore] | None = None
+
+
+class ModelRun(BaseModel):
+    id: str
+    label: str
+    threshold: float
 
 
 class ClipList(BaseModel):
     dataset_found: bool
     folder_hint: str
     clips: list[ClipInfo]
+    # "sample": the small sample folder; "test": curated windows from the test split.
+    clip_set: Literal["sample", "test"] = "sample"
+    runs: list[ModelRun] = []
 
 
 class ExperimentsInput(BaseModel):

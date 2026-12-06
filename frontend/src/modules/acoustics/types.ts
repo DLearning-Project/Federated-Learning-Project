@@ -71,19 +71,27 @@ export interface SpectrogramResult {
 
 export type SpectrogramResponse = CalcEnvelope<SpectrogramInput, SpectrogramResult>;
 
-export type ClipCategory = 'speedboat_target' | 'speedboat_other' | 'noise';
+export type ClipCategory = 'speedboat_target' | 'speedboat_other' | 'noise' | 'test_vessel' | 'test_noise';
 
 export interface ClipInfo {
   id: string;
   label: string;
   category: ClipCategory;
   recording_id: string;
+  /** Curated test-set clips only (curate_web_clips.py). */
+  group?: string | null;
+  note?: string | null;
+  closest_distance?: string | null;
+  scores?: { run: string; score: number }[] | null;
 }
 
 export interface ClipList {
   dataset_found: boolean;
   folder_hint: string;
   clips: ClipInfo[];
+  /** 'sample': the small sample folder; 'test': curated windows from the test split. */
+  clip_set?: 'sample' | 'test';
+  runs?: { id: string; label: string; threshold: number }[];
 }
 
 export interface ClientRow {

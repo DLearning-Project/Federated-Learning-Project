@@ -25,6 +25,7 @@ training/acoustics/
   fedavg.py               partitions + FedAvg with 3 simulated stations
   evaluate.py breakdown.py  float32 re-scoring, the one-time test evaluation
   export_web.py           run records -> backend/app/data/acoustics_experiments.json
+  curate_web_clips.py     45 test-split windows + model scores -> backend/app/data/acoustics_clips.json
   runs.py                 run IDs and records
   splits/                 split manifest (committed)
   results/                audit, partitions, run records (committed, never hand-edited)

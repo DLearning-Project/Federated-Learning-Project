@@ -171,6 +171,8 @@ per-round curves, validation and test metrics, confusion matrices, test
 recall by closest distance and by sound source, partitions, bytes sent and
 the model's parameter counts. The backend serves it with `mode: "measured"`.
 
+`curate_web_clips.py` picks 45 windows from the **test split** for the spectrogram cards (single vessels by type and distance, named vessels heard with others, far-and-weak, crowded scenes, background, and windows the centralized model got wrong) and stores each window's score from every run's one-time test evaluation in `backend/app/data/acoustics_clips.json`. The backend serves those windows from the full dataset folder when it is present (`ACOUSTICS_FULL_DATA_DIR`, default `training/acoustics/data/qiandaoear22_full`), otherwise the small sample folder.
+
 ## Reproduce
 
 From `training/acoustics/` with the environment from [README.md](README.md)
@@ -188,6 +190,7 @@ and the dataset extracted (Phase 2):
 .venv/Scripts/python.exe evaluate.py rescore-val results/runs/<run_id>
 .venv/Scripts/python.exe evaluate.py test results/runs/<run_id>
 .venv/Scripts/python.exe export_web.py
+.venv/Scripts/python.exe curate_web_clips.py
 ```
 
 Each run's `record.json` has its exact command under `reproduce`.

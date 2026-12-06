@@ -168,7 +168,7 @@ function Pipeline({ params }: { params?: number }) {
 /* ---------- B4: How does a CNN learn? ---------- */
 
 const CNN_STAGES = [
-  { id: 'input', title: 'Input', text: 'The log-Mel spectrogram: 64 frequency bands × 301 time steps for 3 s of audio. To the CNN it is just a grid of numbers, like a grayscale photo.' },
+  { id: 'input', title: 'Input', text: 'The log-Mel spectrogram: 64 frequency bands × 301 time steps for 3 s of audio. To the CNN it is just a grid of numbers, one per cell; the colors on this page are only there for your eyes.' },
   { id: 'filters', title: 'Filters', text: 'Small grids of learned weights (for example 3 × 3) slide across the image. Each filter responds strongly to one local pattern, such as a horizontal line (a steady tone).' },
   { id: 'maps', title: 'Feature maps', text: 'The output of one filter at every position. Bright where the pattern is present. MobileNetV2 computes hundreds of these at each layer.' },
   { id: 'activation', title: 'Activation', text: 'A simple function (ReLU6 in MobileNetV2: negative values become 0, values are capped at 6) lets the network combine patterns non-linearly.' },
@@ -371,7 +371,7 @@ const QUIZ = [
   {
     q: 'What does a spectrogram show?',
     options: [
-      { id: 'a', label: 'Which frequencies are present, and how they change over time', correct: true, feedback: 'Right: time on the horizontal axis, frequency on the vertical, shading for energy.' },
+      { id: 'a', label: 'Which frequencies are present, and how they change over time', correct: true, feedback: 'Right: time on the horizontal axis, frequency on the vertical, color for energy.' },
       { id: 'b', label: 'Only how loud the recording is', feedback: 'Loudness alone is one number per moment; a spectrogram splits it by frequency.' },
       { id: 'c', label: 'Where the vessel is', feedback: 'One hydrophone cannot locate a vessel; the spectrogram describes the sound itself.' },
     ],
@@ -449,8 +449,8 @@ export function BeginnerLevel({ setLevel, experiments }: { setLevel: (l: Learnin
 
       <LearningCard id="b3" n="B3" title="What does the model hear?" objective="See how audio is represented as a spectrogram." actions={<DevButton content={spectrogramDev('Spectrogram (PANN default)', PANN_DEFAULT, spec)} />}>
         <p className="small">
-          A <Term def="A picture of sound: time left to right, frequency bottom to top, shading for energy.">spectrogram</Term> is a picture of sound. Time runs left to
-          right, frequency (pitch) runs bottom to top, and darker shading means more energy (see the Quiet–Loud scale under the picture). The CNN learns from this picture.
+          A <Term def="A picture of sound: time left to right, frequency bottom to top, color for energy.">spectrogram</Term> is a picture of sound. Time runs left to
+          right, frequency (pitch) runs bottom to top, and color shows energy: dark purple is quiet, yellow is loud (see the scale under the picture). The CNN learns from this picture.
         </p>
         <SpectrogramPanel variant="basic" settingsKey="ac.spec.basicSettings" resultKey="ac.spec.basic" />
         <Notice>

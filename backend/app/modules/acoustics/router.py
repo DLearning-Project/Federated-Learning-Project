@@ -18,13 +18,15 @@ def aggregate(body: FedAvgInput) -> FedAvgResponse:
 @router.get("/clips", response_model=ClipList)
 def clips() -> ClipList:
     """Recordings available on this machine (empty if the dataset is not downloaded)."""
-    return service.list_clips(get_settings().acoustics_data_path)
+    settings = get_settings()
+    return service.list_clips(settings.acoustics_data_path, settings.acoustics_full_data_path)
 
 
 @router.post("/spectrogram", response_model=SpectrogramResponse)
 def spectrogram(body: SpectrogramInput) -> SpectrogramResponse:
     try:
-        return service.spectrogram(body, get_settings().acoustics_data_path)
+        settings = get_settings()
+        return service.spectrogram(body, settings.acoustics_data_path, settings.acoustics_full_data_path)
     except ClipNotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except UnsupportedAudio as exc:

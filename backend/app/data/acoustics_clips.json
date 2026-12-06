@@ -1,0 +1,1521 @@
+{
+ "generated_at": "2026-12-06T01:16:12+00:00",
+ "source": "training/acoustics/curate_web_clips.py",
+ "split": "test",
+ "description": "Windows from the test split only: none was used for training or for choosing a model.",
+ "data_dir_hint": "training/acoustics/data/qiandaoear22_full",
+ "runs": [
+  {
+   "id": "centralized",
+   "label": "Centralized",
+   "threshold": 0.938748836517334
+  },
+  {
+   "id": "fedavg_iid_e1",
+   "label": "FedAvg, IID, 1 local epoch",
+   "threshold": 0.9468238949775696
+  },
+  {
+   "id": "fedavg_day_e1",
+   "label": "FedAvg, by day, 1 local epoch",
+   "threshold": 0.9194490313529968
+  },
+  {
+   "id": "fedavg_iid_e3",
+   "label": "FedAvg, IID, 3 local epochs",
+   "threshold": 0.9409173130989075
+  },
+  {
+   "id": "fedavg_day_e3",
+   "label": "FedAvg, by day, 3 local epochs",
+   "threshold": 0.9335139989852905
+  }
+ ],
+ "clips": [
+  {
+   "id": "test-01",
+   "file": "SpeedBoat/target/20220625124843_S_SpeedBoat_N_S_1_label__0__9.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: speedboat",
+   "label": "SpeedBoat (near, strong)",
+   "note": "a single speedboat, close and loud",
+   "is_vessel": true,
+   "recording_id": "20220625124843",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.962912858
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.94802022
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.952022016
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.937040031
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.949214578
+    }
+   ]
+  },
+  {
+   "id": "test-02",
+   "file": "KaiYuan/other/20220624102345_S_SpeedBoat_N_S_1_label__0__27.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: speedboat",
+   "label": "SpeedBoat (near, strong)",
+   "note": "a single speedboat, close and loud",
+   "is_vessel": true,
+   "recording_id": "20220624102345",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.946489751
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.948217392
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.945271432
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.935428023
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.949642777
+    }
+   ]
+  },
+  {
+   "id": "test-03",
+   "file": "SpeedBoat/target/20220625124843_S_SpeedBoat_N_S_1_label__0__20.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: speedboat",
+   "label": "SpeedBoat (near, strong)",
+   "note": "a single speedboat, close and loud",
+   "is_vessel": true,
+   "recording_id": "20220625124843",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.96522373
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.96491009
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.964260221
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.967456996
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.963917077
+    }
+   ]
+  },
+  {
+   "id": "test-04",
+   "file": "SpeedBoat/target/20220625124843_S_SpeedBoat_M_M_0_label__0__6.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: speedboat",
+   "label": "SpeedBoat (medium, middle)",
+   "note": "a single speedboat at medium range",
+   "is_vessel": true,
+   "recording_id": "20220625124843",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.909963608
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.855199397
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.851889074
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.849195659
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.873460591
+    }
+   ]
+  },
+  {
+   "id": "test-05",
+   "file": "SpeedBoat/target/20220625125343_S_SpeedBoat_M_M_0_label__0__30.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: speedboat",
+   "label": "SpeedBoat (medium, middle)",
+   "note": "a single speedboat at medium range",
+   "is_vessel": true,
+   "recording_id": "20220625125343",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.95823437
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.971959233
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.96480602
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.972971499
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.970327318
+    }
+   ]
+  },
+  {
+   "id": "test-06",
+   "file": "SpeedBoat/other/20220624161951_S_FishBoat_M_M_0_label__0__22.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: fishing boat",
+   "label": "FishBoat (medium, middle)",
+   "note": "a single fishing boat",
+   "is_vessel": true,
+   "recording_id": "20220624161951",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.983739316
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.987359107
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.989109755
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.987093747
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.986862302
+    }
+   ]
+  },
+  {
+   "id": "test-07",
+   "file": "SpeedBoat/other/20220624161951_S_FishBoat_M_M_0_label__0__2.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: fishing boat",
+   "label": "FishBoat (medium, middle)",
+   "note": "a single fishing boat",
+   "is_vessel": true,
+   "recording_id": "20220624161951",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.980261207
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.977815628
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.982173145
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.975668907
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.980080366
+    }
+   ]
+  },
+  {
+   "id": "test-08",
+   "file": "SpeedBoat/other/20220624161951_S_FishBoat_M_M_0_label__0__31.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: fishing boat",
+   "label": "FishBoat (medium, middle)",
+   "note": "a single fishing boat",
+   "is_vessel": true,
+   "recording_id": "20220624161951",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.986154139
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.983843386
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.985024452
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.982688904
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.982033968
+    }
+   ]
+  },
+  {
+   "id": "test-09",
+   "file": "SpeedBoat/other/20220624101843_S_No7_N_S_0_label__0__3.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: boat 'No7'",
+   "label": "No7 (near, strong)",
+   "note": "the boat labeled No7, near",
+   "is_vessel": true,
+   "recording_id": "20220624101843",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.972770452
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.969986379
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.974574149
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.978748441
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.978355765
+    }
+   ]
+  },
+  {
+   "id": "test-10",
+   "file": "SpeedBoat/other/20220624102345_S_No7_M_W_0_label__0__4.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: boat 'No7'",
+   "label": "No7 (medium, weak)",
+   "note": "the boat labeled No7, medium",
+   "is_vessel": true,
+   "recording_id": "20220624102345",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.960736036
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.949278057
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.926549435
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.94604826
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.934958458
+    }
+   ]
+  },
+  {
+   "id": "test-11",
+   "file": "KaiYuan/other/20220624102845_S_No7_F_W_2_label__0__2.wav",
+   "offset_s": 0.0,
+   "group": "One vessel: boat 'No7'",
+   "label": "No7 (far, weak)",
+   "note": "the boat labeled No7, far",
+   "is_vessel": true,
+   "recording_id": "20220624102845",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.980390906
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.984409034
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.973396242
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.987869203
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.980616093
+    }
+   ]
+  },
+  {
+   "id": "test-12",
+   "file": "KaiYuan/target/20220628152315_M_QianDao_F_W&KaiYuan_F_W_4_label__1__11.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "QianDao (far, weak) + KaiYuan (far, weak)",
+   "note": "includes the QianDao ferry",
+   "is_vessel": true,
+   "recording_id": "20220628152315",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.984166026
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.981461704
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.958533168
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.980363548
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.960410416
+    }
+   ]
+  },
+  {
+   "id": "test-13",
+   "file": "KaiYuan/target/20220628154819_M_QianDao_N_S&QianDao_N_S&KaiYuan_N_M&SpeedBoat_N_M&SpeedBoat_M_M&QianDao_M_M_1_label__1__6.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "QianDao (near, strong) + QianDao (near, strong) + KaiYuan (near, middle) + SpeedBoat (near, middle) + SpeedBoat (medium, middle) + QianDao (medium, middle)",
+   "note": "includes the QianDao ferry",
+   "is_vessel": true,
+   "recording_id": "20220628154819",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.984687746
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.98399955
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.981452823
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.986019135
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.984011233
+    }
+   ]
+  },
+  {
+   "id": "test-14",
+   "file": "KaiYuan/other/20220628153817_M_SpeedBoat_N_S&SpeedBoat_N_S&QianDao_N_S&No7_N_M_4_label__1__22.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "SpeedBoat (near, strong) + SpeedBoat (near, strong) + QianDao (near, strong) + No7 (near, middle)",
+   "note": "includes the QianDao ferry",
+   "is_vessel": true,
+   "recording_id": "20220628153817",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.977707624
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.977259636
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.975469649
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.973434865
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.969762087
+    }
+   ]
+  },
+  {
+   "id": "test-15",
+   "file": "KaiYuan/target/20220628154819_M_SpeedBoat_N_M&QianDao_N_S&KaiYuan_N_M&SpeedBoat_M_M&QianDao_M_M&QianDao_M_M_3_label__1__2.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "SpeedBoat (near, middle) + QianDao (near, strong) + KaiYuan (near, middle) + SpeedBoat (medium, middle) + QianDao (medium, middle) + QianDao (medium, middle)",
+   "note": "includes the KaiYuan",
+   "is_vessel": true,
+   "recording_id": "20220628154819",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.978477836
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.979737759
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.983904898
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.98432827
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.984493732
+    }
+   ]
+  },
+  {
+   "id": "test-16",
+   "file": "KaiYuan/target/20220628152315_M_SpeedBoat_F_W&SpeedBoat_F_W&KaiYuan_F_W_3_label__1__16.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "SpeedBoat (far, weak) + SpeedBoat (far, weak) + KaiYuan (far, weak)",
+   "note": "includes the KaiYuan",
+   "is_vessel": true,
+   "recording_id": "20220628152315",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.958964467
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.968845367
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.956877053
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.972353578
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.961265147
+    }
+   ]
+  },
+  {
+   "id": "test-17",
+   "file": "KaiYuan/target/20220628152817_M_QianDao_F_W&KaiYuan_F_W_0_label__1__13.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "QianDao (far, weak) + KaiYuan (far, weak)",
+   "note": "includes the KaiYuan",
+   "is_vessel": true,
+   "recording_id": "20220628152817",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.983489871
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.978621423
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.977114856
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.979322493
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.970265627
+    }
+   ]
+  },
+  {
+   "id": "test-18",
+   "file": "SpeedBoat/other/20220624162953_M_UUV_M_M&MotorBoat_M_M&ArtificialSignals_0_label__1__10.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "UUV (medium, middle) + MotorBoat (medium, middle) + ArtificialSignals",
+   "note": "includes the motorboat",
+   "is_vessel": true,
+   "recording_id": "20220624162953",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.97112602
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.964491069
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.966796398
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.960284889
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.965647101
+    }
+   ]
+  },
+  {
+   "id": "test-19",
+   "file": "SpeedBoat/other/20220624162953_M_UUV_M_M&MotorBoat_M_M&ArtificialSignals_0_label__1__30.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "UUV (medium, middle) + MotorBoat (medium, middle) + ArtificialSignals",
+   "note": "includes the motorboat",
+   "is_vessel": true,
+   "recording_id": "20220624162953",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.985573947
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.989543557
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.989678979
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.989335477
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.986637592
+    }
+   ]
+  },
+  {
+   "id": "test-20",
+   "file": "SpeedBoat/target/20220624162453_M_PoliceBoat_M_M&SpeedBoat_M_M_0_label__1__81.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "PoliceBoat (medium, middle) + SpeedBoat (medium, middle)",
+   "note": "includes the police boat",
+   "is_vessel": true,
+   "recording_id": "20220624162453",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.984060824
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.978209019
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.977668405
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.978341579
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.97505641
+    }
+   ]
+  },
+  {
+   "id": "test-21",
+   "file": "SpeedBoat/target/20220624162453_M_PoliceBoat_M_M&SpeedBoat_M_M_0_label__1__56.wav",
+   "offset_s": 0.0,
+   "group": "Named vessels, heard with others",
+   "label": "PoliceBoat (medium, middle) + SpeedBoat (medium, middle)",
+   "note": "includes the police boat",
+   "is_vessel": true,
+   "recording_id": "20220624162453",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.985460699
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.980976403
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.986317217
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.978800178
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.982856095
+    }
+   ]
+  },
+  {
+   "id": "test-22",
+   "file": "SpeedBoat/other/20220624164457_M_UUV_M_M&FishBoat_M_M&ArtificialSignals_0_label__1__14.wav",
+   "offset_s": 0.0,
+   "group": "Vessels with other sounds mixed in",
+   "label": "UUV (medium, middle) + FishBoat (medium, middle) + ArtificialSignals",
+   "note": "a vessel plus an underwater vehicle",
+   "is_vessel": true,
+   "recording_id": "20220624164457",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.948463976
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.95658046
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.955154061
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.952243388
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.954263866
+    }
+   ]
+  },
+  {
+   "id": "test-23",
+   "file": "SpeedBoat/other/20220624164457_M_UUV_M_M&FishBoat_M_M&ArtificialSignals_0_label__1__19.wav",
+   "offset_s": 0.0,
+   "group": "Vessels with other sounds mixed in",
+   "label": "UUV (medium, middle) + FishBoat (medium, middle) + ArtificialSignals",
+   "note": "a vessel plus artificial signals",
+   "is_vessel": true,
+   "recording_id": "20220624164457",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.881114304
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.932886422
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.911270142
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.924806774
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.954246879
+    }
+   ]
+  },
+  {
+   "id": "test-24",
+   "file": "KaiYuan/other/20220624102845_M_No7_F_W&Helicopter_F_W_1_label__1__2.wav",
+   "offset_s": 0.0,
+   "group": "Vessels with other sounds mixed in",
+   "label": "No7 (far, weak) + Helicopter (far, weak)",
+   "note": "a vessel plus a helicopter",
+   "is_vessel": true,
+   "recording_id": "20220624102845",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.96295011
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.977003276
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.972789049
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.97469008
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.979075491
+    }
+   ]
+  },
+  {
+   "id": "test-25",
+   "file": "KaiYuan/target/20220628152315_M_SpeedBoat_F_W&SpeedBoat_F_W&KaiYuan_F_W_3_label__1__13.wav",
+   "offset_s": 0.0,
+   "group": "Far and weak only",
+   "label": "SpeedBoat (far, weak) + SpeedBoat (far, weak) + KaiYuan (far, weak)",
+   "note": "every vessel in it is far away and weak",
+   "is_vessel": true,
+   "recording_id": "20220628152315",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.978455842
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.98031646
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.973802924
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.982974291
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.972110093
+    }
+   ]
+  },
+  {
+   "id": "test-26",
+   "file": "KaiYuan/target/20220628152817_M_QianDao_F_W&KaiYuan_F_W_0_label__1__33.wav",
+   "offset_s": 0.0,
+   "group": "Far and weak only",
+   "label": "QianDao (far, weak) + KaiYuan (far, weak)",
+   "note": "every vessel in it is far away and weak",
+   "is_vessel": true,
+   "recording_id": "20220628152817",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.0906314701
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.0983448625
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.111105084
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.0999639034
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.104061536
+    }
+   ]
+  },
+  {
+   "id": "test-27",
+   "file": "KaiYuan/other/20220624102845_M_No7_F_W&Helicopter_F_W_1_label__1__7.wav",
+   "offset_s": 0.0,
+   "group": "Far and weak only",
+   "label": "No7 (far, weak) + Helicopter (far, weak)",
+   "note": "every vessel in it is far away and weak",
+   "is_vessel": true,
+   "recording_id": "20220624102845",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.966518104
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.963849545
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.958147287
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.967149258
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.972121358
+    }
+   ]
+  },
+  {
+   "id": "test-28",
+   "file": "KaiYuan/other/20220628152315_M_SpeedBoat_F_W&SpeedBoat_F_W&SpeedBoat_F_W_2_label__1__14.wav",
+   "offset_s": 0.0,
+   "group": "Far and weak only",
+   "label": "SpeedBoat (far, weak) + SpeedBoat (far, weak) + SpeedBoat (far, weak)",
+   "note": "every vessel in it is far away and weak",
+   "is_vessel": true,
+   "recording_id": "20220628152315",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.983932734
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.973409653
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.968221903
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.967762828
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.963545322
+    }
+   ]
+  },
+  {
+   "id": "test-29",
+   "file": "KaiYuan/target/20220628154819_M_SpeedBoat_N_M&QianDao_N_S&KaiYuan_N_M&SpeedBoat_M_M&QianDao_M_M&QianDao_M_M_3_label__1__1.wav",
+   "offset_s": 0.0,
+   "group": "Crowded: four or more sources",
+   "label": "SpeedBoat (near, middle) + QianDao (near, strong) + KaiYuan (near, middle) + SpeedBoat (medium, middle) + QianDao (medium, middle) + QianDao (medium, middle)",
+   "note": "four or more sound sources at once",
+   "is_vessel": true,
+   "recording_id": "20220628154819",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.982211888
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.979795933
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.984366536
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.983119786
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.98366791
+    }
+   ]
+  },
+  {
+   "id": "test-30",
+   "file": "KaiYuan/other/20220628154319_M_SpeedBoat_N_S&SpeedBoat_N_S&QianDao_N_S&No7_N_M_0_label__1__10.wav",
+   "offset_s": 0.0,
+   "group": "Crowded: four or more sources",
+   "label": "SpeedBoat (near, strong) + SpeedBoat (near, strong) + QianDao (near, strong) + No7 (near, middle)",
+   "note": "four or more sound sources at once",
+   "is_vessel": true,
+   "recording_id": "20220628154319",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.951733768
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.936445773
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.9594993
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.920568347
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.946550488
+    }
+   ]
+  },
+  {
+   "id": "test-31",
+   "file": "KaiYuan/other/20220628153317_M_SpeedBoat_N_S&QianDao_N_M&QianDao_N_M&QianDao_N_M_1_label__1__11.wav",
+   "offset_s": 0.0,
+   "group": "Crowded: four or more sources",
+   "label": "SpeedBoat (near, strong) + QianDao (near, middle) + QianDao (near, middle) + QianDao (near, middle)",
+   "note": "four or more sound sources at once",
+   "is_vessel": true,
+   "recording_id": "20220628153317",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.985453308
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.982961714
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.983753502
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.984309435
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.980222642
+    }
+   ]
+  },
+  {
+   "id": "test-32",
+   "file": "noise_target/noise/DATA0001/DATA0032.WAV",
+   "offset_s": 150.0,
+   "group": "Background noise, no vessel",
+   "label": "Background DATA0032, 150–153 s",
+   "note": "a 3 s window of a background file",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0032",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.934521317
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.88842845
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.870813847
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.898634195
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.897730947
+    }
+   ]
+  },
+  {
+   "id": "test-33",
+   "file": "noise_target/noise/DATA0001/DATA0033.WAV",
+   "offset_s": 150.0,
+   "group": "Background noise, no vessel",
+   "label": "Background DATA0033, 150–153 s",
+   "note": "a 3 s window of a background file",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0033",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.958039582
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.898615658
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.87442553
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.89820385
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.86813426
+    }
+   ]
+  },
+  {
+   "id": "test-34",
+   "file": "noise_target/noise/DATA0001/DATA0034.WAV",
+   "offset_s": 150.0,
+   "group": "Background noise, no vessel",
+   "label": "Background DATA0034, 150–153 s",
+   "note": "a 3 s window of a background file",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0034",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.76626879
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.780557871
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.770654082
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.787109315
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.759722829
+    }
+   ]
+  },
+  {
+   "id": "test-35",
+   "file": "noise_target/noise/DATA0001/DATA0047.WAV",
+   "offset_s": 150.0,
+   "group": "Background noise, no vessel",
+   "label": "Background DATA0047, 150–153 s",
+   "note": "a 3 s window of a background file",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0047",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.0266304035
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.0295682121
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.0357654616
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.0244791117
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.0304896962
+    }
+   ]
+  },
+  {
+   "id": "test-36",
+   "file": "noise_target/noise/DATA0001/DATA0048.WAV",
+   "offset_s": 150.0,
+   "group": "Background noise, no vessel",
+   "label": "Background DATA0048, 150–153 s",
+   "note": "a 3 s window of a background file",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0048",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.147811741
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.107177816
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.0983543694
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.1317534
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.118865766
+    }
+   ]
+  },
+  {
+   "id": "test-37",
+   "file": "noise_target/noise/DATA0001/DATA0125.WAV",
+   "offset_s": 150.0,
+   "group": "Background noise, no vessel",
+   "label": "Background DATA0125, 150–153 s",
+   "note": "a 3 s window of a background file",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0125",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.0543470345
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.0505007282
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.0909485668
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.0484382659
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.0751540586
+    }
+   ]
+  },
+  {
+   "id": "test-38",
+   "file": "noise_target/noise/DATA0001/DATA0126.WAV",
+   "offset_s": 150.0,
+   "group": "Background noise, no vessel",
+   "label": "Background DATA0126, 150–153 s",
+   "note": "a 3 s window of a background file",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0126",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.0478639081
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.0609379001
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.0720479935
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.0652373061
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.073652178
+    }
+   ]
+  },
+  {
+   "id": "test-39",
+   "file": "SpeedBoat/other/20220624163955_M_UUV_M_M&No7_M_M&ArtificialSignals_0_label__1__24.wav",
+   "offset_s": 0.0,
+   "group": "Hard cases: the centralized model got these wrong",
+   "label": "UUV (medium, middle) + No7 (medium, middle) + ArtificialSignals",
+   "note": "a vessel window the centralized model missed",
+   "is_vessel": true,
+   "recording_id": "20220624163955",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.924974859
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.942262709
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.918595552
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.932172775
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.957556129
+    }
+   ]
+  },
+  {
+   "id": "test-40",
+   "file": "KaiYuan/target/20220628152817_M_QianDao_F_W&KaiYuan_F_W_0_label__1__40.wav",
+   "offset_s": 0.0,
+   "group": "Hard cases: the centralized model got these wrong",
+   "label": "QianDao (far, weak) + KaiYuan (far, weak)",
+   "note": "a vessel window the centralized model missed",
+   "is_vessel": true,
+   "recording_id": "20220628152817",
+   "closest_distance": "far",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.0744598433
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.0621850193
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.0898205787
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.072839886
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.0939575657
+    }
+   ]
+  },
+  {
+   "id": "test-41",
+   "file": "KaiYuan/other/20220628153817_M_QianDao_N_S&SpeedBoat_F_M_1_label__1__16.wav",
+   "offset_s": 0.0,
+   "group": "Hard cases: the centralized model got these wrong",
+   "label": "QianDao (near, strong) + SpeedBoat (far, middle)",
+   "note": "a vessel window the centralized model missed",
+   "is_vessel": true,
+   "recording_id": "20220628153817",
+   "closest_distance": "near",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.906150043
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.913055599
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.949727416
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.895217717
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.929374635
+    }
+   ]
+  },
+  {
+   "id": "test-42",
+   "file": "SpeedBoat/target/20220624162453_M_PoliceBoat_M_M&SpeedBoat_M_M_0_label__1__11.wav",
+   "offset_s": 0.0,
+   "group": "Hard cases: the centralized model got these wrong",
+   "label": "PoliceBoat (medium, middle) + SpeedBoat (medium, middle)",
+   "note": "a vessel window the centralized model missed",
+   "is_vessel": true,
+   "recording_id": "20220624162453",
+   "closest_distance": "medium",
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.737195492
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.76396358
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.760665596
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.777159333
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.737351179
+    }
+   ]
+  },
+  {
+   "id": "test-43",
+   "file": "noise_target/noise/DATA0001/DATA0034.WAV",
+   "offset_s": 216.0,
+   "group": "Hard cases: the centralized model got these wrong",
+   "label": "Background DATA0034, 216–219 s",
+   "note": "a background window the centralized model flagged as a vessel",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0034",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.967865229
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.963165283
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.961436331
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.967397988
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.95671922
+    }
+   ]
+  },
+  {
+   "id": "test-44",
+   "file": "noise_target/noise/DATA0001/DATA0032.WAV",
+   "offset_s": 240.0,
+   "group": "Hard cases: the centralized model got these wrong",
+   "label": "Background DATA0032, 240–243 s",
+   "note": "a background window the centralized model flagged as a vessel",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0032",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.942333639
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.901988268
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.888635576
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.89726752
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.897972524
+    }
+   ]
+  },
+  {
+   "id": "test-45",
+   "file": "noise_target/noise/DATA0001/DATA0033.WAV",
+   "offset_s": 162.0,
+   "group": "Hard cases: the centralized model got these wrong",
+   "label": "Background DATA0033, 162–165 s",
+   "note": "a background window the centralized model flagged as a vessel",
+   "is_vessel": false,
+   "recording_id": "DATA0001/DATA0033",
+   "closest_distance": null,
+   "scores": [
+    {
+     "run": "centralized",
+     "score": 0.98511827
+    },
+    {
+     "run": "fedavg_iid_e1",
+     "score": 0.987531245
+    },
+    {
+     "run": "fedavg_day_e1",
+     "score": 0.984847486
+    },
+    {
+     "run": "fedavg_iid_e3",
+     "score": 0.988354921
+    },
+    {
+     "run": "fedavg_day_e3",
+     "score": 0.986919761
+    }
+   ]
+  }
+ ]
+}

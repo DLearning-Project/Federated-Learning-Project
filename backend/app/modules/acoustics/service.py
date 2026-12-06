@@ -21,12 +21,14 @@ from .schemas import (
     ClientWeight,
     ClipInfo,
     ClipList,
+    ClipScore,
     ExperimentsInput,
     ExperimentsResponse,
     ExperimentsResult,
     FedAvgInput,
     FedAvgResponse,
     FedAvgResult,
+    ModelRun,
     SpectrogramInput,
     SpectrogramResponse,
     SpectrogramResult,
@@ -49,6 +51,7 @@ ASSUMPTIONS = [
 ]
 
 FOLDER_HINT = "training/acoustics/data/qiandaoear22"
+FULL_FOLDER_HINT = "training/acoustics/data/qiandaoear22_full"
 DISPLAY_RANGE_DB = 80.0  # shown dynamic range below the loudest cell
 SYNTH_RATE_HZ = 32000
 
@@ -83,13 +86,39 @@ def aggregate(inp: FedAvgInput) -> FedAvgResponse:
     return FedAvgResponse(inputs=inp, results=results, units=UNITS, assumptions=ASSUMPTIONS)
 
 
-def list_clips(data_dir: Path) -> ClipList:
+def list_clips(data_dir: Path, full_dir: Path | None = None) -> ClipList:
+    """The curated test-split set when the full dataset is present, else the sample folder's clips."""
+    curated = clips.curated_set(full_dir) if full_dir is not None else None
+    if curated:
+        found, runs = curated
+        return ClipList(
+            dataset_found=True,
+            folder_hint=FULL_FOLDER_HINT,
+            clip_set="test",
+            runs=[ModelRun(**r) for r in runs],
+            clips=[
+                ClipInfo(id=c.id, label=c.label, category=c.category, recording_id=c.recording_id, group=c.group,
+                         note=c.note, closest_distance=c.closest_distance,
+                         scores=[ClipScore(run=r, score=v) for r, v in c.scores])
+                for c in found
+            ],
+        )
     found = clips.scan_clips(data_dir)
     return ClipList(
         dataset_found=data_dir.is_dir(),
         folder_hint=FOLDER_HINT,
         clips=[ClipInfo(id=c.id, label=c.label, category=c.category, recording_id=c.recording_id) for c in found],
     )
+
+
+def _resolve(clip_id: str, data_dir: Path, full_dir: Path | None) -> clips.Clip:
+    """A curated id (test-01 ...) from the curated list, otherwise a sample-folder path."""
+    curated = clips.curated_set(full_dir) if full_dir is not None else None
+    if curated:
+        for c in curated[0]:
+            if c.id == clip_id:
+                return c
+    return clips.resolve_clip(data_dir, clip_id)
 
 
 @lru_cache(maxsize=1)
@@ -100,7 +129,7 @@ def _synthetic_samples() -> np.ndarray:
     return samples
 
 
-def spectrogram(inp: SpectrogramInput, data_dir: Path) -> SpectrogramResponse:
+def spectrogram(inp: SpectrogramInput, data_dir: Path, full_dir: Path | None = None) -> SpectrogramResponse:
     """Load audio, resample, and compute a log-Mel spectrogram for display.
 
     Raises clips.ClipNotFound for an unknown recording and dsp.UnsupportedAudio
@@ -108,7 +137,7 @@ def spectrogram(inp: SpectrogramInput, data_dir: Path) -> SpectrogramResponse:
     """
     t0 = time.perf_counter()
     if inp.source == "recording":
-        clip = clips.resolve_clip(data_dir, inp.clip_id or "")
+        clip = _resolve(inp.clip_id or "", data_dir, full_dir)
         samples, original_rate = dsp.read_wav(clip.path, offset_s=clip.offset_s)
         label, recording_id = clip.label, clip.recording_id
     else:

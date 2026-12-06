@@ -9,7 +9,7 @@ import { getSpectrogram, listClips } from './api';
 import { SpectrogramChart } from './Charts';
 import { FFT_SIZES, LIMITS, PANN_DEFAULT, PRESETS, SAMPLE_RATES, clampSettings, matchPreset, sameSettings } from './presets';
 import { Provenance } from './shared/Learning';
-import type { ClipCategory, ClipInfo, SpectrogramInput, SpectrogramResponse, SpectrogramSettings } from './types';
+import type { ClipCategory, ClipInfo, ClipList, SpectrogramInput, SpectrogramResponse, SpectrogramSettings } from './types';
 
 export const SYNTHETIC = 'synthetic';
 const SLIDER_DEBOUNCE_MS = 250;
@@ -21,7 +21,52 @@ const CATEGORY_LABELS: Record<ClipCategory, string> = {
   speedboat_target: 'Speedboat present',
   speedboat_other: 'Other vessels, no speedboat',
   noise: 'Background noise, no vessel',
+  test_vessel: 'Vessel present',
+  test_noise: 'Background noise, no vessel',
 };
+
+const isVessel = (c: ClipInfo) => c.category === 'speedboat_target' || c.category === 'test_vessel';
+const isNoise = (c: ClipInfo) => c.category === 'noise' || c.category === 'test_noise';
+
+/** What each trained model said about one curated test window (measured, from its test evaluation). */
+function ModelVerdicts({ clip, runs }: { clip: ClipInfo; runs: NonNullable<ClipList['runs']> }) {
+  if (!clip.scores?.length) return null;
+  const truth = isVessel(clip);
+  return (
+    <div className="table-scroll">
+      <table className="result-table">
+        <caption className="small" style={{ textAlign: 'left', fontWeight: 600 }}>
+          What the trained models said about this window (label: {truth ? 'vessel' : 'no vessel'})
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col" className="num">Vessel score</th>
+            <th scope="col" className="num">Threshold</th>
+            <th scope="col">Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          {clip.scores.map((s) => {
+            const run = runs.find((r) => r.id === s.run);
+            if (!run) return null;
+            const says = s.score >= run.threshold;
+            return (
+              <tr key={s.run}>
+                <th scope="row">{run.label}</th>
+                <td className="num">{s.score.toFixed(3)}</td>
+                <td className="num">{run.threshold.toFixed(3)}</td>
+                <td>
+                  {says ? 'vessel' : 'no vessel'} {says === truth ? '✓ correct' : '✗ wrong'}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 /**
  * - basic:    two buttons (vessel / background), PANN default only (Beginner)
@@ -111,7 +156,7 @@ export function SpectrogramPanel({
   const clipList = clips.data;
   useEffect(() => {
     if (selection || !clipList) return;
-    const first = clipList.clips.find((c) => c.category === 'speedboat_target') ?? clipList.clips[0];
+    const first = clipList.clips.find(isVessel) ?? clipList.clips[0];
     setSelection(first ? first.id : SYNTHETIC);
   }, [clipList, selection, setSelection]);
 
@@ -146,8 +191,11 @@ export function SpectrogramPanel({
 
   const preset = matchPreset(settings);
   const grouped = useMemo(() => {
-    const groups = new Map<ClipCategory, ClipInfo[]>();
-    for (const c of clipList?.clips ?? []) groups.set(c.category, [...(groups.get(c.category) ?? []), c]);
+    const groups = new Map<string, ClipInfo[]>();
+    for (const c of clipList?.clips ?? []) {
+      const g = c.group ?? CATEGORY_LABELS[c.category];
+      groups.set(g, [...(groups.get(g) ?? []), c]);
+    }
     return groups;
   }, [clipList]);
 
@@ -155,9 +203,10 @@ export function SpectrogramPanel({
   const loading = spec.state.status === 'loading';
   const hopMax = Math.min(LIMITS.hop.max, settings.n_fft);
   const fmaxMax = Math.min(LIMITS.fmax.max, settings.sample_rate_hz / 2);
-  const vesselClip = clipList?.clips.find((c) => c.category === 'speedboat_target');
-  const noiseClip = clipList?.clips.find((c) => c.category === 'noise');
-  const selectedCategory = clipList?.clips.find((c) => c.id === selection)?.category;
+  const vesselClip = clipList?.clips.find(isVessel);
+  const noiseClip = clipList?.clips.find(isNoise);
+  const selectedClip = clipList?.clips.find((c) => c.id === selection);
+  const testSet = clipList?.clip_set === 'test';
 
   const controls = (
     <div className="form">
@@ -165,10 +214,10 @@ export function SpectrogramPanel({
         <div className="field">
           <span className="field-label">Recording</span>
           <div className="segmented" role="group" aria-label="Recording">
-            <button type="button" aria-pressed={selectedCategory === 'speedboat_target'} disabled={!vesselClip} onClick={() => vesselClip && pick(vesselClip.id)}>
+            <button type="button" aria-pressed={!!selectedClip && isVessel(selectedClip)} disabled={!vesselClip} onClick={() => vesselClip && pick(vesselClip.id)}>
               Vessel present
             </button>
-            <button type="button" aria-pressed={selectedCategory === 'noise'} disabled={!noiseClip} onClick={() => noiseClip && pick(noiseClip.id)}>
+            <button type="button" aria-pressed={!!selectedClip && isNoise(selectedClip)} disabled={!noiseClip} onClick={() => noiseClip && pick(noiseClip.id)}>
               Background noise
             </button>
           </div>
@@ -185,15 +234,21 @@ export function SpectrogramPanel({
             {!selection && <option value="">{clips.state.status === 'error' ? 'Clips unavailable' : 'Loading clips…'}</option>}
             <option value={SYNTHETIC}>Synthetic engine and propeller signal (not a recording)</option>
             {[...grouped].map(([category, list]) => (
-              <optgroup key={category} label={CATEGORY_LABELS[category]}>
+              <optgroup key={category} label={category}>
                 {list.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.category === 'noise' ? c.label : `${c.label} · recording ${c.recording_id}`}
+                    {isNoise(c) || testSet ? c.label : `${c.label} · recording ${c.recording_id}`}
                   </option>
                 ))}
               </optgroup>
             ))}
           </select>
+          {testSet && (
+            <span className="field-hint">
+              {clipList.clips.length} windows from the <strong>test split</strong>: none was used to train or choose a model.
+              {selectedClip?.note && <> This one: {selectedClip.note}.</>}
+            </span>
+          )}
           {clipList && !clipList.dataset_found && (
             <span className="field-hint">
               Only the synthetic signal is available. Real QiandaoEar22 recordings appear here when the dataset is downloaded on the server, in <code>{clipList.folder_hint}</code>.
@@ -269,6 +324,7 @@ export function SpectrogramPanel({
               The FFT is too coarse for this many narrow low-frequency bands, so some rows stay blank. Try a larger FFT size or fewer Mel bands.
             </StatusMessage>
           )}
+          {variant !== 'basic' && variant !== 'baseline' && selectedClip && clipList?.runs && <ModelVerdicts clip={selectedClip} runs={clipList.runs} />}
           {variant !== 'basic' && (
             <StatGrid
               stats={[

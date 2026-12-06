@@ -10,13 +10,22 @@ catalog scans a local folder with this layout and works without it:
 A clip is addressed by its path relative to the data folder. Requests never
 supply a filesystem path directly: `resolve_clip` rejects anything that is not
 a .wav file inside the data folder.
+
+Curated test set: when the full extracted dataset is present
+(training/acoustics/data/qiandaoear22_full), the catalog instead offers the
+windows listed in backend/app/data/acoustics_clips.json (made by
+training/acoustics/curate_web_clips.py): test-split windows only, each with the
+score every trained model gave it. Those clips are addressed by their list id
+(`test-01` ...), never by a path.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -45,6 +54,11 @@ class Clip:
     label: str
     recording_id: str
     offset_s: float
+    # Curated test-set clips only:
+    group: str | None = None
+    note: str | None = None
+    closest_distance: str | None = None
+    scores: tuple = field(default_factory=tuple)  # ((run id, score), ...)
 
 
 def _vessels(text: str) -> list[str]:
@@ -132,3 +146,34 @@ def resolve_clip(root: Path, clip_id: str) -> Clip:
     ):
         raise ClipNotFound("Unknown clip. Choose one from the clip list.")
     return _make_clip(root_resolved, path, category)
+
+
+CURATED_FILE = Path(__file__).resolve().parents[2] / "data" / "acoustics_clips.json"
+
+
+@lru_cache(maxsize=4)
+def _load_curated(path: Path, mtime: float) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def curated_set(full_root: Path, path: Path | None = None) -> tuple[list[Clip], list[dict]] | None:
+    """The curated test-split clips whose audio exists under `full_root`, plus the runs that scored them.
+
+    None when the list or the full dataset folder is missing (the caller then falls back to scan_clips)."""
+    path = path or CURATED_FILE
+    if not path.is_file() or not full_root.is_dir():
+        return None
+    data = _load_curated(path, path.stat().st_mtime)
+    root = full_root.resolve()
+    out = []
+    for c in data["clips"]:
+        file = (root / c["file"]).resolve()
+        if not file.is_relative_to(root) or not file.is_file() or not _is_wav(file):
+            continue
+        out.append(Clip(
+            id=c["id"], path=file, category="test_vessel" if c["is_vessel"] else "test_noise",
+            label=c["label"], recording_id=c["recording_id"], offset_s=float(c["offset_s"]),
+            group=c["group"], note=c.get("note"), closest_distance=c.get("closest_distance"),
+            scores=tuple((s["run"], float(s["score"])) for s in c.get("scores", [])),
+        ))
+    return (out, data.get("runs", [])) if out else None
