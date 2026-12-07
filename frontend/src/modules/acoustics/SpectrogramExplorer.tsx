@@ -256,7 +256,7 @@ export function SpectrogramPanel({
           )}
         </div>
       ) : (
-        <p className="small muted">The PANN default: exactly what the pretrained model receives. It follows the recording chosen for your custom design.</p>
+        <p className="small muted">The PANN default: exactly what the pretrained model receives. It shows the recording you choose in Your design below.</p>
       )}
 
       {(variant === 'presets' || variant === 'full') && (
@@ -342,7 +342,7 @@ export function SpectrogramPanel({
     </div>
   );
 
-  if (variant === 'baseline' || layout === 'stacked') {
+  if (layout === 'stacked') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', minWidth: 0 }}>
         {controls}

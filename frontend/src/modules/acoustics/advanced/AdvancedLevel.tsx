@@ -75,14 +75,14 @@ function SpectrogramLab() {
   return (
     <>
       <Callout title="Design challenge">Design a spectrogram that makes persistent low-frequency engine tones easier to see than the PANN default does.</Callout>
-      <div className="grid-2" style={{ alignItems: 'start' }}>
-        <div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <h4>Baseline: PANN default</h4>
-          <SpectrogramPanel variant="baseline" settingsKey="ac.spec.baselineSettings" resultKey="ac.spec.baseline" layout="stacked" />
+          <SpectrogramPanel variant="baseline" settingsKey="ac.spec.baselineSettings" resultKey="ac.spec.baseline" />
         </div>
-        <div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', paddingTop: 'var(--space-5)', borderTop: '1px solid var(--color-border)' }}>
           <h4>Your design</h4>
-          <SpectrogramPanel variant="full" settingsKey="ac.spec.labSettings" resultKey="ac.spec.lab" layout="stacked" />
+          <SpectrogramPanel variant="full" settingsKey="ac.spec.labSettings" resultKey="ac.spec.lab" />
         </div>
       </div>
       <SpecCompare base={base} custom={custom} />
