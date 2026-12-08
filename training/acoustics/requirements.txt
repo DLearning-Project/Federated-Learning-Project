@@ -22,5 +22,10 @@ matplotlib==3.11.2
 PyYAML==6.0.3
 tqdm==4.70.1
 
+# Model export and offline scoring (Phase 6, KRAKEN package)
+onnx==1.23.2
+onnxscript==0.7.2
+onnxruntime==1.32.0
+
 # Tests
 pytest==9.2.0

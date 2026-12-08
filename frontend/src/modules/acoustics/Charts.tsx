@@ -2,12 +2,28 @@ import { useEffect, useMemo, useRef } from 'react';
 import { formatInt, formatNumber } from '../../components/format';
 import type { SpectrogramResult } from './types';
 
-/** Neutral sequential ramp: quiet = off-white, loud = charcoal. `t` is 0..1. */
+/**
+ * Viridis: quiet = dark purple, loud = yellow. Perceptually uniform, readable with
+ * color blindness, and still ordered light-to-dark when printed in grayscale.
+ * Nine stops of the matplotlib colormap, interpolated linearly. `t` is 0..1.
+ */
+const VIRIDIS: [number, number, number][] = [
+  [68, 1, 84],
+  [72, 40, 120],
+  [62, 73, 137],
+  [49, 104, 142],
+  [38, 130, 142],
+  [31, 158, 137],
+  [53, 183, 121],
+  [110, 206, 88],
+  [253, 231, 37],
+];
+
 function shadeRgb(t: number): [number, number, number] {
-  const from = [255, 253, 247];
-  const to = [36, 36, 36];
-  const k = Math.pow(Math.min(1, Math.max(0, t)), 0.9);
-  return from.map((f, i) => Math.round(f + (to[i] - f) * k)) as [number, number, number];
+  const x = Math.min(1, Math.max(0, t)) * (VIRIDIS.length - 1);
+  const i = Math.min(VIRIDIS.length - 2, Math.floor(x));
+  const f = x - i;
+  return VIRIDIS[i].map((c, k) => Math.round(c + (VIRIDIS[i + 1][k] - c) * f)) as [number, number, number];
 }
 
 const RAMP = Array.from({ length: 256 }, (_, i) => shadeRgb(i / 255));
@@ -98,7 +114,7 @@ export function SpectrogramChart({ result, dimmed = false }: { result: Spectrogr
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={`Log-Mel spectrogram: ${formatInt(frames)} time frames by ${bins} Mel bands, ${formatNumber(duration, 1)} seconds from ${lowHz} to ${highHz} hertz, shaded from ${formatNumber(quietDb, 0)} to ${formatNumber(loudDb, 0)} dB.`}
+          aria-label={`Log-Mel spectrogram: ${formatInt(frames)} time frames by ${bins} Mel bands, ${formatNumber(duration, 1)} seconds from ${lowHz} to ${highHz} hertz, colored from dark purple at ${formatNumber(quietDb, 0)} dB to yellow at ${formatNumber(loudDb, 0)} dB.`}
           style={{ width: '100%', height: '100%', imageRendering: 'pixelated', border: '1px solid var(--color-border-strong)', borderRadius: 4, background: 'var(--color-surface)' }}
         />
         <span />
@@ -116,11 +132,17 @@ export function SpectrogramChart({ result, dimmed = false }: { result: Spectrogr
       </div>
       <figcaption className="small" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
         <span className="muted">Quiet · {formatNumber(quietDb, 0)} dB or less</span>
-        <span aria-hidden style={{ display: 'inline-flex', border: '1px solid var(--color-border)', borderRadius: 3, overflow: 'hidden' }}>
-          {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-            <span key={t} style={{ width: '1.5rem', height: '0.75rem', background: `rgb(${shadeRgb(t).join(',')})` }} />
-          ))}
-        </span>
+        <span
+          aria-hidden
+          style={{
+            display: 'inline-block',
+            width: '7.5rem',
+            height: '0.75rem',
+            border: '1px solid var(--color-border)',
+            borderRadius: 3,
+            background: `linear-gradient(to right, ${VIRIDIS.map((c) => `rgb(${c.join(',')})`).join(', ')})`,
+          }}
+        />
         <span className="muted">Loud · {formatNumber(loudDb, 0)} dB</span>
       </figcaption>
     </figure>

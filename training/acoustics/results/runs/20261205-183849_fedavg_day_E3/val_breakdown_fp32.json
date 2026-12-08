@@ -1,0 +1,153 @@
+{
+  "run_id": "20261205-183849_fedavg_day_E3",
+  "split": "val",
+  "scores": "val_scores_fp32.csv",
+  "made_at": "2026-12-05T18:58:47+00:00",
+  "code_git": {
+    "remote": "https://github.com/DLearning-Project/Federated-Learning-Project.git",
+    "branch": "feature/acoustics-phase3",
+    "commit": "f93853d239bcd8e6de617ba4c85b4b978ac3b5ea",
+    "dirty": true
+  },
+  "threshold": 0.9335139989852905,
+  "background_groups": [
+    "noise/DATA0001/DATA0039"
+  ],
+  "score_quantiles": {
+    "no_vessel": {
+      "p1": 0.023362051702,
+      "p5": 0.03210806121,
+      "p10": 0.0375017837,
+      "p25": 0.059344820699999995,
+      "p50": 0.232947774,
+      "p75": 0.9120955465,
+      "p90": 0.9648735462,
+      "p95": 0.9707978669999999,
+      "p99": 0.97721513299
+    },
+    "vessel": {
+      "p1": 0.89679688956,
+      "p5": 0.9378073098,
+      "p10": 0.9488863702,
+      "p25": 0.963085711,
+      "p50": 0.972291589,
+      "p75": 0.97881189,
+      "p90": 0.9831905602000001,
+      "p95": 0.9853333415000001,
+      "p99": 0.98883087844
+    }
+  },
+  "at_threshold": {
+    "false_alarms_by_file": {
+      "noise_target/noise/DATA0001/DATA0039.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.23
+      },
+      "noise_target/noise/DATA0001/DATA0040.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.21
+      },
+      "noise_target/noise/DATA0001/DATA0041.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.09
+      },
+      "noise_target/noise/DATA0001/DATA0042.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.03
+      },
+      "noise_target/noise/DATA0001/DATA0043.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0044.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.08
+      },
+      "noise_target/noise/DATA0001/DATA0045.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.86
+      }
+    },
+    "vessel_recall": {
+      "all": {
+        "clips": 1439,
+        "recall": 0.9596942321056289
+      },
+      "by_closest_distance": {
+        "F": {
+          "clips": 147,
+          "recall": 1.0
+        },
+        "M": {
+          "clips": 767,
+          "recall": 0.954367666232073
+        },
+        "N": {
+          "clips": 525,
+          "recall": 0.9561904761904761
+        }
+      },
+      "all_far_weak": {
+        "clips": 23,
+        "recall": 1.0
+      }
+    }
+  },
+  "at_0.5": {
+    "false_alarms_by_file": {
+      "noise_target/noise/DATA0001/DATA0039.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.32
+      },
+      "noise_target/noise/DATA0001/DATA0040.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.64
+      },
+      "noise_target/noise/DATA0001/DATA0041.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.22
+      },
+      "noise_target/noise/DATA0001/DATA0042.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.17
+      },
+      "noise_target/noise/DATA0001/DATA0043.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.0
+      },
+      "noise_target/noise/DATA0001/DATA0044.WAV": {
+        "windows": 100,
+        "false_alarm_share": 0.46
+      },
+      "noise_target/noise/DATA0001/DATA0045.WAV": {
+        "windows": 100,
+        "false_alarm_share": 1.0
+      }
+    },
+    "vessel_recall": {
+      "all": {
+        "clips": 1439,
+        "recall": 1.0
+      },
+      "by_closest_distance": {
+        "F": {
+          "clips": 147,
+          "recall": 1.0
+        },
+        "M": {
+          "clips": 767,
+          "recall": 1.0
+        },
+        "N": {
+          "clips": 525,
+          "recall": 1.0
+        }
+      },
+      "all_far_weak": {
+        "clips": 23,
+        "recall": 1.0
+      }
+    }
+  },
+  "reproduce": ".venv/Scripts/python.exe breakdown.py results/runs/20261205-183849_fedavg_day_E3 --split val"
+}

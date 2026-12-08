@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -98,14 +98,60 @@ class SpectrogramResult(BaseModel):
 SpectrogramResponse = CalcEnvelope[SpectrogramInput, SpectrogramResult]
 
 
+class ClipScore(BaseModel):
+    run: str
+    score: float
+
+
 class ClipInfo(BaseModel):
     id: str
     label: str
-    category: Literal["speedboat_target", "speedboat_other", "noise"]
+    category: Literal["speedboat_target", "speedboat_other", "noise", "test_vessel", "test_noise"]
     recording_id: str
+    # Curated test-set clips only:
+    group: str | None = None
+    note: str | None = None
+    closest_distance: str | None = None
+    scores: list[ClipScore] | None = None
+
+
+class ModelRun(BaseModel):
+    id: str
+    label: str
+    threshold: float
 
 
 class ClipList(BaseModel):
     dataset_found: bool
     folder_hint: str
     clips: list[ClipInfo]
+    # "sample": the small sample folder; "test": curated windows from the test split.
+    clip_set: Literal["sample", "test"] = "sample"
+    runs: list[ModelRun] = []
+
+
+class ExperimentsInput(BaseModel):
+    """GET /acoustics/experiments takes no inputs; the field records where the results came from."""
+
+    source_file: str
+
+
+class ExperimentsResult(BaseModel):
+    """Measured centralized and FedAvg training results exported by training/acoustics/export_web.py.
+
+    The nested objects are passed through unchanged from the export; the frontend types
+    (modules/acoustics/types.ts) describe their fields."""
+
+    generated_at: str
+    source: str
+    task: str
+    dataset: dict[str, Any]
+    experiments: list[dict[str, Any]]
+    partitions: dict[str, list[dict[str, Any]]]
+    partition_rule: str
+    model: dict[str, Any]
+    selection_rule: str
+    limitations: list[str]
+
+
+ExperimentsResponse = CalcEnvelope[ExperimentsInput, ExperimentsResult]

@@ -19,8 +19,9 @@ API = "/api/v1/acoustics"
 
 
 class _FakeSettings:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, full: Path | None = None):
         self.acoustics_data_path = path
+        self.acoustics_full_data_path = full if full is not None else path.parent / "no_full_dataset"
 
 
 @pytest.fixture
@@ -86,3 +87,90 @@ def test_invalid_settings_return_422(data_dir, bad):
     res = client.post(f"{API}/spectrogram", json=bad)
     assert res.status_code == 422
     assert isinstance(res.json()["detail"], str)
+
+
+# --- measured training results ----------------------------------------------------
+
+def test_experiments_returns_measured_envelope(tmp_path, monkeypatch):
+    import json
+
+    from app.modules.acoustics import service
+
+    data = {
+        "generated_at": "2026-12-05T00:00:00+00:00", "source": "test", "task": "binary",
+        "dataset": {"name": "QiandaoEar22"}, "partitions": {"iid": [], "day": []}, "partition_rule": "r",
+        "model": {}, "selection_rule": "s", "limitations": ["l"],
+        "experiments": [{"id": "centralized", "curve": [{"step": 1, "val_roc_auc": 0.9}]}],
+    }
+    path = tmp_path / "acoustics_experiments.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(service, "EXPERIMENTS_FILE", path)
+    monkeypatch.setattr(service.experiments, "__defaults__", (path,))
+    r = client.get(f"{API}/experiments")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "measured"
+    assert body["results"]["experiments"][0]["id"] == "centralized"
+
+
+def test_experiments_missing_file_is_404(tmp_path, monkeypatch):
+    from app.modules.acoustics import service
+
+    monkeypatch.setattr(service.experiments, "__defaults__", (tmp_path / "none.json",))
+    r = client.get(f"{API}/experiments")
+    assert r.status_code == 404
+    assert "export_web.py" in r.json()["detail"]
+
+
+# --- curated test-split clip set ------------------------------------------------------
+
+def _curated(tmp_path, monkeypatch, with_audio=True):
+    import json
+
+    from app.modules.acoustics import clips as clips_mod
+
+    full = tmp_path / "full"
+    if with_audio:
+        write_wav(full / "SpeedBoat" / "target" / f"{SHIP_NAME}", sine(1000, 52734, 3.0), 4, 52734)
+    full.mkdir(exist_ok=True)
+    data = {"runs": [{"id": "centralized", "label": "Centralized", "threshold": 0.9}],
+            "clips": [{"id": "test-01", "file": f"SpeedBoat/target/{SHIP_NAME}", "offset_s": 0.0,
+                       "group": "One vessel: speedboat", "label": "SpeedBoat (near, strong)", "note": "n",
+                       "is_vessel": True, "recording_id": "20220625124843", "closest_distance": "near",
+                       "scores": [{"run": "centralized", "score": 0.97}]}]}
+    path = tmp_path / "acoustics_clips.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(clips_mod, "CURATED_FILE", path)
+    sample = tmp_path / "sample"
+    write_wav(sample / "speedboat_target" / SHIP_NAME, sine(1000, 52734, 3.0), 4, 52734)
+    monkeypatch.setattr("app.modules.acoustics.router.get_settings", lambda: _FakeSettings(sample, full))
+    return full
+
+
+def test_curated_set_listed_with_scores(tmp_path, monkeypatch):
+    _curated(tmp_path, monkeypatch)
+    body = client.get(f"{API}/clips").json()
+    assert body["clip_set"] == "test"
+    assert [c["id"] for c in body["clips"]] == ["test-01"]
+    assert body["clips"][0]["scores"] == [{"run": "centralized", "score": 0.97}]
+    assert body["runs"][0]["threshold"] == 0.9
+
+
+def test_curated_clip_spectrogram_by_id(tmp_path, monkeypatch):
+    _curated(tmp_path, monkeypatch)
+    r = client.post(f"{API}/spectrogram", json={"source": "recording", "clip_id": "test-01"})
+    assert r.status_code == 200
+    assert r.json()["mode"] == "measured"
+
+
+def test_curated_ids_only_no_paths_into_full_dataset(tmp_path, monkeypatch):
+    _curated(tmp_path, monkeypatch)
+    r = client.post(f"{API}/spectrogram", json={"source": "recording", "clip_id": f"SpeedBoat/target/{SHIP_NAME}"})
+    assert r.status_code == 404
+
+
+def test_falls_back_to_sample_without_full_audio(tmp_path, monkeypatch):
+    _curated(tmp_path, monkeypatch, with_audio=False)
+    body = client.get(f"{API}/clips").json()
+    assert body["clip_set"] == "sample"
+    assert body["clips"][0]["category"] == "speedboat_target"

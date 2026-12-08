@@ -71,19 +71,27 @@ export interface SpectrogramResult {
 
 export type SpectrogramResponse = CalcEnvelope<SpectrogramInput, SpectrogramResult>;
 
-export type ClipCategory = 'speedboat_target' | 'speedboat_other' | 'noise';
+export type ClipCategory = 'speedboat_target' | 'speedboat_other' | 'noise' | 'test_vessel' | 'test_noise';
 
 export interface ClipInfo {
   id: string;
   label: string;
   category: ClipCategory;
   recording_id: string;
+  /** Curated test-set clips only (curate_web_clips.py). */
+  group?: string | null;
+  note?: string | null;
+  closest_distance?: string | null;
+  scores?: { run: string; score: number }[] | null;
 }
 
 export interface ClipList {
   dataset_found: boolean;
   folder_hint: string;
   clips: ClipInfo[];
+  /** 'sample': the small sample folder; 'test': curated windows from the test split. */
+  clip_set?: 'sample' | 'test';
+  runs?: { id: string; label: string; threshold: number }[];
 }
 
 export interface ClientRow {
@@ -93,3 +101,136 @@ export interface ClientRow {
 }
 
 export type Scenario = 'balanced' | 'skewed';
+
+/* ---------- Measured training results (GET /acoustics/experiments) ----------
+ * Mirrors training/acoustics/export_web.py. Every number is from a saved run record. */
+
+export interface WindowMetrics {
+  accuracy: number;
+  balanced_accuracy: number;
+  precision_vessel: number;
+  recall_vessel: number;
+  f1_vessel: number;
+  precision_no_vessel: number;
+  recall_no_vessel: number;
+  f1_no_vessel: number;
+  macro_f1: number;
+  roc_auc: number;
+  threshold: number;
+  n: number;
+  confusion: { tn: number; fp: number; fn: number; tp: number };
+}
+
+export interface CurvePoint {
+  step: number;
+  passes: number;
+  stage: 'head' | 'all';
+  train_loss: number;
+  val_loss: number;
+  val_roc_auc: number;
+  val_balanced_accuracy_at_0_5: number;
+  seconds: number;
+  client_train_loss?: number[];
+  client_val_roc_auc?: number[] | null;
+  bytes_cumulative?: number;
+}
+
+export interface RecallRow {
+  group: string;
+  windows: number;
+  recall: number;
+}
+
+export interface Experiment {
+  id: string;
+  label: string;
+  method: 'centralized' | 'fedavg';
+  partition: 'iid' | 'day' | null;
+  local_epochs: number | null;
+  run_id: string;
+  clients: number;
+  step_unit: 'epoch' | 'round';
+  curve: CurvePoint[];
+  selected: { step: number; passes: number; val_roc_auc: number };
+  val: WindowMetrics;
+  val_scoring: string;
+  test: WindowMetrics | null;
+  test_breakdown: {
+    threshold: number;
+    vessel_recall_by_distance: RecallRow[];
+    vessel_recall_by_source: RecallRow[];
+    background_windows: number;
+    note: string;
+  } | null;
+  training: {
+    steps: number;
+    passes_over_training_data: number;
+    median_seconds_per_step: number;
+    seconds_total_recorded: number;
+    seconds_note: string | null;
+    peak_vram_mb: number;
+    lr: number;
+    label_smoothing: number;
+    batch_size: number;
+    early_stopping: unknown;
+    optimizer: string;
+  };
+  federated: {
+    client_sample_counts: number[];
+    aggregation_weights: number[];
+    head_rounds: number;
+    rounds_all_layers: number;
+    total_rounds: number;
+    local_epochs: number;
+    bytes_total: number;
+    model_state_bytes: number;
+    optimizer_reset: string;
+    participation: string;
+  } | null;
+  code: { commit: string | null; dirty: boolean | null };
+  reproduce: string | null;
+}
+
+export interface PartitionClient {
+  client: string;
+  windows: number;
+  vessel: number;
+  no_vessel: number;
+  vessel_share: number;
+  recording_days: Record<string, number>;
+  ship_sessions: number;
+  background_files: number;
+  sources_top: Record<string, number>;
+  /** Every sound source with its vessel-window count (export_web.py). */
+  sources_all?: Record<string, number>;
+  multiple_sources_share: number;
+  closest_distance: Record<string, number>;
+}
+
+export interface ModelSummary {
+  name: string;
+  input: string;
+  front_end: Record<string, number>;
+  backbone_blocks: { name: string; type: string; parameters: number }[];
+  head: { name: string; type: string; parameters: number }[];
+  total_parameters: number;
+  state_dict_bytes: number;
+  output_shape: number[];
+}
+
+export interface ExperimentsResult {
+  generated_at: string;
+  source: string;
+  task: string;
+  dataset: { name: string; split_counts: Record<'train' | 'val' | 'test', { windows: number; vessel: number; no_vessel: number }>; grouping: string };
+  experiments: Experiment[];
+  partitions: { iid: PartitionClient[]; day: PartitionClient[] };
+  partition_rule: string;
+  model: ModelSummary;
+  selection_rule: string;
+  limitations: string[];
+}
+
+export type ExperimentsResponse = CalcEnvelope<{ source_file: string }, ExperimentsResult>;
+
+export type LearningLevel = 'beginner' | 'intermediate' | 'advanced';

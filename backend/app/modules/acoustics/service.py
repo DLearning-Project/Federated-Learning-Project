@@ -9,6 +9,7 @@ evaluation data separate from client training data.
 
 from __future__ import annotations
 
+import json
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -20,9 +21,14 @@ from .schemas import (
     ClientWeight,
     ClipInfo,
     ClipList,
+    ClipScore,
+    ExperimentsInput,
+    ExperimentsResponse,
+    ExperimentsResult,
     FedAvgInput,
     FedAvgResponse,
     FedAvgResult,
+    ModelRun,
     SpectrogramInput,
     SpectrogramResponse,
     SpectrogramResult,
@@ -45,6 +51,7 @@ ASSUMPTIONS = [
 ]
 
 FOLDER_HINT = "training/acoustics/data/qiandaoear22"
+FULL_FOLDER_HINT = "training/acoustics/data/qiandaoear22_full"
 DISPLAY_RANGE_DB = 80.0  # shown dynamic range below the loudest cell
 SYNTH_RATE_HZ = 32000
 
@@ -79,13 +86,39 @@ def aggregate(inp: FedAvgInput) -> FedAvgResponse:
     return FedAvgResponse(inputs=inp, results=results, units=UNITS, assumptions=ASSUMPTIONS)
 
 
-def list_clips(data_dir: Path) -> ClipList:
+def list_clips(data_dir: Path, full_dir: Path | None = None) -> ClipList:
+    """The curated test-split set when the full dataset is present, else the sample folder's clips."""
+    curated = clips.curated_set(full_dir) if full_dir is not None else None
+    if curated:
+        found, runs = curated
+        return ClipList(
+            dataset_found=True,
+            folder_hint=FULL_FOLDER_HINT,
+            clip_set="test",
+            runs=[ModelRun(**r) for r in runs],
+            clips=[
+                ClipInfo(id=c.id, label=c.label, category=c.category, recording_id=c.recording_id, group=c.group,
+                         note=c.note, closest_distance=c.closest_distance,
+                         scores=[ClipScore(run=r, score=v) for r, v in c.scores])
+                for c in found
+            ],
+        )
     found = clips.scan_clips(data_dir)
     return ClipList(
         dataset_found=data_dir.is_dir(),
         folder_hint=FOLDER_HINT,
         clips=[ClipInfo(id=c.id, label=c.label, category=c.category, recording_id=c.recording_id) for c in found],
     )
+
+
+def _resolve(clip_id: str, data_dir: Path, full_dir: Path | None) -> clips.Clip:
+    """A curated id (test-01 ...) from the curated list, otherwise a sample-folder path."""
+    curated = clips.curated_set(full_dir) if full_dir is not None else None
+    if curated:
+        for c in curated[0]:
+            if c.id == clip_id:
+                return c
+    return clips.resolve_clip(data_dir, clip_id)
 
 
 @lru_cache(maxsize=1)
@@ -96,7 +129,7 @@ def _synthetic_samples() -> np.ndarray:
     return samples
 
 
-def spectrogram(inp: SpectrogramInput, data_dir: Path) -> SpectrogramResponse:
+def spectrogram(inp: SpectrogramInput, data_dir: Path, full_dir: Path | None = None) -> SpectrogramResponse:
     """Load audio, resample, and compute a log-Mel spectrogram for display.
 
     Raises clips.ClipNotFound for an unknown recording and dsp.UnsupportedAudio
@@ -104,7 +137,7 @@ def spectrogram(inp: SpectrogramInput, data_dir: Path) -> SpectrogramResponse:
     """
     t0 = time.perf_counter()
     if inp.source == "recording":
-        clip = clips.resolve_clip(data_dir, inp.clip_id or "")
+        clip = _resolve(inp.clip_id or "", data_dir, full_dir)
         samples, original_rate = dsp.read_wav(clip.path, offset_s=clip.offset_s)
         label, recording_id = clip.label, clip.recording_id
     else:
@@ -164,4 +197,47 @@ def spectrogram(inp: SpectrogramInput, data_dir: Path) -> SpectrogramResponse:
         results=results,
         units=SPECTROGRAM_UNITS,
         assumptions=assumptions,
+    )
+
+
+EXPERIMENTS_FILE = Path(__file__).resolve().parents[2] / "data" / "acoustics_experiments.json"
+
+EXPERIMENT_UNITS = {
+    "val_roc_auc": "area under the ROC curve on the validation split (0.5 = chance, 1 = perfect)",
+    "accuracy": "fraction of 3 s windows classified correctly at the selected threshold",
+    "bytes": "bytes of float32 model state sent between server and stations (both directions)",
+    "passes": "passes over the full training data (epochs; FedAvg rounds x local epochs)",
+    "seconds": "wall-clock seconds on one RTX 4060 laptop GPU",
+}
+
+EXPERIMENT_ASSUMPTIONS = [
+    "Results were trained offline and are loaded from saved run records; nothing is trained in this request.",
+    "FedAvg stations are simulated one after another on one GPU with the same starting weights and settings "
+    "as the centralized run.",
+    "Test metrics come from a single evaluation of each selected checkpoint, after selection on validation.",
+]
+
+
+class ExperimentsMissing(Exception):
+    pass
+
+
+@lru_cache(maxsize=4)
+def _load_experiments(path: Path, mtime: float) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def experiments(path: Path = EXPERIMENTS_FILE) -> ExperimentsResponse:
+    if not path.exists():
+        raise ExperimentsMissing(
+            "No exported training results. Run training/acoustics/export_web.py to create "
+            "backend/app/data/acoustics_experiments.json."
+        )
+    data = _load_experiments(path, path.stat().st_mtime)
+    return ExperimentsResponse(
+        mode="measured",
+        inputs=ExperimentsInput(source_file=f"backend/app/data/{path.name}"),
+        results=ExperimentsResult(**data),
+        units=EXPERIMENT_UNITS,
+        assumptions=EXPERIMENT_ASSUMPTIONS,
     )

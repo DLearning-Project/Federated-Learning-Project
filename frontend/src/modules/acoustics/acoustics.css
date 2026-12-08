@@ -1,0 +1,558 @@
+/* Underwater acoustics module: learning levels, developer drawer, guided cards.
+   Uses only the shared design tokens (tokens.css); no new colors except the
+   validated chart series below. */
+
+.ac-module {
+  --ac-series-central: #257de0;
+  --ac-series-iid: #00b894;
+  --ac-series-day: #f47230;
+  --ac-station-a: #f2a600;
+  --ac-station-b: #ee7fac;
+  --ac-station-c: #008a17;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ---------- Level bar ---------- */
+
+.ac-levelbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ac-levelbar-where {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--leading-tight);
+}
+
+.ac-levelbar-where strong {
+  font-size: var(--text-small);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ac-levelbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.ac-level-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ac-objectives {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ac-level-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ---------- Card helpers ---------- */
+
+.ac-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ac-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: var(--space-2);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.9rem;
+  font-weight: 600;
+  vertical-align: 0.15em;
+}
+
+.ac-callout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-orange);
+  border-radius: var(--radius-sm);
+  background: var(--color-subtle);
+}
+
+.ac-callout-title {
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-orange-text);
+}
+
+.ac-takeaway {
+  border-left-color: var(--color-ink);
+}
+
+.ac-takeaway .ac-callout-title {
+  color: var(--color-ink);
+}
+
+.ac-provenance {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.ac-provenance b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.ac-btn-dev {
+  font-family: var(--font-mono);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  font-size: 0.95rem;
+}
+
+/* ---------- Clickable step lists (pipeline, CNN, scene) ---------- */
+
+.ac-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.ac-step {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ac-step:hover {
+  border-color: var(--color-border-strong);
+}
+
+.ac-step[aria-pressed='true'],
+.ac-step[aria-current='step'] {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 -3px 0 var(--color-orange);
+}
+
+.ac-step-label {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ac-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+}
+
+.ac-detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-subtle);
+}
+
+/* ---------- SVG scenes ---------- */
+
+.ac-scene {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--color-subtle);
+}
+
+.ac-scene .hit {
+  cursor: pointer;
+}
+
+.ac-scene .hit:focus-visible {
+  outline: none;
+}
+
+.ac-scene .hit:focus-visible .ring,
+.ac-scene .hit.active .ring {
+  stroke: var(--color-orange);
+  stroke-width: 3;
+}
+
+@keyframes ac-wave {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.ac-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ac-wave 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-wave {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Charts ---------- */
+
+.ac-chart {
+  position: relative;
+}
+
+.ac-chart > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ac-chart .grid line {
+  stroke: var(--color-border);
+}
+
+.ac-chart .axis text {
+  fill: var(--color-muted);
+  font-size: 12px;
+}
+
+.ac-chart .axis-title {
+  fill: var(--color-muted);
+  font-size: 12px;
+}
+
+.ac-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  min-width: 11rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: 0 4px 12px rgb(36 36 36 / 0.12);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.ac-tooltip table {
+  border-collapse: collapse;
+}
+
+.ac-tooltip td {
+  padding: 0 var(--space-2) 0 0;
+}
+
+.ac-tooltip td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-key {
+  display: inline-block;
+  width: 1.25rem;
+  height: 0;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  border-top: 3px solid currentColor;
+}
+
+.ac-key.dashed {
+  border-top-style: dashed;
+}
+
+.ac-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+}
+
+.ac-toggle-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.ac-toggle-list label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.ac-confusion {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-confusion th,
+.ac-confusion td {
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  font-size: var(--text-small);
+}
+
+.ac-confusion th {
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.ac-confusion td {
+  border-radius: 4px;
+  min-width: 5.5rem;
+}
+
+.ac-hbar {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) 4.5rem;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  font-size: var(--text-small);
+}
+
+.ac-hbar-track {
+  height: 0.9rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-subtle);
+}
+
+.ac-hbar-fill {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ---------- Textareas, forms ---------- */
+
+.ac-textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-control);
+  resize: vertical;
+}
+
+.ac-textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ac-wizard {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ac-wizard button {
+  min-height: 2.5rem;
+}
+
+.ac-history li {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Dialog and drawer ---------- */
+
+.ac-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(36 36 36 / 0.45);
+}
+
+.ac-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(42rem, 100%);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.ac-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.ac-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(44rem, 100vw);
+  padding: var(--space-5);
+  overflow-y: auto;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: -8px 0 24px rgb(36 36 36 / 0.12);
+}
+
+.ac-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.ac-code {
+  margin: 0;
+  max-height: 28rem;
+  overflow: auto;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: #1f1f1f;
+  color: #efefef;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.ac-code .kw {
+  color: #ffdb00;
+}
+
+.ac-code .cm {
+  color: #9c9c9c;
+}
+
+.ac-code .st {
+  color: #8fd1b5;
+}
+
+.ac-code-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+}
+
+.ac-pipeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ac-pipeline li {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-subtle);
+  font-size: var(--text-small);
+}
+
+.ac-pipeline li + li::before {
+  content: '↓';
+  display: block;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-1);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.ac-pipeline li + li {
+  margin-top: var(--space-3);
+}
+
+.ac-json {
+  max-height: 24rem;
+}
+
+@media (max-width: 800px) {
+  .ac-levelbar {
+    position: static;
+  }
+  .ac-hbar {
+    grid-template-columns: minmax(6rem, 8rem) minmax(0, 1fr) 4rem;
+  }
+}
