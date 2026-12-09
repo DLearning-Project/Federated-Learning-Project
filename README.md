@@ -148,9 +148,10 @@ Training runs outside the web app, never inside an API request. Its setup, resul
 
 - Web app: React, React Router, KaTeX, Vite and TypeScript (frontend); FastAPI, Uvicorn, Pydantic, pydantic-settings, NumPy and threadpoolctl (backend); pytest and HTTPX (tests).
 - Offline acoustics training: PyTorch, torchlibrosa, librosa, soundfile, soxr, SciPy, pandas, scikit-learn, Matplotlib, ONNX and ONNX Runtime (exact versions in [`training/acoustics/requirements.txt`](training/acoustics/requirements.txt)).
+- Hosting: Vercel.
 
 ## Team contributions
 
-- **Bryn Neal:** underwater acoustics module: spectrogram explorer and backend signal processing, the three learning levels, measured-results views and Developer View; offline training pipeline (dataset audit and leakage-safe splits, centralized and FedAvg training on 3 simulated stations, exported results); curated test clips and Vercel deployment setup. [TODO Bryn: report sections and video part.]
+- **Bryn Neal:** underwater acoustics module: spectrogram explorer and backend signal processing, the three learning levels, measured-results views and Developer View; offline training pipeline (dataset audit and leakage-safe splits, centralized and FedAvg training on 3 simulated stations, exported results); curated test clips. [TODO Bryn: report sections and video part.]
 - **Nhi Nguyen:** [TODO Nhi: language-models module and other contributions.]
 - **Sai Piratla:** [TODO Sai: hardware module, deployment and other contributions.]
