@@ -20,7 +20,7 @@ export interface LineSeries {
 
 const W = 640;
 const H = 300;
-const M = { top: 16, right: 132, bottom: 44, left: 56 };
+const M = { top: 16, right: 144, bottom: 44, left: 56 };
 
 function niceTicks(lo: number, hi: number, count = 5): number[] {
   const span = hi - lo || 1;
@@ -70,7 +70,8 @@ export function LineChart({
     .filter((s) => s.points.length)
     .map((s) => ({ s, y: sy(s.points[s.points.length - 1].y) }))
     .sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  const LABEL_GAP = 18; // font size 12 plus line spacing
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < LABEL_GAP) ends[i].y = ends[i - 1].y + LABEL_GAP;
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -145,7 +146,7 @@ export function LineChart({
         ))}
         {ends.map(({ s, y }) => (
           <text key={s.id} x={W - M.right + 8} y={y + 4} fontSize={12} fill="var(--color-ink)">
-            {s.label.length > 20 ? `${s.label.slice(0, 19)}…` : s.label}
+            {s.label.length > 22 ? `${s.label.slice(0, 21)}…` : s.label}
           </text>
         ))}
       </svg>

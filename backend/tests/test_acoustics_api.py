@@ -24,6 +24,14 @@ class _FakeSettings:
         self.acoustics_full_data_path = full if full is not None else path.parent / "no_full_dataset"
 
 
+@pytest.fixture(autouse=True)
+def _no_bundled_clips(tmp_path, monkeypatch):
+    """Keep the committed curated clips out of tests unless a test opts in."""
+    from app.modules.acoustics import clips as clips_mod
+
+    monkeypatch.setattr(clips_mod, "BUNDLED_DIR", tmp_path / "no_bundled_clips")
+
+
 @pytest.fixture
 def data_dir(tmp_path, monkeypatch) -> Path:
     root = tmp_path / "qiandaoear22"
@@ -174,3 +182,59 @@ def test_falls_back_to_sample_without_full_audio(tmp_path, monkeypatch):
     body = client.get(f"{API}/clips").json()
     assert body["clip_set"] == "sample"
     assert body["clips"][0]["category"] == "speedboat_target"
+
+
+def _bundle(tmp_path, monkeypatch) -> Path:
+    from app.modules.acoustics import clips as clips_mod
+
+    bundled = tmp_path / "bundled"
+    write_wav(bundled / "test-01.wav", sine(1000, 52734, 3.0), 4, 52734)
+    monkeypatch.setattr(clips_mod, "BUNDLED_DIR", bundled)
+    return bundled
+
+
+def test_bundled_clips_work_without_full_dataset(tmp_path, monkeypatch):
+    _curated(tmp_path, monkeypatch, with_audio=False)
+    _bundle(tmp_path, monkeypatch)
+    body = client.get(f"{API}/clips").json()
+    assert body["clip_set"] == "test"
+    assert [c["id"] for c in body["clips"]] == ["test-01"]
+    r = client.post(f"{API}/spectrogram", json={"source": "recording", "clip_id": "test-01"})
+    assert r.status_code == 200
+    assert r.json()["results"]["clip_seconds"] == 3.0
+
+
+def test_bundled_copy_is_read_from_the_start(tmp_path):
+    """A bundled copy is already the window, so the list's offset must not be applied again."""
+    from app.modules.acoustics import clips as clips_mod
+
+    path = tmp_path / "list.json"
+    path.write_text('{"clips": [{"id": "test-02", "file": "noise_target/x/DATA0001.WAV", "offset_s": 120.0,'
+                    ' "group": "g", "label": "l", "is_vessel": false, "recording_id": "r"}]}', encoding="utf-8")
+    bundled = tmp_path / "b"
+    write_wav(bundled / "test-02.wav", sine(1000, 52734, 3.0), 3, 52734)
+    found, _ = clips_mod.curated_set(tmp_path / "missing", path=path, bundled=bundled)
+    assert found[0].path == bundled / "test-02.wav" and found[0].offset_s == 0.0
+
+
+def test_bundled_ids_cannot_escape_the_folder(tmp_path):
+    from app.modules.acoustics import clips as clips_mod
+
+    path = tmp_path / "list.json"
+    path.write_text('{"clips": [{"id": "../secret", "file": "x.wav", "offset_s": 0,'
+                    ' "group": "g", "label": "l", "is_vessel": true, "recording_id": "r"}]}', encoding="utf-8")
+    write_wav(tmp_path / "secret.wav", sine(1000, 52734, 3.0), 4, 52734)
+    assert clips_mod.curated_set(tmp_path / "missing", path=path, bundled=tmp_path / "b") is None
+
+
+def test_committed_bundle_matches_the_curated_list():
+    """Every curated clip has a committed 3 s copy (regenerate with bundle_web_clips.py)."""
+    import json
+
+    from app.modules.acoustics import clips as clips_mod
+
+    root = Path(clips_mod.__file__).resolve().parents[2] / "data"
+    ids = [c["id"] for c in json.loads((root / "acoustics_clips.json").read_text(encoding="utf-8"))["clips"]]
+    manifest = json.loads((root / "acoustics_clips" / "manifest.json").read_text(encoding="utf-8"))
+    assert [e["id"] for e in manifest["clips"]] == ids
+    assert all((root / "acoustics_clips" / f"{i}.wav").is_file() for i in ids)

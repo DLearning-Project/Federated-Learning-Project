@@ -10,8 +10,9 @@ Groups (deterministic: seeded, one window per recording where possible):
   single vessels by type and distance, large vessels heard with others,
   far-and-weak only, crowded scenes, background noise, and the windows the
   centralized model got wrong (missed vessels, false alarms).
-The audio itself is not committed; the backend reads it from the full dataset
-folder (training/acoustics/data/qiandaoear22_full) when present.
+Run bundle_web_clips.py afterwards: it copies each window's exact 3 s of audio into
+backend/app/data/acoustics_clips/ (committed), which the backend prefers over the
+full dataset folder (training/acoustics/data/qiandaoear22_full).
 """
 from __future__ import annotations
 

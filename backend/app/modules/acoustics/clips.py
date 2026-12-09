@@ -1,7 +1,8 @@
-"""Catalog of locally downloaded QiandaoEar22 recordings.
+"""Catalog of QiandaoEar22 recordings: a committed curated set, or a local download.
 
-The audio is NOT part of the repository (see training/acoustics/README.md). The
-catalog scans a local folder with this layout and works without it:
+Only the 45 curated 3 s windows (below) are part of the repository. Any other
+audio is read from a local folder with this layout, and the catalog works
+without it:
 
     <data_dir>/speedboat_target/*.wav     3 s clips, a speedboat is among the vessels
     <data_dir>/speedboat_other/*.wav      3 s clips, ships but no speedboat
@@ -11,12 +12,14 @@ A clip is addressed by its path relative to the data folder. Requests never
 supply a filesystem path directly: `resolve_clip` rejects anything that is not
 a .wav file inside the data folder.
 
-Curated test set: when the full extracted dataset is present
-(training/acoustics/data/qiandaoear22_full), the catalog instead offers the
-windows listed in backend/app/data/acoustics_clips.json (made by
+Curated test set: the catalog prefers the windows listed in
+backend/app/data/acoustics_clips.json (made by
 training/acoustics/curate_web_clips.py): test-split windows only, each with the
-score every trained model gave it. Those clips are addressed by their list id
-(`test-01` ...), never by a path.
+score every trained model gave it. Their audio is the committed 3 s copies in
+backend/app/data/acoustics_clips/ (byte-identical samples, made by
+training/acoustics/bundle_web_clips.py), or else the full extracted dataset
+(training/acoustics/data/qiandaoear22_full). Those clips are addressed by their
+list id (`test-01` ...), never by a path.
 """
 
 from __future__ import annotations
@@ -149,6 +152,10 @@ def resolve_clip(root: Path, clip_id: str) -> Clip:
 
 
 CURATED_FILE = Path(__file__).resolve().parents[2] / "data" / "acoustics_clips.json"
+# 3 s copies of the curated windows, committed so the deployed app has real audio
+# (made by training/acoustics/bundle_web_clips.py; QiandaoEar22, CC BY 4.0, see README.md there).
+BUNDLED_DIR = Path(__file__).resolve().parents[2] / "data" / "acoustics_clips"
+_CURATED_ID = re.compile(r"test-\d{2,3}")
 
 
 @lru_cache(maxsize=4)
@@ -156,23 +163,42 @@ def _load_curated(path: Path, mtime: float) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def curated_set(full_root: Path, path: Path | None = None) -> tuple[list[Clip], list[dict]] | None:
-    """The curated test-split clips whose audio exists under `full_root`, plus the runs that scored them.
+def _curated_audio(c: dict, bundled: Path, full_root: Path) -> tuple[Path, float] | None:
+    """(file, offset) for one curated window: the bundled copy if present, else the full dataset."""
+    if _CURATED_ID.fullmatch(c["id"]):
+        copy = bundled / f"{c['id']}.wav"
+        if copy.is_file():
+            return copy, 0.0
+    if full_root.is_dir():
+        root = full_root.resolve()
+        file = (root / c["file"]).resolve()
+        if file.is_relative_to(root) and file.is_file() and _is_wav(file):
+            return file, float(c["offset_s"])
+    return None
 
-    None when the list or the full dataset folder is missing (the caller then falls back to scan_clips)."""
+
+def curated_set(
+    full_root: Path, path: Path | None = None, bundled: Path | None = None
+) -> tuple[list[Clip], list[dict]] | None:
+    """The curated test-split clips whose audio is available, plus the runs that scored them.
+
+    Audio comes from the bundled 3 s copies (backend/app/data/acoustics_clips/<id>.wav) when
+    present, otherwise from the full dataset under `full_root`. None when the list is missing or
+    no clip has audio (the caller then falls back to scan_clips)."""
     path = path or CURATED_FILE
-    if not path.is_file() or not full_root.is_dir():
+    bundled = bundled or BUNDLED_DIR
+    if not path.is_file():
         return None
     data = _load_curated(path, path.stat().st_mtime)
-    root = full_root.resolve()
     out = []
     for c in data["clips"]:
-        file = (root / c["file"]).resolve()
-        if not file.is_relative_to(root) or not file.is_file() or not _is_wav(file):
+        found = _curated_audio(c, bundled, full_root)
+        if found is None:
             continue
+        file, offset = found
         out.append(Clip(
             id=c["id"], path=file, category="test_vessel" if c["is_vessel"] else "test_noise",
-            label=c["label"], recording_id=c["recording_id"], offset_s=float(c["offset_s"]),
+            label=c["label"], recording_id=c["recording_id"], offset_s=offset,
             group=c["group"], note=c.get("note"), closest_distance=c.get("closest_distance"),
             scores=tuple((s["run"], float(s["score"])) for s in c.get("scores", [])),
         ))

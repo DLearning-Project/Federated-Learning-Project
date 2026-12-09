@@ -273,17 +273,17 @@ export function IntermediateLevel({ setLevel, experiments }: { setLevel: (l: Lea
         <Quiz
           question="In the calculator, why do the weights stay the same when you switch from balanced to skewed labels?"
           options={[
-            { id: 'a', label: 'FedAvg weights use only the number of samples, not which classes they contain', correct: true, feedback: 'Right. Weights depend on n_k alone.' },
             { id: 'b', label: 'The server re-balances the classes before averaging', feedback: 'Plain FedAvg never looks at the labels.' },
             { id: 'c', label: 'Skewed labels always give equal weights', feedback: 'The weights only looked unchanged because the counts were the same; change a count and they move.' },
+            { id: 'a', label: 'FedAvg weights use only the number of samples, not which classes they contain', correct: true, feedback: 'Right. Weights depend on n_k alone.' },
           ]}
           explanation="This is why non-IID data is a problem FedAvg alone doesn't solve: it can't see what each station's data contains."
         />
         <Quiz
           question="A station's sample count doubles while the others stay the same. What happens to the global model?"
           options={[
-            { id: 'a', label: 'It moves toward that station’s parameters', correct: true, feedback: 'Right: that station’s weight n_k/N grows and the others shrink.' },
             { id: 'b', label: 'Nothing; every station always counts equally', feedback: 'That is the plain mean. FedAvg weights by sample count.' },
+            { id: 'a', label: 'It moves toward that station’s parameters', correct: true, feedback: 'Right: that station’s weight n_k/N grows and the others shrink.' },
             { id: 'c', label: 'Only that station’s model is used', feedback: 'It gets more weight, but the others still count.' },
           ]}
         />

@@ -363,17 +363,17 @@ const QUIZ = [
   {
     q: 'What does a hydrophone record?',
     options: [
-      { id: 'a', label: 'Sound (pressure waves) under water', correct: true, feedback: 'Right: a hydrophone is an underwater microphone.' },
       { id: 'b', label: 'Pictures of passing ships', feedback: 'No camera is involved; underwater, sound travels much farther than light.' },
+      { id: 'a', label: 'Sound (pressure waves) under water', correct: true, feedback: 'Right: a hydrophone is an underwater microphone.' },
       { id: 'c', label: 'The GPS position of vessels', feedback: 'Position comes from other systems (such as AIS radio). A hydrophone only hears sound.' },
     ],
   },
   {
     q: 'What does a spectrogram show?',
     options: [
-      { id: 'a', label: 'Which frequencies are present, and how they change over time', correct: true, feedback: 'Right: time on the horizontal axis, frequency on the vertical, color for energy.' },
       { id: 'b', label: 'Only how loud the recording is', feedback: 'Loudness alone is one number per moment; a spectrogram splits it by frequency.' },
       { id: 'c', label: 'Where the vessel is', feedback: 'One hydrophone cannot locate a vessel; the spectrogram describes the sound itself.' },
+      { id: 'a', label: 'Which frequencies are present, and how they change over time', correct: true, feedback: 'Right: time on the horizontal axis, frequency on the vertical, color for energy.' },
     ],
   },
   {
@@ -387,26 +387,26 @@ const QUIZ = [
   {
     q: 'What do stations share in federated learning?',
     options: [
-      { id: 'a', label: 'Model parameters (updates)', correct: true, feedback: 'Right: only the numbers inside the model travel, never the recordings.' },
       { id: 'b', label: 'Their raw audio recordings', feedback: 'That would be centralized learning: federated learning keeps the recordings local.' },
       { id: 'c', label: 'Nothing at all', feedback: 'Then there would be no shared model. Parameters are sent every round.' },
+      { id: 'a', label: 'Model parameters (updates)', correct: true, feedback: 'Right: only the numbers inside the model travel, never the recordings.' },
     ],
     explanation: 'Note: parameters can still leak some information about the data, so real systems add protections such as secure aggregation.',
   },
   {
     q: 'Why might listening stations collect different kinds of data?',
     options: [
-      { id: 'a', label: 'They are in different places and record at different times, so they hear different vessels and noise', correct: true, feedback: 'Right. This is called non-IID data, and you will measure its effect at the Intermediate level.' },
       { id: 'b', label: 'Because the server tells them what to record', feedback: 'The server only coordinates training; each station records whatever passes by.' },
+      { id: 'a', label: 'They are in different places and record at different times, so they hear different vessels and noise', correct: true, feedback: 'Right. This is called non-IID data, and you will measure its effect at the Intermediate level.' },
       { id: 'c', label: 'They don’t: every station always hears the same thing', feedback: 'Real stations almost never see identical data. In our dataset, recordings from different days contain different vessels.' },
     ],
   },
   {
     q: 'What is the global model for?',
     options: [
-      { id: 'a', label: 'It combines what all stations learned and is sent back to each of them', correct: true, feedback: 'Right: each station then benefits from vessels it never heard itself.' },
       { id: 'b', label: 'It stores everyone’s recordings', feedback: 'The global model holds parameters, not recordings.' },
       { id: 'c', label: 'It replaces the stations', feedback: 'The stations keep listening and training; the global model is shared with them.' },
+      { id: 'a', label: 'It combines what all stations learned and is sent back to each of them', correct: true, feedback: 'Right: each station then benefits from vessels it never heard itself.' },
     ],
   },
 ];
