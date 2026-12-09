@@ -148,7 +148,6 @@ Training runs outside the web app, never inside an API request. Its setup, resul
 
 - Web app: React, React Router, KaTeX, Vite and TypeScript (frontend); FastAPI, Uvicorn, Pydantic, pydantic-settings, NumPy and threadpoolctl (backend); pytest and HTTPX (tests).
 - Offline acoustics training: PyTorch, torchlibrosa, librosa, soundfile, soxr, SciPy, pandas, scikit-learn, Matplotlib, ONNX and ONNX Runtime (exact versions in [`training/acoustics/requirements.txt`](training/acoustics/requirements.txt)).
-- Hosting: Vercel.
 
 ## Team contributions
 
