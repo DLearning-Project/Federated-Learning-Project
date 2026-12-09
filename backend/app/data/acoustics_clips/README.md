@@ -1,8 +1,9 @@
 # Curated QiandaoEar22 clips
 
 These 45 WAV files are 3-second excerpts of recordings from **QiandaoEar22**
-(Xiaoyang Du and Feimo Hong, 2024), an underwater acoustic dataset recorded at
-Qiandao Lake, China, published on IEEE DataPort under the
+(Feng Hong and Xiaoyang Du, "QiandaoEar22", IEEE DataPort, 2024,
+doi:10.2206/QDE22), an underwater acoustic dataset recorded at Qiandao Lake,
+China, published on IEEE DataPort under the
 [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 
 **Changes made:** each file is one 3-second window cut from the original
