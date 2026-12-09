@@ -38,7 +38,7 @@ npm run dev
 1. Start the backend and frontend as above and open http://localhost:5173.
 2. Open the **Underwater Acoustics** module and find **What the model hears**.
 3. Change the **Preset** (for example PANN default, then Engine tones). The backend recomputes the spectrogram, and the model input size and server time update.
-4. The dataset is not stored in this repository (it is about 21 GB). Without it, the **Audio** menu offers a clearly labeled synthetic signal instead of real recordings. To use real audio, download QiandaoEar22 from [IEEE DataPort](https://ieee-dataport.org/documents/qiandaoear22), place the WAV files under `training/acoustics/data/qiandaoear22`, or point `ACOUSTICS_DATA_DIR` in `backend/.env` at them. If the full dataset is extracted (see `training/acoustics/README.md`), the menu instead offers 45 curated windows from the test split, each with the trained models' scores; set `ACOUSTICS_FULL_DATA_DIR` if it lives elsewhere.
+4. The **Audio** menu offers 45 curated 3-second windows from the test split, each with the trained models' scores. Their audio is committed (`backend/app/data/acoustics_clips/`, 27 MB, excerpts of [QiandaoEar22](https://ieee-dataport.org/documents/qiandaoear22), CC BY 4.0; see the README there), so no download is needed. The full dataset (about 21 GB) is not stored in this repository; it is only needed for training (see `training/acoustics/README.md`). Without the committed clips, the menu falls back to any WAV files under `training/acoustics/data/qiandaoear22` (or `ACOUSTICS_DATA_DIR` in `backend/.env`), and then to a clearly labeled synthetic signal.
 5. Run the backend tests with `pytest` in `backend/` (after `pip install -r requirements-dev.txt`).
 
 ### Local URLs
