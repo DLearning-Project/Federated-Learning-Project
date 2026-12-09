@@ -49,6 +49,16 @@ npm run dev
 | API | http://localhost:8000/api/v1 |
 | API docs (Swagger) | http://localhost:8000/docs |
 
+## Deploy on Vercel
+
+The site is two Vercel projects (free Hobby plan) imported from this one GitHub repository. No database is needed: the backend reads only files committed under `backend/app/data/` (measured results and the 45 curated audio clips).
+
+1. **Backend project.** In Vercel, choose *Add New → Project*, import this repository and set **Root Directory** to `backend`. Vercel runs the FastAPI `app` in `app/main.py` as a Python function (Python 3.12, from `backend/.python-version`; dependencies from `requirements.txt`). Deploy, then copy its URL (for example `https://fle-api.vercel.app`) and check `https://<backend>/api/v1/health` returns `{"status":"ok",...}`.
+2. **Frontend project.** Import the same repository again, leaving **Root Directory** at the repository root. The root `vercel.json` installs and builds `frontend/` and serves `frontend/dist` (the build needs the repository root because the acoustics Developer View shows real backend and training source files). Under *Settings → Environment Variables* add `VITE_API_BASE_URL` = the backend URL from step 1 (no trailing slash), then deploy.
+3. **Connect them.** In the backend project add the environment variable `ALLOWED_ORIGINS` = the frontend URL (for example `https://federated-learning-explorer.vercel.app`; comma-separate several), then redeploy the backend. Open the frontend: the sidebar should say "Backend connected".
+
+`VITE_API_BASE_URL` is read when the frontend is built, so redeploy the frontend after changing it. Preview deployments get their own URLs; add them to `ALLOWED_ORIGINS` if you want them to reach the API. After a period without traffic the first API request takes a few seconds while the function starts.
+
 ## Project layout
 
 ```text
