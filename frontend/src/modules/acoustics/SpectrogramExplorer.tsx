@@ -6,7 +6,7 @@ import { StatGrid } from '../../components/Results';
 import { ApiErrorState, LoadingState, StatusMessage } from '../../components/StatusMessage';
 import { useApiAction, type ActionState } from '../../hooks/useApiAction';
 import { getSpectrogram, listClips } from './api';
-import { SpectrogramChart } from './Charts';
+import { BACKGROUND_SCALE_DB, SpectrogramChart, type SpectrogramView } from './Charts';
 import { FFT_SIZES, LIMITS, PANN_DEFAULT, PRESETS, SAMPLE_RATES, clampSettings, matchPreset, sameSettings } from './presets';
 import { Provenance } from './shared/Learning';
 import type { ClipCategory, ClipInfo, ClipList, SpectrogramInput, SpectrogramResponse, SpectrogramSettings } from './types';
@@ -201,6 +201,8 @@ export function SpectrogramPanel({
 
   const result = current?.results;
   const loading = spec.state.status === 'loading';
+  // One view everywhere: dB above the typical lake background. The synthetic signal has no background, so it shows plain loudness.
+  const shownView: SpectrogramView = result?.background_db ? 'background' : 'level';
   const hopMax = Math.min(LIMITS.hop.max, settings.n_fft);
   const fmaxMax = Math.min(LIMITS.fmax.max, settings.sample_rate_hz / 2);
   const vesselClip = clipList?.clips.find(isVessel);
@@ -256,7 +258,7 @@ export function SpectrogramPanel({
           )}
         </div>
       ) : (
-        <p className="small muted">The PANN default: exactly what the pretrained model receives. It shows the recording you choose in Your design below.</p>
+        <p className="small muted">The PANN default settings: the same input the pretrained model receives. It shows the recording you choose in Your design below.</p>
       )}
 
       {(variant === 'presets' || variant === 'full') && (
@@ -317,7 +319,13 @@ export function SpectrogramPanel({
             {result.source_label}
             {result.recording_id && <span className="muted" style={{ fontWeight: 400 }}> · recording {result.recording_id}</span>}
           </p>
-          <SpectrogramChart result={result} dimmed={loading} />
+          <SpectrogramChart result={result} dimmed={loading} view={shownView} />
+          {shownView === 'background' && (
+            <p className="small muted">
+              Color shows how far each frequency band rises above a quiet lake: its typical level in {result.background_clips} background recordings with no vessel. Dark means
+              no louder than background; yellow means {BACKGROUND_SCALE_DB} dB or more above it. The model receives the same picture without this comparison.
+            </p>
+          )}
           <Provenance source={current.mode === 'measured' ? 'QiandaoEar22' : 'Synthetic signal'} computation="Live" note={`server time ${formatNumber(result.timings.total_ms, 0)} ms`} />
           {result.empty_mel_filters > 0 && (
             <StatusMessage tone="warning" title={`${result.empty_mel_filters} Mel bands are empty`}>

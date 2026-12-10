@@ -238,3 +238,34 @@ def test_committed_bundle_matches_the_curated_list():
     manifest = json.loads((root / "acoustics_clips" / "manifest.json").read_text(encoding="utf-8"))
     assert [e["id"] for e in manifest["clips"]] == ids
     assert all((root / "acoustics_clips" / f"{i}.wav").is_file() for i in ids)
+
+
+def _with_noise(tmp_path, monkeypatch) -> Path:
+    root = tmp_path / "qiandaoear22_bg"
+    write_wav(root / "speedboat_target" / SHIP_NAME, sine(1000, 52734, 3.0), 4, 52734)
+    write_wav(root / "noise" / "DATA0001.WAV", sine(2000, 52734, 3.0, amp=0.01), 2, 52734)
+    write_wav(root / "noise" / "DATA0002.WAV", sine(3000, 52734, 3.0, amp=0.01), 2, 52734)
+    monkeypatch.setattr("app.modules.acoustics.router.get_settings", lambda: _FakeSettings(root))
+    return root
+
+
+def test_recording_comes_with_a_background_reference(tmp_path, monkeypatch):
+    _with_noise(tmp_path, monkeypatch)
+    res = client.post(f"{API}/spectrogram", json={"source": "recording", "clip_id": f"speedboat_target/{SHIP_NAME}"}).json()["results"]
+    assert len(res["background_db"]) == res["mel_bins"] == 64
+    assert res["background_clips"] == 2
+    # The vessel's 1 kHz tone stands well above the quiet background in its own band.
+    band = int(np.argmin(np.abs(np.array(res["mel_center_hz"]) - 1000)))
+    assert max(res["spectrogram_db"][band]) - res["background_db"][band] > 20
+
+
+def test_background_leaves_out_the_clip_shown(tmp_path, monkeypatch):
+    _with_noise(tmp_path, monkeypatch)
+    res = client.post(f"{API}/spectrogram", json={"source": "recording", "clip_id": "noise/DATA0001.WAV"}).json()["results"]
+    assert res["background_clips"] == 1
+
+
+def test_synthetic_has_no_background(tmp_path, monkeypatch):
+    _with_noise(tmp_path, monkeypatch)
+    res = client.post(f"{API}/spectrogram", json={}).json()["results"]
+    assert res["background_db"] is None and res["background_clips"] == 0

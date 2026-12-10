@@ -66,6 +66,9 @@ export interface SpectrogramResult {
   db_min_shown: number;
   mel_center_hz: number[];
   spectrogram_db: number[][]; // [mel bin, low to high frequency][frame]
+  /** Typical lake background per Mel band (display only); null for the synthetic signal. */
+  background_db?: number[] | null;
+  background_clips?: number;
   timings: StageTimings;
 }
 

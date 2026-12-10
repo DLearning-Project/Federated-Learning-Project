@@ -11,6 +11,53 @@ import { STATION_COLOR } from '../shared/experiments';
 import { LearningCard, Notice, Provenance, Takeaway, Term } from '../shared/Learning';
 import type { ExperimentsResult, LearningLevel } from '../types';
 
+/* ---------- B0: The basics ---------- */
+
+// 32,000 samples/s × 2 bytes (16-bit) × 86,400 s/day ≈ 5.5 GB per station per day.
+const BYTES_PER_DAY = 32000 * 2 * 86400;
+
+function Basics() {
+  return (
+    <div className="grid-3" style={{ alignItems: 'start' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+        <strong>1. Learning from examples</strong>
+        <p className="small">
+          A machine learning model is a calculation with many adjustable numbers, called <Term def="The numbers inside a model that training adjusts.">parameters</Term>. We show it
+          labeled examples: “this 3-second clip has a vessel in it”, “this one doesn’t”. After each guess, training nudges the parameters so the model is a little less wrong.
+          After thousands of examples it can label clips it has never heard.
+        </p>
+        <p className="small">
+          A model that answers a yes/no question like this is called a <Term def="A model that sorts inputs into categories, here: vessel or no vessel.">classifier</Term>.
+        </p>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+        <strong>2. What is a CNN?</strong>
+        <p className="small">
+          A <Term def="Convolutional neural network: a model that finds patterns in images with small sliding filters.">convolutional neural network (CNN)</Term> is a classifier
+          built for pictures. It slides small <em>filters</em> across the image, each looking for one local pattern such as a line or an edge, then combines those into larger
+          patterns layer by layer.
+        </p>
+        <p className="small">
+          The same filter works anywhere in the picture, so an engine tone at second 1 or second 2 is recognized the same way. Sound is not a picture, so we first turn it into
+          one: a <strong>spectrogram</strong> (B3). B4 shows filters at work.
+        </p>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+        <strong>3. Why underwater sound?</strong>
+        <p className="small">
+          Below the surface, cameras see a few meters and radar sees nothing, but sound carries for kilometers, day and night. Vessels can switch off their position
+          transponders, but they can’t silence their engines. Listening helps harbors track traffic, protected areas and fisheries spot boats that shouldn’t be there, and
+          scientists measure how noise affects marine life.
+        </p>
+        <p className="small">
+          The catch: listening stations are remote, on weak links, and one hydrophone produces about <strong>{(BYTES_PER_DAY / 1e9).toFixed(1)} GB of audio a day</strong>.
+          Each station also hears only its own patch of water. So this module asks: <em>can stations train one shared detector without sending their recordings anywhere?</em>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- B1: Why listen underwater? ---------- */
 
 const SCENE: Record<string, { title: string; text: string }> = {
@@ -361,6 +408,14 @@ function RoundAnimation() {
 
 const QUIZ = [
   {
+    q: 'Why do we turn the audio into a spectrogram before giving it to a CNN?',
+    options: [
+      { id: 'b', label: 'To make the file smaller so it uploads faster', feedback: 'The spectrogram is computed at the station for the model; size is not the reason, and audio is never uploaded.' },
+      { id: 'c', label: 'Because hydrophones can only record images', feedback: 'A hydrophone records sound (pressure waves). The picture is made from that sound afterwards.' },
+      { id: 'a', label: 'A CNN finds patterns in pictures, and a spectrogram turns sound into a picture', correct: true, feedback: 'Right: once sound is a time-frequency picture, the CNN’s filters can find engine tones and other patterns in it.' },
+    ],
+  },
+  {
     q: 'What does a hydrophone record?',
     options: [
       { id: 'b', label: 'Pictures of passing ships', feedback: 'No camera is involved; underwater, sound travels much farther than light.' },
@@ -418,6 +473,7 @@ export function BeginnerLevel({ setLevel, experiments }: { setLevel: (l: Learnin
       <LevelIntro
         level="beginner"
         objectives={[
+          'Describe what a classifier and a CNN are, and why vessel detection uses sound.',
           'Explain how underwater acoustic signals are recorded.',
           'Read a basic spectrogram.',
           'Describe how a CNN recognizes patterns in sound.',
@@ -429,6 +485,17 @@ export function BeginnerLevel({ setLevel, experiments }: { setLevel: (l: Learnin
           <Term def="Training one shared model across many devices without collecting their raw data.">Federated learning</Term> lets the stations train one shared model while their recordings stay local.
         </p>
       </LevelIntro>
+
+      <LearningCard
+        id="b0"
+        n="B0"
+        title="The basics: models, CNNs and why we listen"
+        objective="What the model is, how a CNN sees, and why this project exists. No background needed."
+        actions={<DevButton content={conceptDev('The basics', ['Classifier: PANN MobileNetV2 with a new one-output head (vessel / no vessel)', 'Trained with labeled 3 s windows from QiandaoEar22', 'Audio is converted to a 64-band log-Mel spectrogram inside the model', `Data rate: 32,000 samples/s × 16 bit ≈ ${(BYTES_PER_DAY / 1e9).toFixed(1)} GB per station per day`])} />}
+      >
+        <Basics />
+        <Takeaway>A CNN learns patterns in pictures from labeled examples. We turn underwater sound into a picture, and federated learning lets many stations train it without pooling their audio.</Takeaway>
+      </LearningCard>
 
       <LearningCard id="b1" n="B1" title="Why listen underwater?" objective="Understand the problem and why stations hear different things." actions={<DevButton content={conceptDev('Underwater listening stations', ['QiandaoEar22: hydrophone recordings from Qiandao Lake, China (Du & Hong, 2024)', 'Recorded at 52.7 kHz; resampled to 32 kHz for the model', 'In this project, 3 stations are simulated by splitting the training recordings', 'React + FastAPI web app; training offline in PyTorch'])} />}>
         <DomainScene />
@@ -450,13 +517,14 @@ export function BeginnerLevel({ setLevel, experiments }: { setLevel: (l: Learnin
       <LearningCard id="b3" n="B3" title="What does the model hear?" objective="See how audio is represented as a spectrogram." actions={<DevButton content={spectrogramDev('Spectrogram (PANN default)', PANN_DEFAULT, spec)} />}>
         <p className="small">
           A <Term def="A picture of sound: time left to right, frequency bottom to top, color for energy.">spectrogram</Term> is a picture of sound. Time runs left to
-          right, frequency (pitch) runs bottom to top, and color shows energy: dark purple is quiet, yellow is loud (see the scale under the picture). The CNN learns from this picture.
+          right, frequency (pitch) runs bottom to top, and color shows how much louder each frequency is than a quiet lake: dark purple is no louder than background, yellow is
+          much louder (see the scale under the picture). The CNN learns from this picture.
         </p>
         <SpectrogramPanel variant="basic" settingsKey="ac.spec.basicSettings" resultKey="ac.spec.basic" />
         <Notice>
-          Compare the two recordings. Vessel recordings often show <strong>steady horizontal bands</strong>: tones from engines and propellers that last the whole
-          clip. Background noise is more even. Not every vessel looks the same, though: far or quiet boats can be hard to see, which is why the model learns from
-          thousands of examples.
+          Compare the two recordings. A nearby vessel lights up across many frequencies, often most strongly at the low end where engines and propellers put their
+          energy, while background stays mostly dark. Steady horizontal lines alone don’t prove a vessel: the lake background has some too. And far or quiet boats barely
+          rise above background, which is why the model learns from thousands of examples instead of one simple rule.
         </Notice>
         <Quiz
           question="Quick check: what does the CNN look at?"
@@ -488,7 +556,7 @@ export function BeginnerLevel({ setLevel, experiments }: { setLevel: (l: Learnin
         <Takeaway>Federated learning lets stations improve one shared model together without collecting their raw recordings in one place.</Takeaway>
       </LearningCard>
 
-      <LearningCard id="b6" n="B6" title="Check your understanding" objective="Six questions with explanations. Try again as often as you like." actions={<DevButton content={conceptDev('Knowledge check', ['Each question maps to a Beginner objective (Remember / Understand)', 'Answers are checked in the browser; nothing is sent or stored'])} />}>
+      <LearningCard id="b6" n="B6" title="Check your understanding" objective="Seven questions with explanations. Try again as often as you like." actions={<DevButton content={conceptDev('Knowledge check', ['Each question maps to a Beginner objective (Remember / Understand)', 'Answers are checked in the browser; nothing is sent or stored'])} />}>
         {QUIZ.map((q) => (
           <Quiz key={q.q} question={q.q} options={q.options} explanation={q.explanation} />
         ))}
