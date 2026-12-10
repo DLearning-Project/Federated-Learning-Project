@@ -42,6 +42,13 @@ function colorRange(db: number[][], dbMax: number): [number, number] {
   return [low, Math.max(dbMax, low + 1)];
 }
 
+/**
+ * "Above background" view: dB above the typical lake background in each band, on one
+ * fixed scale for every clip, so quiet background stays dark and a vessel stands out.
+ */
+export const BACKGROUND_SCALE_DB = 30;
+export type SpectrogramView = 'level' | 'background';
+
 function hzLabel(hz: number) {
   return hz >= 1000 ? `${formatNumber(hz / 1000, 1)}k` : String(hz);
 }
@@ -60,10 +67,12 @@ function melAxisPosition(hz: number, centers: number[]): number | null {
  * Log-Mel spectrogram drawn on a canvas, one pixel per (frame, Mel band) cell and
  * scaled up without smoothing. Axes are positioned HTML so text stays crisp.
  */
-export function SpectrogramChart({ result, dimmed = false }: { result: SpectrogramResult; dimmed?: boolean }) {
+export function SpectrogramChart({ result, dimmed = false, view = 'level' }: { result: SpectrogramResult; dimmed?: boolean; view?: SpectrogramView }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { spectrogram_db: db, frames, mel_bins: bins, db_max, mel_center_hz, frame_seconds } = result;
-  const [quietDb, loudDb] = useMemo(() => colorRange(db, db_max), [db, db_max]);
+  const { spectrogram_db: raw, frames, mel_bins: bins, db_max, mel_center_hz, frame_seconds, background_db } = result;
+  const excess = view === 'background' && background_db?.length === bins;
+  const db = useMemo(() => (excess ? raw.map((row, m) => row.map((v) => v - background_db![m])) : raw), [raw, excess, background_db]);
+  const [quietDb, loudDb] = useMemo<[number, number]>(() => (excess ? [0, BACKGROUND_SCALE_DB] : colorRange(raw, db_max)), [raw, db_max, excess]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -114,7 +123,11 @@ export function SpectrogramChart({ result, dimmed = false }: { result: Spectrogr
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={`Log-Mel spectrogram: ${formatInt(frames)} time frames by ${bins} Mel bands, ${formatNumber(duration, 1)} seconds from ${lowHz} to ${highHz} hertz, colored from dark purple at ${formatNumber(quietDb, 0)} dB to yellow at ${formatNumber(loudDb, 0)} dB.`}
+          aria-label={
+            excess
+              ? `Log-Mel spectrogram compared with typical lake background: ${formatInt(frames)} time frames by ${bins} Mel bands, ${formatNumber(duration, 1)} seconds from ${lowHz} to ${highHz} hertz, dark purple at or below background, yellow ${BACKGROUND_SCALE_DB} dB or more above it.`
+              : `Log-Mel spectrogram: ${formatInt(frames)} time frames by ${bins} Mel bands, ${formatNumber(duration, 1)} seconds from ${lowHz} to ${highHz} hertz, colored from dark purple at ${formatNumber(quietDb, 0)} dB to yellow at ${formatNumber(loudDb, 0)} dB.`
+          }
           style={{ width: '100%', height: '100%', imageRendering: 'pixelated', border: '1px solid var(--color-border-strong)', borderRadius: 4, background: 'var(--color-surface)' }}
         />
         <span />
@@ -131,7 +144,7 @@ export function SpectrogramChart({ result, dimmed = false }: { result: Spectrogr
         </span>
       </div>
       <figcaption className="small" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-        <span className="muted">Quiet · {formatNumber(quietDb, 0)} dB or less</span>
+        <span className="muted">{excess ? 'At or below background' : `Quiet · ${formatNumber(quietDb, 0)} dB or less`}</span>
         <span
           aria-hidden
           style={{
@@ -143,7 +156,7 @@ export function SpectrogramChart({ result, dimmed = false }: { result: Spectrogr
             background: `linear-gradient(to right, ${VIRIDIS.map((c) => `rgb(${c.join(',')})`).join(', ')})`,
           }}
         />
-        <span className="muted">Loud · {formatNumber(loudDb, 0)} dB</span>
+        <span className="muted">{excess ? `${BACKGROUND_SCALE_DB}+ dB above background` : `Loud · ${formatNumber(loudDb, 0)} dB`}</span>
       </figcaption>
     </figure>
   );

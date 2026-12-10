@@ -92,6 +92,9 @@ class SpectrogramResult(BaseModel):
     db_min_shown: float
     mel_center_hz: list[float]
     spectrogram_db: list[list[float]]  # [mel bin, low to high frequency][frame]
+    # Typical background level per Mel band (display only); None for the synthetic signal or with no noise clips.
+    background_db: list[float] | None = None
+    background_clips: int = 0
     timings: StageTimings
 
 
