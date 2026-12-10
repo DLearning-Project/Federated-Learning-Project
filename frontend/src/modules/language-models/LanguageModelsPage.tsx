@@ -2,14 +2,16 @@ import './lab.css';
 import { LabProvider, useLab } from './lab/LabContext';
 import { LabToolbar } from './lab/LabToolbar';
 import { TermDrawer } from './lab/TermDrawer';
+import { Tutor } from './lab/Tutor';
 import { WelcomeModal } from './lab/WelcomeModal';
 import LoraBasicsPage from './pages/LoraBasicsPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
-import SimulatorPage from './pages/SimulatorPage';
+import { MatrixLab } from './pages/MatrixLab';
+import { DesignLab } from './pages/DesignLab';
 
 /**
- * FLoRIST Learning Lab: a four-page path through the language-models module.
- * 1 LoRA basics · 2 The aggregation problem · 3 FLoRIST step-by-step · 4 Simulator.
+ * FLoRIST Learning Lab: a three-page path through the language-models module.
+ * 1 Learn · 2 Compare · 3 Design. The Simulator (pages/SimulatorPage.tsx) is kept but not shown;
+ * a saved page 4 opens page 3 (see LabContext).
  */
 export default function LanguageModelsPage() {
   return (
@@ -22,35 +24,13 @@ export default function LanguageModelsPage() {
 function LabShell() {
   const { page, level } = useLab();
   return (
-    <div className={`lm-lab ${page === 4 ? 'lm-wide' : ''}`}>
+    <div className={`lm-lab ${page > 1 ? 'lm-wide' : ''}`}>
       <LabToolbar />
       {page === 1 && <LoraBasicsPage />}
-      {page === 2 && (
-        <PlaceholderPage
-          number={2}
-          title="The aggregation problem"
-          lead="Why averaging $B$ and $A$ separately (FedIT) does not give the average of the clients' updates $B_k A_k$, and what exact stacking costs instead."
-          planned={[
-            'The cross terms and the $w_k^2$ diagonal weighting, shown on small matrices you can edit.',
-            'Exact weighted stacking: correct, but the download rank grows to $\\sum_k r_k$.',
-            'Heterogeneous ranks: why FedIT cannot average adapters of different sizes.',
-          ]}
-        />
-      )}
-      {page === 3 && (
-        <PlaceholderPage
-          number={3}
-          title="FLoRIST step-by-step"
-          lead="Every intermediate matrix of FLoRIST (Algorithm 1): the stacks, their thin SVDs, $Q$, $P$, the SVD of $P$, and the energy threshold $\tau$."
-          planned={[
-            'Step through the 22 named intermediate states computed by the backend.',
-            'See the selected rank $p$ and the Eckart–Young error bound (Eq. 5).',
-            'Rank matching: how each client pads or truncates the global adapters.',
-          ]}
-        />
-      )}
-      {page === 4 && <SimulatorPage />}
+      {page === 2 && <MatrixLab design={false} />}
+      {page === 3 && <DesignLab />}
       <TermDrawer />
+      {level !== null && <Tutor />}
       {level === null && <WelcomeModal />}
     </div>
   );

@@ -19,7 +19,7 @@ export const MODULES: ModuleDef[] = [
     title: 'Language models',
     shortTitle: 'Language models',
     path: '/language-models',
-    summary: 'Fine-tune a frozen language model with small LoRA adapters, and see how much less data each client has to send.',
+    summary: 'See how LoRA reduces the size of model updates, compare how servers combine adapters, and choose a FLoRIST rank under a download budget.',
     topics: ['LoRA', 'FLoRIST', 'Communication cost'],
     owner: 'Teammate A',
     accent: 'var(--accent-language-models)',

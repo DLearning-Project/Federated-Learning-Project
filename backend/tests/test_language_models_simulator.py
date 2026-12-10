@@ -120,7 +120,7 @@ def test_round_endpoint_rejects_more_sampled_than_total():
 
 def test_glossary_and_paper_endpoints():
     terms = client.get(f"{API}/glossary").json()
-    assert len(terms) == 26
+    assert len(terms) == 27
     assert all(t["equation_plain"] and t["levels"]["beginner"] for t in terms)
     paper = client.get(f"{API}/paper").json()
     assert paper["provenance"] == "paper_reported"

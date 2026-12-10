@@ -1,0 +1,63 @@
+/* Landing page only (HomePage.tsx). Uses the shared tokens; the global grid, card and section rules stay unchanged. */
+
+/* Opening text and section intros: wider than the global 50rem limit so they use more of the
+   main column; they stay left-aligned with the cards below. */
+.home-page .page-header {
+  max-width: none; /* the headline may use the whole column */
+}
+.home-page .page-header h1 {
+  text-wrap: balance; /* no one-word last line */
+}
+.home-page .section-header {
+  max-width: 62rem; /* section intros stay at a readable line length */
+}
+/* Opening text and the video section's heading + description span the two-card row: left edge on
+   the outer border of "How one round works", right edge on the outer border of "Data stays, updates travel". */
+.home-page > .page-header .lead,
+.home-page > .section:has(.home-video) > .section-header {
+  max-width: none;
+}
+
+/* Video: centred in the main column, capped at 960px, shrinks to fit on phones. */
+.home-video {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto; /* centred in the main column, equal space on both sides */
+}
+.home-video-player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--color-ink);
+  border-radius: var(--radius-lg);
+}
+.home-video-speed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end; /* right edge = the player's right edge (same 960px column) */
+  gap: var(--space-2) var(--space-3);
+}
+.home-video-speed > span {
+  line-height: 1;
+}
+
+/* Module cards: equal heights, links at the bottom. On three columns, reserve two heading lines so
+   "Hardware-aware learning" can wrap and every description starts at the same height. */
+.home-modules {
+  align-items: stretch;
+}
+.home-modules .module-card h3 {
+  min-height: calc(2em * var(--leading-tight));
+}
+@media (max-width: 1100px) {
+  .home-modules .module-card h3 {
+    min-height: 0;
+  }
+}
+
+

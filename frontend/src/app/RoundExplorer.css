@@ -1,0 +1,279 @@
+/* "How one federated round works" (landing page). Shared tokens only. */
+.rx-title {
+  font-size: var(--text-card-heading);
+}
+
+/* Numbered steps: four in a row on desktop, a 2 x 2 grid on phones. */
+.rx-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.rx-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-bottom-width: 3px;
+  border-bottom-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.rx-step:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+.rx-step:focus-visible {
+  outline: 3px solid var(--color-yellow);
+  outline-offset: 2px;
+}
+.rx-step-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-border-strong);
+  font-weight: 600;
+}
+.rx-step[aria-current='step'] {
+  border-color: var(--color-ink);
+  border-bottom-color: var(--color-yellow);
+  color: var(--color-ink);
+  font-weight: 600;
+  background: var(--color-subtle);
+}
+.rx-step[aria-current='step'] .rx-step-num {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-ink);
+}
+
+/* Play / Replay on the left, the key on the right. */
+.rx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.rx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.rx-controls .btn {
+  min-height: 2.75rem;
+  min-width: 8.5rem; /* "Play round" and "Pause" take the same space */
+}
+.rx-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Diagram and caption: fixed aspect ratio, caption height reserved for the longest step. */
+.rx-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.rx-svg {
+  display: block;
+  width: 100%;
+  max-width: 46rem;
+  height: auto;
+  margin-inline: auto;
+}
+.rx-caption,
+.rx-client-status {
+  display: grid;
+  max-width: 46rem;
+  width: 100%;
+  margin-inline: auto;
+}
+.rx-caption > p {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-subtle);
+  border-left: 4px solid var(--color-yellow);
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+}
+.rx-caption-spacer {
+  visibility: hidden;
+}
+/* Phones: client status sits just below the diagram, one stable line. */
+.rx-client-status {
+  margin-block: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: center;
+}
+.rx-client-status > span {
+  grid-area: 1 / 1;
+}
+.rx-client-status > .rx-off {
+  visibility: hidden;
+}
+
+/* ---------- Motion. Every element rests in its final state; .rx-anim plays the step, .rx-paused freezes it. ---------- */
+.rx-tok {
+  transform: translate(var(--x3), var(--y3));
+}
+.rx-merge {
+  opacity: 0; /* updates end inside the server, merged into the shared model */
+}
+.rx-status-out {
+  opacity: 0;
+}
+.rx-anim .rx-path {
+  animation: rx-path 2.2s ease-in-out var(--d) both;
+}
+.rx-anim .rx-merge {
+  animation: rx-merge 2.6s ease-in-out var(--d) both;
+}
+.rx-anim .rx-appear {
+  animation: rx-appear 2.9s ease-out both;
+}
+.rx-anim .rx-status-out {
+  animation: rx-status-out 2.9s linear both;
+}
+.rx-anim .rx-status-in {
+  animation: rx-status-in 2.9s linear both;
+}
+.rx-anim .rx-train {
+  animation: rx-train 1.6s ease-in-out 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rx-anim .rx-under {
+  animation: rx-fade 0.6s ease-out 0.3s both;
+}
+.rx-anim .rx-under-late {
+  animation-delay: 2.5s;
+}
+.rx-paused .rx-a {
+  animation-play-state: paused;
+}
+
+@keyframes rx-path {
+  0% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  25% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  80% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  100% {
+    transform: translate(var(--x3), var(--y3));
+  }
+}
+@keyframes rx-merge {
+  0% {
+    transform: translate(var(--x0), var(--y0));
+    opacity: 1;
+  }
+  25% {
+    transform: translate(var(--x1), var(--y1));
+    opacity: 1;
+  }
+  55% {
+    transform: translate(var(--x2), var(--y2));
+    opacity: 1;
+  }
+  75% {
+    transform: translate(var(--x2), var(--y2));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x3), var(--y3));
+    opacity: 0;
+  }
+}
+@keyframes rx-appear {
+  0%,
+  78% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* Status swaps at one instant so the server line is never blank. */
+@keyframes rx-status-out {
+  0%,
+  79.9% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rx-status-in {
+  0%,
+  79.9% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes rx-train {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes rx-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Reduced motion: final states only (same step timing in JS). */
+@media (prefers-reduced-motion: reduce) {
+  .rx-anim .rx-a {
+    animation: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .rx-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .rx-controls {
+    width: 100%;
+  }
+  .rx-controls .btn {
+    flex: 1;
+    min-width: 0;
+  }
+}

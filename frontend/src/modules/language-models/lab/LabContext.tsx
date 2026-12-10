@@ -13,7 +13,10 @@ import type { GlossaryTerm, Level } from '../types';
  * the team may build later (README_FL step 7).
  */
 
-export type PageNumber = 1 | 2 | 3 | 4;
+export type PageNumber = 1 | 2 | 3;
+/** The Simulator (old page 4) is hidden; any saved or linked page past the last one opens page 3. */
+const LAST_PAGE: PageNumber = 3;
+const toPage = (p: unknown): PageNumber => (p === 1 || p === 2 || p === 3 ? p : typeof p === 'number' && p > LAST_PAGE ? LAST_PAGE : 1);
 export type DrawerTarget = { kind: 'glossary' } | { kind: 'term'; id: string } | null;
 type GlossaryState = { status: 'loading' } | { status: 'ready'; terms: GlossaryTerm[] } | { status: 'error'; error: ApiError };
 
@@ -35,7 +38,8 @@ const LabContext = createContext<LabValue | null>(null);
 
 export function LabProvider({ children }: { children: ReactNode }) {
   const [level, setLevel] = useModuleState<Level | null>('lm.level', null);
-  const [page, setPage] = useModuleState<PageNumber>('lm.page', 1);
+  const [storedPage, setPage] = useModuleState<number>('lm.page', 1);
+  const page = toPage(storedPage);
   const [drawer, setDrawer] = useModuleState<DrawerTarget>('lm.drawer', null);
   const [glossary, setGlossary] = useModuleState<GlossaryState>('lm.glossary', { status: 'loading' });
   const [attempt, setAttempt] = useModuleState('lm.glossaryAttempt', 0);
@@ -60,7 +64,7 @@ export function LabProvider({ children }: { children: ReactNode }) {
     setLevel,
     page,
     setPage: (p) => {
-      setPage(p);
+      setPage(toPage(p));
       window.scrollTo(0, 0);
     },
     drawer,

@@ -29,6 +29,9 @@ training/references/
 *.pt
 *.ckpt
 
+# Media generation output (renders, scenes, speed exports); the site serves frontend/public/media/
+/scripts/media/out/
+
 # Personal Claude Code settings
 .claude/settings.local.json
 

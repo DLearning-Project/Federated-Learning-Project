@@ -1,110 +1,49 @@
+import { useState, type ReactNode } from 'react';
+
 import { useModuleState } from '../../../app/AppStateContext';
-import { Card, ExtensionCard, PageHeader, Section } from '../../../components/Card';
+import { Card, PageHeader, Section } from '../../../components/Card';
 import { Details } from '../../../components/Details';
-import { StepThrough, type DiagramStep } from '../../../components/FederatedDiagram';
-import { formatBytes, formatInt, formatNumber } from '../../../components/format';
-import { NumberField, parseNumber } from '../../../components/NumberField';
+import { NumberField } from '../../../components/NumberField';
 import { Quiz } from '../../../components/Quiz';
-import { ModeBadge, StatGrid } from '../../../components/Results';
+import { ModeBadge } from '../../../components/Results';
 import { ApiErrorState, EmptyState, LoadingState, StatusMessage } from '../../../components/StatusMessage';
 import { useApiAction } from '../../../hooks/useApiAction';
 import { calculateLora } from '../api';
+import { BeginnerRound } from '../lab/BeginnerRound';
+import { ListboxSelect } from '../lab/ListboxSelect';
+import { CalcResults } from '../lab/CalcResults';
+import { CalculatorDevView, type FormulaLine } from '../lab/CalculatorDevView';
+import { DEFAULT_FORM, parseForm, sameInputs } from '../lab/calcForm';
+import { PlaybackProvider } from '../lab/playback';
+import { WhyAdapter } from '../lab/WhyAdapter';
 import { useLab } from '../lab/LabContext';
+import { LoraVideo } from '../lab/LoraVideo';
 import { byLevel } from '../lab/levels';
-import { M, MathAssumptions, MathBlock, Rich, rich } from '../lab/Math';
-import { MatrixShapes, SavingsBars } from '../MatrixVisual';
-import type { LoraCalcInput, LoraForm } from '../types';
+import { M, MathBlock, Rich } from '../lab/Math';
+import { MatrixShapes } from '../MatrixVisual';
+import type { LoraForm } from '../types';
 
-const DEFAULT_FORM: LoraForm = { d_in: '4096', d_out: '4096', rank: '8', clients: '10', rounds: '50', bytes_per_param: '2' };
+// Fallback for the matrix diagram while the form is invalid; derived from the defaults.
+/**
+ * calculateLora, but a response that arrives after its request was aborted (by Reset calculator
+ * or a newer run) is dropped, so it cannot repopulate cleared Results or run history.
+ */
+const calculateLoraFresh: typeof calculateLora = (input, signal) =>
+  calculateLora(input, signal).then((res) => {
+    if (signal?.aborted) throw new DOMException('Request superseded', 'AbortError');
+    return res;
+  });
 
-const LIMITS = {
-  d_in: { min: 1, max: 16384, label: 'Input dimension' },
-  d_out: { min: 1, max: 16384, label: 'Output dimension' },
-  rank: { min: 1, max: 16384, label: 'LoRA rank' },
-  clients: { min: 1, max: 1000, label: 'Clients' },
-  rounds: { min: 1, max: 1000, label: 'Rounds' },
-} as const;
-
-type NumericKey = keyof typeof LIMITS;
-
-const STEPS: DiagramStep[] = [
-  {
-    title: 'Send model',
-    active: ['download', 'aggregate'],
-    body: (
-      <p>
-        The server sends every client the same <strong>frozen base model</strong> plus small starting adapters. This one-time download of the base model
-        is not counted in the calculator below.
-      </p>
-    ),
-  },
-  {
-    title: 'Train locally',
-    active: ['train', 'data'],
-    body: (
-      <p>
-        Each client fine-tunes on its own private text. The base weights <M tex="W" /> never change; only the low-rank adapters <M tex="A" /> and{' '}
-        <M tex="B" /> are trained.
-      </p>
-    ),
-  },
-  {
-    title: 'Upload adapters',
-    active: ['upload'],
-    body: <p>Clients send only their adapter weights to the server. The text they trained on stays on the device.</p>,
-  },
-  {
-    title: 'Aggregate',
-    active: ['aggregate'],
-    body: (
-      <p>
-        The server combines the adapters into one global adapter. How it combines them matters: averaging <M tex="A" /> and <M tex="B" /> separately is not the
-        same as averaging each client's product <M tex="B_k A_k" />.
-      </p>
-    ),
-  },
-  {
-    title: 'Send back',
-    active: ['download'],
-    body: <p>The server sends the new global adapter back to the clients, and the next round begins.</p>,
-  },
-];
-
-function parseForm(form: LoraForm): { input: LoraCalcInput | null; errors: Partial<Record<keyof LoraForm, string>> } {
-  const errors: Partial<Record<keyof LoraForm, string>> = {};
-  const values: Partial<Record<NumericKey, number>> = {};
-  for (const key of Object.keys(LIMITS) as NumericKey[]) {
-    const [n, err] = parseNumber(form[key], { ...LIMITS[key], integer: true });
-    if (err) errors[key] = err;
-    else values[key] = n;
-  }
-  if (Object.keys(errors).length) return { input: null, errors };
-  return {
-    input: {
-      d_in: values.d_in!,
-      d_out: values.d_out!,
-      rank: values.rank!,
-      clients: values.clients!,
-      rounds: values.rounds!,
-      bytes_per_param: Number(form.bytes_per_param) as 1 | 2 | 4,
-    },
-    errors,
-  };
-}
-
-function sameInputs(a: LoraCalcInput, b: LoraCalcInput) {
-  return (Object.keys(a) as (keyof LoraCalcInput)[]).every((k) => a[k] === b[k]);
-}
+const DEFAULT_SHAPES = { d_in: Number(DEFAULT_FORM.d_in), d_out: Number(DEFAULT_FORM.d_out), rank: Number(DEFAULT_FORM.rank) };
 
 export default function LoraBasicsPage() {
   const [form, setForm] = useModuleState<LoraForm>('lm.form', DEFAULT_FORM);
   const [showErrors, setShowErrors] = useModuleState('lm.showErrors', false);
-  const { state, data, run, reset } = useApiAction('lm.calc', calculateLora);
-  const { level, setPage, term } = useLab();
+  const { state, data, run, reset } = useApiAction('lm.calc', calculateLoraFresh);
+  const { level, setPage } = useLab();
   const lvl = level ?? 'student';
   const beginner = lvl === 'beginner';
   const researcher = lvl === 'researcher';
-  const loraRef = term('lora')?.reference;
 
   const { input, errors } = parseForm(form);
   const visibleErrors = showErrors ? errors : {};
@@ -117,103 +56,238 @@ export default function LoraBasicsPage() {
     if (input) void run(input);
   };
 
-  const shapes = data?.inputs ?? input ?? { d_in: 4096, d_out: 4096, rank: 8 };
+  const shapes = data?.inputs ?? input ?? DEFAULT_SHAPES;
+  const [highlight, setHighlight] = useState<FormulaLine | null>(null);
+  // One reset for the whole experiment: Settings, Results, highlights, and (via resetSignal) the
+  // Developer View's draft, errors, run history and activity. It does not run a calculation.
+  const [resetSignal, setResetSignal] = useState(0);
+  const resetCalculator = () => {
+    reset(); // aborts any in-flight calculation and clears Results
+    setForm(DEFAULT_FORM);
+    setShowErrors(false);
+    setHighlight(null);
+    setResetSignal((n) => n + 1);
+  };
+  const [roundCodeSlot, setRoundCodeSlot] = useState<HTMLDivElement | null>(null);
 
   return (
-    <div className="page">
+    <div className="page lm-learn-page">
       <PageHeader
         eyebrow="Module 1 · Language models"
         accent="var(--accent-language-models)"
-        title="Federated fine-tuning with LoRA"
+        title={
+          <>
+            Federated fine-tuning with LoRA
+            <br />
+            (Low-Rank Adaptation)
+          </>
+        }
         lead={
-          <Rich
-            text={byLevel(lvl, {
-          beginner:
-            'A chatbot’s model can contain billions of parameters. Instead of updating all of them, each client trains a small set of additional parameters and sends only those updates to a shared server, keeping its training data local and reducing communication.',
-          student:
-            'Large language models can have billions of weights. LoRA keeps those weights frozen and trains two small matrices for each adapted layer, so each client sends much less data to the server',
-          researcher:
-            'LoRA freezes $W \\in \\mathbb{R}^{m \\times n}$ and learns $\\Delta W = BA$ with $B \\in \\mathbb{R}^{m \\times r}$, $A \\in \\mathbb{R}^{r \\times n}$, $r \\ll \\min(m, n)$. In federated fine-tuning, client $k$ exchanges only its LoRA factors $(B_k, A_k)$: $r_k(m + n)$ parameters per adapted matrix.',
-            })}
-          />
+          <>
+            A large language model can contain billions of parameters. Instead of updating the entire model's parameters, LoRA allows each client to keep the
+            original model weights frozen and train a small set of parameters called{' '}
+            <span style={{ color: 'var(--color-orange-text)' }}>low-rank adapters.</span> These adapters are sent to a central server for aggregation, keeping
+            training data local while reducing computational and communication costs.
+          </>
         }
       />
 
-      <div className="grid-2" style={{ alignItems: 'start' }}>
-        <Card title="The idea in three parts">
-          {beginner ? (
+      <PlaybackProvider>
+        <div className="grid-2 lm-animation-grid">
+          <Card title="Full Fine-tuning vs. LoRA fine tuning" subtitle="One example layer: 1,024 × 1,024 at rank 8.">
+            <WhyAdapter />
+          </Card>
+          <BeginnerRound
+            title="One round of Federated Learning with LoRA"
+            subtitle="See how two clients train LoRA adapters on their own data and how the server combines them into one shared adapter."
+            codeSlot={roundCodeSlot}
+          />
+        </div>
+      </PlaybackProvider>
+      {/* Round code (rendered by BeginnerRound): full width, below both animations. */}
+      <div ref={setRoundCodeSlot} className="lm-rc-slot" />
+
+      <Card title="Three key concepts" className="lm-three-parts">
+        {beginner ? (
+          <div className="prose">
+            <p>
+              <strong>Freeze the pretrained model.</strong> All clients start with the same pretrained language model and keep its original parameters
+              unchanged.
+            </p>
+            <p>
+              <strong>Train lightweight adapters.</strong> Each client uses its local data to train a small set of additional parameters through LoRA, like
+              adding notes to a textbook without rewriting its original content.
+            </p>
+            <p>
+              <strong>Aggregate and share knowledge.</strong> Clients send their trained adapters to a central server, which combines them into a global adapter
+              and distributes it back to the clients. This enables collaborative learning without sharing raw training data.
+            </p>
+          </div>
+        ) : (
+          <>
             <div className="prose">
               <p>
-                <strong>Keep the big model as it is.</strong> Everyone starts from the same chatbot, and nobody changes it.
+                <strong>Frozen base model.</strong> Every client starts from the same pretrained model. Its weights stay fixed.
               </p>
               <p>
-                <strong>Train a small add-on.</strong> Each client learns a small correction, like sticky notes in a textbook instead of rewriting the book.
+                <strong>Trainable adapters.</strong> For a weight matrix <M tex="W" />, LoRA learns two thin matrices <M tex="B" /> and <M tex="A" />. Their
+                product <M tex="BA" /> is a small correction added to <M tex="W" />.
               </p>
               <p>
-                <strong>Share only the add-ons.</strong> Clients send their add-ons to a server, which combines them and sends one back. Their private text
-                never leaves them.
+                <strong>Federated rounds.</strong> Clients train adapters on private text. The server aggregates them and sends the result back.
               </p>
             </div>
-          ) : (
-            <>
-              <div className="prose">
-                <p>
-                  <strong>Frozen base model.</strong> Every client starts from the same pretrained model. Its weights stay fixed.
-                </p>
-                <p>
-                  <strong>Trainable adapters.</strong> For a weight matrix <M tex="W" />, LoRA learns two thin matrices <M tex="B" /> and <M tex="A" />.
-                  Their product <M tex="BA" /> is a small correction added to <M tex="W" />.
-                </p>
-                <p>
-                  <strong>Federated rounds.</strong> Clients train adapters on private text. The server aggregates them and sends the result back.
-                </p>
-              </div>
-              <Details summary="Technical details" defaultOpen={researcher}>
-                <p>The adapted layer computes</p>
-                <MathBlock tex="\begin{gathered} h = W x + B A x \\ W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}} \\ B \in \mathbb{R}^{d_{\text{out}} \times r}, \quad A \in \mathbb{R}^{r \times d_{\text{in}}} \end{gathered}" />
-                <p>
-                  where <M tex="W" /> is frozen. <M tex="B" /> usually starts at zero, so training begins from the unchanged base model.
-                </p>
-                <p>
-                  <strong>Rank limit vs. actual rank.</strong> The hyperparameter <M tex="r" /> is an upper bound: <M tex="BA" /> can have rank at most{' '}
-                  <M tex="r" />. The learned product may have a lower actual rank if some directions turn out unnecessary.
-                </p>
-                <p>
-                  <strong>Why aggregation is subtle.</strong> If clients send <M tex="(A_k, B_k)" />, averaging the <M tex="A" />'s and <M tex="B" />'s
-                  separately gives a different update from averaging the products:
-                </p>
-                <MathBlock tex="\Bigl(\frac{1}{K}\sum_{k} B_k\Bigr)\Bigl(\frac{1}{K}\sum_{k} A_k\Bigr) \;\neq\; \frac{1}{K}\sum_{k} B_k A_k" />
-                <p>
-                  FLoRIST-style methods address this at the server and use singular value thresholding to pick a compact rank. A real implementation must
-                  follow the official paper and code.
-                </p>
-                {researcher && (
-                  <p className="small muted">
-                    LoRA scaling: the update is applied as <M tex="(\alpha / r)\, BA" />; the FLoRIST code uses <M tex="\alpha = 2r" />, so the scale is 2. {loraRef && <>Paper: {loraRef}.</>}
+            <Details summary="Technical details">
+              {researcher ? (
+                <>
+                  <p>
+                    <strong>Low-rank parameterization.</strong> LoRA constrains the weight update of a pretrained model to a low-rank subspace by factorizing
+                    the update into two trainable matrices:
                   </p>
-                )}
-              </Details>
-            </>
-          )}
-        </Card>
+                  <MathBlock tex="W'=W_0+\Delta W, \qquad \Delta W=\frac{\alpha}{r}BA" />
+                  <p>The forward computation becomes:</p>
+                  <MathBlock tex="h=W_0x+\frac{\alpha}{r}BAx" />
+                  <p>Rather than optimizing the entire weight matrix, LoRA learns a constrained update while preserving the pretrained parameters.</p>
 
-        <Card title="Walk through one round" subtitle="Click a step or use Next">
-          <StepThrough steps={STEPS} title="Federated LoRA fine-tuning" labels={{ data: 'Private text', serverDetail: 'Aggregates adapters' }} />
-        </Card>
-      </div>
+                  <p>
+                    <strong>Gradient computation.</strong> During backpropagation, gradients are computed for <M tex="A" /> and <M tex="B" />, while
+                    <M tex="W_0" /> remains frozen. Let <M tex="g=\frac{\partial\mathcal{L}}{\partial h}" /> denote the gradient of the loss with respect to the
+                    layer output. For a single input vector:
+                  </p>
+                  <MathBlock tex="\frac{\partial\mathcal{L}}{\partial B}=\frac{\alpha}{r}g(Ax)^T" />
+                  <MathBlock tex="\frac{\partial\mathcal{L}}{\partial A}=\frac{\alpha}{r}B^Tgx^T" />
+                  <p>
+                    Since <M tex="B" /> is initialized to zero, the initial gradient of <M tex="A" /> is also zero, while <M tex="B" /> can receive a nonzero
+                    gradient. Once <M tex="B" /> is updated, both matrices can receive nonzero gradients. Initializing both matrices to zero would prevent the
+                    adapter from learning through standard gradient descent.
+                  </p>
+
+                  <p>
+                    <strong>Rank constraint and expressive capacity.</strong> The rank of the learned weight update satisfies:
+                  </p>
+                  <MathBlock tex="\operatorname{rank}(\Delta W)\leq\min\big(\operatorname{rank}(B),\operatorname{rank}(A)\big)\leq r" />
+                  <p>
+                    The configured rank <M tex="r" /> determines the maximum expressive capacity in terms of matrix rank, but it does not guarantee that all
+                    available rank dimensions are utilized.
+                  </p>
+
+                  <p>
+                    <strong>Actual rank vs. effective rank.</strong> Using singular value decomposition (SVD), the learned weight update can be expressed as:
+                  </p>
+                  <MathBlock tex="\Delta W=U\Sigma V^T" />
+                  <p>where</p>
+                  <MathBlock tex="\Sigma=\operatorname{diag}(\sigma_1,\sigma_2,\ldots)" />
+                  <p>The singular values describe the strength of different directions in the learned update.</p>
+                  <ul>
+                    <li>
+                      <strong>Configured rank:</strong> The maximum rank specified by <M tex="r" />.
+                    </li>
+                    <li>
+                      <strong>Actual rank:</strong> The number of nonzero singular values.
+                    </li>
+                    <li>
+                      <strong>Effective rank:</strong> A measure of the number of significant directions, based on a chosen criterion.
+                    </li>
+                  </ul>
+                  <p>For example, a threshold-based effective rank can be defined as:</p>
+                  <MathBlock tex="r_{\text{eff}}=\sum_i\mathbf{1}(\sigma_i>\tau)" />
+                  <p>
+                    where <M tex="\tau" /> is a chosen threshold. Even when the actual rank equals <M tex="r" />, small singular values may indicate that some
+                    adaptation directions contribute relatively little.
+                  </p>
+
+                  <p>
+                    <strong>Scaling and optimization.</strong> The scaling factor <M tex="\alpha/r" /> controls the magnitude of the adapter's contribution to
+                    the layer output and influences gradient magnitudes. Changing <M tex="r" /> while keeping <M tex="\alpha" /> fixed changes both the adapter
+                    capacity and its scaling, making rank and scaling important hyperparameters to evaluate together.
+                  </p>
+
+                  <p>
+                    <strong>Adapter placement in Transformers.</strong> LoRA can be applied to different weight matrices within a Transformer, including the
+                    query, key, value, and output projections of the attention mechanism:
+                  </p>
+                  <MathBlock tex="W_Q,\quad W_K,\quad W_V,\quad W_O" />
+                  <p>
+                    It can also be applied to feedforward network projections. The choice of target layers affects adaptation capacity, trainable parameter
+                    count, memory consumption, and downstream performance.
+                  </p>
+
+                  <p>
+                    <strong>Weight merging during inference.</strong> After training, the learned adapter can be merged into the pretrained weight matrix:
+                  </p>
+                  <MathBlock tex="W_{\text{merged}}=W_0+\frac{\alpha}{r}BA" />
+                  <p>The adapted layer then computes:</p>
+                  <MathBlock tex="h=W_{\text{merged}}x" />
+                  <p>This eliminates the need for separate adapter matrix multiplications during inference when merging is supported.</p>
+
+                  <p>
+                    <strong>Implications for federated learning.</strong> Although LoRA reduces the number of parameters exchanged between clients and the
+                    server, its factorized representation introduces additional aggregation challenges. Preserving the learned weight updates, accommodating
+                    heterogeneous client ranks, and controlling global adapter rank are important considerations in federated LoRA methods.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <MathBlock tex="h = W_0 x + \frac{\alpha}{r} BAx" />
+                  <p>where</p>
+                  <MathBlock tex="W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}" />
+                  <MathBlock tex="B \in \mathbb{R}^{d_{\text{out}} \times r}, \quad A \in \mathbb{R}^{r \times d_{\text{in}}}" />
+                  <p>
+                    Here, <M tex="r" /> is the LoRA rank, and <M tex="\alpha" /> is a scaling hyperparameter that controls the contribution of the learned
+                    update.
+                  </p>
+                  <p>
+                    <strong>Initialization and training.</strong> The pretrained weight matrix <M tex="W_0" /> remains frozen throughout training. Matrix{' '}
+                    <M tex="A" /> is randomly initialized, while <M tex="B" /> is initialized to zero, ensuring that <M tex="\Delta W = 0" /> at the beginning
+                    of training. Only <M tex="A" /> and <M tex="B" /> are updated during backpropagation.
+                  </p>
+                  <p>
+                    <strong>Parameter efficiency.</strong> Instead of training all <M tex="d_{\text{out}} \times d_{\text{in}}" /> parameters, LoRA trains only
+                  </p>
+                  <MathBlock tex="r(d_{\text{in}} + d_{\text{out}})" />
+                  <p>parameters, reducing the number of trainable parameters and memory requirements.</p>
+                  <p>
+                    <strong>Rank constraint.</strong> The hyperparameter <M tex="r" /> determines the maximum possible rank of the learned weight update:
+                  </p>
+                  <MathBlock tex="\operatorname{rank}(BA) \leq r" />
+                  <p>
+                    A smaller rank improves parameter efficiency but may limit the expressive capacity of the adapter. A larger rank provides greater
+                    flexibility at the cost of additional trainable parameters.
+                  </p>
+                  <p>
+                    <strong>Connection to federated learning.</strong> Since the pretrained weights remain frozen, clients only need to exchange their LoRA
+                    adapters rather than the entire model. This significantly reduces communication costs while allowing clients to collaboratively fine-tune a
+                    shared language model using their local datasets. Different adapter aggregation strategies are explored in the following sections.
+                  </p>
+                </>
+              )}
+            </Details>
+          </>
+        )}
+      </Card>
+
+      <LoraVideo />
 
       <Section
-        title={beginner ? 'How much does each client send?' : 'Communication calculator'}
-        intro={byLevel(lvl, {
-          beginner: 'Pick how big the add-on is and how many clients take part, then press Calculate.',
-          student: 'Change the layer size, rank and federation settings, then calculate how much each client sends. The backend does the calculation.',
-          researcher: 'Per-matrix parameter and byte counts for one adapted W. Counts exclude the one-time base-model download and protocol overhead.',
+        title="Explore communication costs"
+        intro={byLevel<ReactNode>(lvl, {
+          beginner: (
+            <>
+              Adjust the adapter size and the number of participating clients, then click <strong>Calculate</strong> to see how much data is transmitted during federated fine-tuning.
+            </>
+          ),
+          student: (
+            <>
+              Adjust the layer dimensions, LoRA rank, and federation settings, then click <strong>Calculate</strong> to explore the communication cost per client.
+            </>
+          ),
+          researcher: 'Adjust the layer dimensions, LoRA rank, and federation settings to explore the number of trainable parameters and communication costs for a single adapted weight matrix.',
         })}
       >
-        <div className="workbench">
+        <div className="workbench lm-calculator-inputs">
           <Card title="Settings" as="div">
             <form
-              className="form"
+              className="form lm-calculator-form"
               noValidate
               onSubmit={(e) => {
                 e.preventDefault();
@@ -227,14 +301,26 @@ export default function LoraBasicsPage() {
                 </>
               )}
               <NumberField
-                label={beginner ? 'Add-on size' : <>LoRA rank limit <M tex="r" /></>}
+                label={beginner ? 'Adapter size' : <>LoRA rank limit <M tex="r" /></>}
                 value={form.rank}
                 onChange={update('rank')}
                 min={1}
                 max={1024}
                 error={visibleErrors.rank}
-                hint={beginner ? 'Bigger add-ons can learn more but cost more to send.' : 'Must be at most the smaller dimension.'}
+                hint={beginner ? 'Bigger adapters can learn more but cost more to send.' : 'must not exceed the smaller of the input and output dimensions.'}
               />
+              {!beginner && (
+                <ListboxSelect
+                  label="Bytes per parameter"
+                  value={form.bytes_per_param}
+                  onChange={update('bytes_per_param')}
+                  options={[
+                    { value: '4', label: '4 bytes · fp32' },
+                    { value: '2', label: '2 bytes · fp16 / bf16' },
+                    { value: '1', label: '1 byte · int8' },
+                  ]}
+                />
+              )}
               <NumberField
                 label={beginner ? 'Clients' : 'Participating clients'}
                 value={form.clients}
@@ -244,18 +330,6 @@ export default function LoraBasicsPage() {
                 error={visibleErrors.clients}
               />
               <NumberField label="Communication rounds" value={form.rounds} onChange={update('rounds')} min={1} max={1000} error={visibleErrors.rounds} />
-              {!beginner && (
-                <div className="field">
-                  <label className="field-label" htmlFor="lm-bytes">
-                    Bytes per parameter
-                  </label>
-                  <select id="lm-bytes" className="select" value={form.bytes_per_param} onChange={(e) => update('bytes_per_param')(e.target.value)}>
-                    <option value="4">4 bytes · fp32</option>
-                    <option value="2">2 bytes · fp16 / bf16</option>
-                    <option value="1">1 byte · int8</option>
-                  </select>
-                </div>
-              )}
               <div className="btn-row">
                 <button type="submit" className="btn btn-primary" disabled={state.status === 'loading'}>
                   {state.status === 'loading' ? 'Calculating…' : 'Calculate'}
@@ -263,100 +337,72 @@ export default function LoraBasicsPage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => {
-                    setForm(DEFAULT_FORM);
-                    setShowErrors(false);
-                    reset();
-                  }}
+                  onClick={resetCalculator}
                 >
-                  Reset
+                  Reset calculator
                 </button>
               </div>
             </form>
           </Card>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', minWidth: 0 }}>
-            <Card title={beginner ? 'The model and the add-on' : 'Matrix shapes'} subtitle="What is frozen and what is trained" as="div">
-              <MatrixShapes dIn={shapes.d_in} dOut={shapes.d_out} rank={Math.min(shapes.rank, shapes.d_in, shapes.d_out)} />
-              <ul className="legend">
-                <li>
-                  <span className="swatch" style={{ background: 'var(--color-border)', border: '1px solid var(--color-chart-gray)' }} /> Frozen, never sent
-                </li>
-                <li>
-                  <span className="swatch" style={{ background: 'var(--color-yellow)', border: '1px solid var(--color-ink)' }} /> Trained and exchanged
-                </li>
-              </ul>
+          <div className="lm-calc-side">
+            <Card title={beginner ? 'The model and the adapter' : 'Matrix shapes'} subtitle={beginner ? 'The base model stays fixed. Only the adapter is trained.' : 'W stays frozen while A and B are trained.'} as="div">
+              <div className="lm-calculator-preview">
+                <MatrixShapes dIn={shapes.d_in} dOut={shapes.d_out} rank={Math.min(shapes.rank, shapes.d_in, shapes.d_out)} />
+                <ul className="legend">
+                  <li>
+                    <span className="swatch" style={{ background: 'var(--color-border)', border: '1px solid var(--color-chart-gray)' }} /> Frozen · not uploaded each round
+                  </li>
+                  <li>
+                    <span className="swatch" style={{ background: 'var(--color-yellow)', border: '1px solid var(--color-ink)' }} /> A and B · trained and exchanged
+                  </li>
+                </ul>
+              </div>
             </Card>
-
-            <Card title="Results" actions={data && <ModeBadge mode={data.mode} />} as="div">
-              {state.status === 'loading' && <LoadingState />}
-              {state.status === 'error' && <ApiErrorState error={state.error} onRetry={submit} />}
-              {state.status === 'idle' && !data && <EmptyState>Press Calculate to see parameter counts and data volumes.</EmptyState>}
-              {stale && state.status !== 'loading' && (
-                <StatusMessage tone="warning">Settings changed since the last calculation. Press Calculate to update.</StatusMessage>
-              )}
-              {data && (
-                <>
-                  <SavingsBars results={data.results} />
-                  <StatGrid
-                    stats={
-                      beginner
-                        ? [
-                            {
-                              label: 'Sent by each client, per round',
-                              value: formatBytes(data.results.per_client_update_bytes),
-                              note: `instead of ${formatBytes(data.results.full_update_bytes)} for the whole layer`,
-                            },
-                            { label: 'How much smaller', value: `${formatNumber(data.results.savings_ratio, 1)}×` },
-                            { label: 'Total sent and received', value: formatBytes(data.results.total_bytes), note: 'all clients, all rounds' },
-                          ]
-                        : researcher
-                          ? [
-                              {
-                                label: rich('$r(d_{\\text{in}} + d_{\\text{out}})$'),
-                                value: formatInt(data.results.adapter_params),
-                                note: rich(
-                                  String.raw`$A$: $r\,d_{\text{in}} = ${formatInt(data.results.a_params)}$ · $B$: $d_{\text{out}}\,r = ${formatInt(data.results.b_params)}$`,
-                                ),
-                              },
-                              { label: rich('$d_{\\text{in}} d_{\\text{out}} \\,/\\, r(d_{\\text{in}} + d_{\\text{out}})$'), value: `${formatNumber(data.results.savings_ratio, 1)}×` },
-                              {
-                                label: 'Bytes / client / round',
-                                value: formatBytes(data.results.per_client_update_bytes),
-                                note: rich(`full $\\Delta W$: ${formatBytes(data.results.full_update_bytes)}`),
-                              },
-                              { label: rich('Upload: $K T\\, r(d_{\\text{in}} + d_{\\text{out}})\\, b$'), value: formatBytes(data.results.total_upload_bytes) },
-                              {
-                                label: rich('Download: $K T\\, r(d_{\\text{in}} + d_{\\text{out}})\\, b$'),
-                                value: formatBytes(data.results.total_download_bytes),
-                                note: rich('FedIT-style; FLoRIST sends rank $p$ instead'),
-                              },
-                              { label: 'Upload + download', value: formatBytes(data.results.total_bytes) },
-                            ]
-                          : [
-                              {
-                                label: 'Adapter parameters',
-                                value: formatInt(data.results.adapter_params),
-                                note: rich(`$A$: ${formatInt(data.results.a_params)} · $B$: ${formatInt(data.results.b_params)}`),
-                              },
-                              { label: rich('Fewer parameters than $W$'), value: `${formatNumber(data.results.savings_ratio, 1)}×` },
-                              {
-                                label: 'Update per client, per round',
-                                value: formatBytes(data.results.per_client_update_bytes),
-                                note: rich(`vs. ${formatBytes(data.results.full_update_bytes)} for full $W$`),
-                              },
-                              { label: 'Total upload (all clients, all rounds)', value: formatBytes(data.results.total_upload_bytes) },
-                              { label: 'Total download', value: formatBytes(data.results.total_download_bytes) },
-                              { label: 'Upload + download', value: formatBytes(data.results.total_bytes) },
-                            ]
-                    }
-                  />
-                  <p className="small muted">Bytes use decimal units: 1 MB = 1,000,000 bytes.</p>
-                  <MathAssumptions assumptions={data.assumptions} />
-                </>
-              )}
-            </Card>
+            <CalculatorDevView
+              form={form}
+              level={lvl}
+              data={data ?? null}
+              current={Boolean(data && input && !stale)}
+              loading={state.status === 'loading'}
+              highlight={highlight}
+              onHighlight={setHighlight}
+              onApply={(next, nextInput) => {
+                setForm(next);
+                setShowErrors(false);
+                void run(nextInput);
+              }}
+              onOpenDesign={() => setPage(3)}
+              resetSignal={resetSignal}
+            />
           </div>
+        </div>
+
+        <div
+          className="lm-calc-results"
+          data-hl-target={highlight === 'trainable' && beginner ? 'trainable-bar' : (highlight ?? undefined)}
+        >
+          <Card
+            title="Results"
+            actions={
+              data && (
+                <span className="lm-results-actions">
+                  {/* Results live in memory only (useApiAction); a page refresh clears them. */}
+                  <span className="small muted">Results clear when you refresh</span>
+                  <ModeBadge mode={data.mode} />
+                </span>
+              )
+            }
+            as="div"
+          >
+            {state.status === 'loading' && <LoadingState />}
+            {state.status === 'error' && <ApiErrorState error={state.error} onRetry={submit} />}
+            {state.status === 'idle' && !data && <EmptyState>Press Calculate to see parameter counts and data volumes.</EmptyState>}
+            {stale && state.status !== 'loading' && (
+              <StatusMessage tone="warning">Settings changed since the last calculation. Press Calculate to update.</StatusMessage>
+            )}
+            {data && <CalcResults data={data} level={lvl} />}
+          </Card>
         </div>
       </Section>
 
@@ -378,23 +424,6 @@ export default function LoraBasicsPage() {
         }
       />
 
-      <div className="lm-row">
-        <button type="button" className="btn btn-primary" onClick={() => setPage(4)}>
-          {beginner ? 'See how the server combines add-ons →' : 'Open the FLoRIST Simulator →'}
-        </button>
-      </div>
-
-      {!beginner && (
-        <ExtensionCard title="Future: singular value thresholding & measured performance">
-          <p>
-            Owner: Language-models teammate. Planned additions behind <code>backend/app/modules/language_models/service.py</code>:
-          </p>
-          <ul>
-            <li>FLoRIST-style server aggregation with singular value thresholding, following the official paper and code.</li>
-            <li>Measured model quality (e.g. validation loss) from real fine-tuning runs, run in a separate worker.</li>
-          </ul>
-        </ExtensionCard>
-      )}
     </div>
   );
 }
