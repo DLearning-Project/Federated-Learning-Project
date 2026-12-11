@@ -330,10 +330,11 @@ export default function SimulatorPage() {
               </ul>
             </StatusMessage>
           )}
-          {current && (
+          {/* Stays mounted while new settings recalculate, so an opened panel is not reset. */}
+          {(current ?? data) && (
             <MathAssumptions
               title={lvl === 'beginner' ? 'What this page simplifies' : 'Assumptions behind these numbers'}
-              assumptions={lvl === 'beginner' ? BEGINNER_ASSUMPTIONS : [...current.assumptions, ...current.results.payload_assumptions]}
+              assumptions={lvl === 'beginner' ? BEGINNER_ASSUMPTIONS : [...(current ?? data)!.assumptions, ...(current ?? data)!.results.payload_assumptions]}
             />
           )}
         </div>
@@ -385,9 +386,10 @@ function Refs({ tab }: { tab: Tab }) {
 
 /* ---------- Controls ---------- */
 
-function Group({ title, children, defaultOpen = true }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
+// Starts collapsed and is left uncontrolled, so re-renders never reset what the user opened.
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="lm-group" open={defaultOpen}>
+    <details className="lm-group">
       <summary>{title}</summary>
       <div className="lm-group-body">{children}</div>
     </details>
@@ -577,8 +579,8 @@ function Controls({ settings: s, update, level }: { settings: Settings; update: 
           <label className="lm-check">
             <input type="checkbox" checked disabled />
             <Term termId="weighted_stacking">{beginner ? 'Send everything' : 'Exact stacking'}</Term>
-            {!beginner && <span className="small muted">(reference)</span>}
           </label>
+          <span className="small muted">Always on as the comparison baseline</span>
         </div>
         <Slider
           id="lm-tau"
@@ -607,7 +609,7 @@ function Controls({ settings: s, update, level }: { settings: Settings; update: 
       </Group>
 
       {!beginner && (
-        <Group title="Run settings" defaultOpen={researcher}>
+        <Group title="Run settings">
           <div className="lm-field">
             <label htmlFor="lm-seed">Random seed</label>
             <input

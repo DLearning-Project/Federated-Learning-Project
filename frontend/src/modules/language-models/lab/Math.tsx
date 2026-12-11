@@ -174,7 +174,7 @@ export function rich(node: ReactNode): ReactNode {
 /** The team's assumptions panel, with math in the items rendered by KaTeX. */
 export function MathAssumptions({ assumptions, title = 'Assumptions' }: { assumptions: string[]; title?: string }) {
   return (
-    <Details summary={title} defaultOpen>
+    <Details summary={title}>
       <ul className="assumptions">
         {assumptions.map((a) => (
           <li key={a}>

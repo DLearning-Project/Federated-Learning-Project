@@ -4,32 +4,71 @@ import { ApiErrorState, LoadingState } from '../../../components/StatusMessage';
 import { useLab } from './LabContext';
 import { MathBlock, Rich, toPlain } from './Math';
 
-/** Side drawer with a term's paper explanation, or the full glossary. */
+export const GLOSSARY_DRAWER_ID = 'lm-glossary-drawer';
+
+/**
+ * Side drawer with a term's paper explanation, or the full glossary. It opens below the sticky
+ * module toolbar so the toolbar's Glossary button can close it again.
+ */
 export function TermDrawer() {
-  const { drawer, closeDrawer, openTerm, openGlossary, glossary, term, level } = useLab();
+  const { drawer, closeDrawer, openTerm, openGlossary, glossary, term } = useLab();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const open = Boolean(drawer);
+
+  // X and Escape close the drawer; focus returns to the Glossary button if it was inside the drawer.
+  const close = () => {
+    const wasInside = drawerRef.current?.contains(document.activeElement);
+    closeDrawer();
+    if (wasInside) document.querySelector<HTMLElement>('[data-glossary-toggle]')?.focus();
+  };
+  const closeLatest = useRef(close);
+  closeLatest.current = close;
 
   useEffect(() => {
     if (!drawer) return;
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeDrawer();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeLatest.current();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [drawer, closeDrawer]);
+  }, [drawer]);
+
+  // Start the drawer just below the toolbar's current bottom edge (it is sticky, so this changes
+  // while the page scrolls until the toolbar pins).
+  useEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const tb = document.querySelector('.lm-toolbar');
+      const top = tb ? Math.max(0, Math.round(tb.getBoundingClientRect().bottom)) : 0;
+      drawerRef.current?.style.setProperty('--lm-drawer-top', `${top}px`);
+    };
+    place();
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place);
+      window.removeEventListener('resize', place);
+    };
+  }, [open]);
 
   if (!drawer) return null;
   const t = drawer.kind === 'term' ? term(drawer.id) : undefined;
   const title = drawer.kind === 'glossary' ? 'Glossary' : t?.label ?? 'Term';
-  const showLong = level !== 'beginner';
-  const showAnalogy = level === 'beginner' || level === null;
 
   return (
-    <div role="dialog" aria-modal="false" aria-label={toPlain(title)} className="lm-drawer">
+    <div
+      ref={drawerRef}
+      id={drawer.kind === 'glossary' ? GLOSSARY_DRAWER_ID : undefined}
+      role="dialog"
+      aria-modal="false"
+      aria-label={toPlain(title)}
+      className="lm-drawer"
+    >
       <div className="lm-drawer-head">
         <h2>
           <Rich text={title} />
         </h2>
-        <button ref={closeRef} type="button" className="btn btn-secondary lm-icon-btn" aria-label="Close" onClick={closeDrawer}>
+        <button ref={closeRef} type="button" className="btn btn-secondary lm-icon-btn" aria-label="Close" onClick={close}>
           <CloseIcon />
         </button>
       </div>
@@ -39,7 +78,7 @@ export function TermDrawer() {
 
       {glossary.status === 'ready' && drawer.kind === 'glossary' && (
         <>
-          <p className="muted small">Every LoRA and FLoRIST term in this module, with definitions from the FLoRIST paper.</p>
+          <p className="muted small">Key terms for LoRA and federated adapter aggregation.</p>
           <ul className="lm-glossary">
             {glossary.terms.map((g) => (
               <li key={g.id}>
@@ -64,10 +103,11 @@ export function TermDrawer() {
           <div>
             <div className="lm-kicker">In short</div>
             <p>
-              <Rich text={level ? t.levels[level] : t.short} />
+              <Rich text={t.short} />
             </p>
           </div>
-          {showLong && (
+          {/* One definition per term at every level; the supplemental text is shown at every level too. */}
+          {t.long && t.long !== t.short && (
             <div>
               <div className="lm-kicker">From the paper</div>
               <p>
@@ -76,7 +116,7 @@ export function TermDrawer() {
             </div>
           )}
           <MathBlock tex={t.equation} label={`Equation: ${t.equation_plain}`} />
-          {showAnalogy && t.analogy && (
+          {t.analogy && (
             <div className="lm-analogy">
               <div className="lm-kicker">Analogy</div>
               <p>

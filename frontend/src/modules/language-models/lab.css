@@ -9,8 +9,14 @@
   gap: var(--space-5);
 }
 
-.lm-lab.lm-wide .page {
+.lm-lab.lm-wide .page,
+.lm-lab .lm-learn-page {
   max-width: 92rem;
+}
+
+.lm-lab .lm-learn-page {
+  width: 100%;
+  min-width: 0;
 }
 
 /* ---------- Toolbar: page path, level, glossary ---------- */
@@ -28,6 +34,13 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  /* Sticky on every Language Models page; the window is the scroll container. Pins below the
+     sticky mobile top bar (offset set by LabToolbar). Above page content (z 15), below the
+     open mobile menu (20), glossary drawer (40), welcome dialog (50) and tooltips (60). */
+  position: sticky;
+  top: var(--lm-sticky-top, 0px);
+  z-index: 15;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.06);
 }
 
 .lm-path {
@@ -88,21 +101,15 @@
   color: var(--color-ink);
 }
 
-.lm-path-step.done .lm-path-num {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
-  color: var(--color-surface);
-}
-
-.lm-path-where {
-  padding-left: var(--space-3);
-}
-
 .lm-toolbar-right {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
+  /* Level selector + Glossary stay on the right; when they no longer fit beside the tabs,
+     they wrap to their own row and stay right-aligned. */
+  margin-left: auto;
 }
 
 /* ---------- Terms, tooltips, drawer ---------- */
@@ -171,7 +178,7 @@
 
 .lm-drawer {
   position: fixed;
-  top: 0;
+  top: var(--lm-drawer-top, 0px);
   right: 0;
   bottom: 0;
   z-index: 40;
@@ -958,4 +965,850 @@
 
 .lm-nowrap {
   white-space: nowrap;
+}
+
+.lm-matrix-lab h2, .lm-matrix-lab h3 { margin-top: 0; }
+.lm-workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.lm-work-card { min-width: 0; padding: clamp(0.75rem, 2vw, 1.4rem); }
+.lm-work-clients, .lm-work-factors, .lm-work-metrics { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.lm-work-factors { align-items: center; }
+.lm-work-client { flex: 1 1 12rem; padding: 0.8rem; border: 1px solid var(--color-border-strong); border-radius: 0.6rem; }
+.lm-work-matrix table { border-spacing: 0.2rem; }
+.lm-work-matrix td { min-width: 2.55rem; text-align: center; background: var(--color-chart-light); border-radius: 0.2rem; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.lm-work-matrix td[data-highlight="true"] { box-shadow: inset 0 0 0 2px var(--color-orange-text); }
+.lm-work-matrix button { width: 100%; min-height: 2.75rem; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.lm-work-control { display: grid; gap: 0.4rem; margin: 0.8rem 0; }
+.lm-work-controls select { max-width: 100%; margin: 0.25rem; }
+.lm-work-spectrum { padding-left: 0; list-style: none; }
+.lm-work-spectrum li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.lm-work-metrics > div { flex: 1 1 8rem; border-top: 1px solid var(--color-border-strong); padding-top: 0.5rem; }
+.lm-work-metrics dd { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.lm-work-code summary { font-weight: 700; cursor: pointer; }
+.lm-work-code pre { border: 1px solid var(--color-border-strong); padding: 0.8rem; border-radius: 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 850px) { .lm-workspace { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Beginner round animation (LoRA basics) ---------- */
+
+.lm-round {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lm-round-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Every step label / caption is rendered in the same grid cell and only the current one
+   is visible, so the box is always as tall as the longest text at the current width and
+   the controls below never shift when the text changes. */
+.lm-round-stack {
+  display: grid;
+}
+
+.lm-round-stack > * {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+}
+
+.lm-round-stack > .current {
+  visibility: visible;
+}
+
+.lm-round-step {
+  font-weight: 600;
+  color: var(--color-orange-text);
+}
+
+.lm-round-caption {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-yellow);
+  background: var(--color-subtle);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.lm-round-dots {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lm-round-dots li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.lm-round-dots li.done {
+  background: var(--color-chart-gray);
+}
+
+.lm-round-dots li.current {
+  background: var(--color-orange);
+}
+
+/* ---------- "Full Fine-tuning vs. LoRA fine tuning" (Beginner) ---------- */
+
+.lm-why-steps {
+  margin: 0;
+}
+
+.lm-round-caption > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lm-round-caption p {
+  margin: 0;
+}
+
+/* Reserved inside the caption area from the start; revealed once the adapter arrives.
+   `inherit` (not `visible`) so it stays hidden while its scene is not the current one. */
+.lm-why-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  visibility: hidden;
+}
+
+.lm-why-result.shown {
+  visibility: inherit;
+}
+
+.lm-why-sizes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* Label and value on one line when they fit; the value wraps below on narrow cards. */
+.lm-why-sizes > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--space-3);
+}
+
+.lm-why-sizes dt {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.lm-why-sizes dd {
+  margin: 0;
+  font-size: clamp(var(--text-body), 0.9rem + 1vw, var(--text-card-heading));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lm-why-adapter-row dt {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.lm-why-ratio {
+  font-weight: 600;
+  color: var(--color-orange-text);
+}
+
+.lm-why-note {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+/* 1× / 2× toggle: one button, the current speed is filled. */
+.lm-round-speed {
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+}
+
+.lm-round-speed > span[aria-hidden] {
+  min-width: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+}
+
+.lm-round-speed > span.on {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .lm-round-controls .btn {
+    padding-inline: var(--space-3);
+  }
+}
+
+.lm-three-parts > .prose {
+  max-width: none;
+}
+
+.lm-three-parts > .details > summary > span {
+  color: var(--color-success);
+  font-size: var(--text-body);
+}
+
+.lm-three-parts > .details > .details-body strong {
+  color: var(--color-orange-text);
+}
+
+.workbench.lm-calculator-inputs {
+  /* Each column keeps its natural height, so opening Developer View leaves no gap under Settings. */
+  align-items: start;
+}
+
+.lm-calculator-preview {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+/* Desktop: Settings (one column of fields) on the left; Matrix shapes above Developer View on the right. */
+@media (min-width: 1101px) {
+  .workbench.lm-calculator-inputs {
+    grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  }
+}
+
+.section:has(> .lm-calculator-inputs) > .section-header {
+  max-width: none;
+}
+
+/*
+ * The two animation cards share a row and stretch to the taller one, so their top and bottom
+ * edges line up. Inside each card the animation fills the spare height and the controls sit at
+ * the bottom; in the round card the progress dots move down with its controls. In a single
+ * column (mobile) each card has its natural height, so the auto margins do nothing.
+ */
+.lm-animation-grid {
+  align-items: stretch;
+}
+
+.lm-animation-grid > .card > .lm-round {
+  flex: 1;
+}
+
+.lm-animation-grid .lm-round > .lm-round-controls,
+.lm-animation-grid .lm-round > .lm-round-dots {
+  margin-top: auto;
+}
+
+.lm-animation-grid .lm-round > .lm-round-dots + .lm-round-controls {
+  margin-top: 0;
+}
+
+/* Round code: full-width card below both animations (rendered into this slot). */
+.lm-rc-slot {
+  min-width: 0;
+}
+
+/* ---------- Developer View (Learn LoRA calculator + Design a FLoRIST rank-selection rule rule builder) ---------- */
+.lm-calc-side { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.lm-dev { min-width: 0; }
+.lm-dev > summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; }
+.lm-dev-tag { font-weight: 400; font-size: var(--text-small); color: var(--color-muted); }
+.lm-dev-body { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
+.lm-dev-body > p, .lm-rule p { margin: 0; }
+.lm-dev-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.lm-dev-label { margin: 0; font-weight: 600; font-size: var(--text-small); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-ink-soft); }
+.lm-dev-dirty { font-size: var(--text-small); font-weight: 600; color: var(--color-orange-text); border: 1px solid var(--color-orange); border-radius: 999px; padding: 0 var(--space-2); }
+.lm-dev-editor {
+  width: 100%; box-sizing: border-box; resize: vertical; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.6;
+  padding: var(--space-3); border: 1px solid var(--color-border-strong); border-left: 3px solid var(--color-orange); border-radius: var(--radius-sm); background: #fff; color: var(--color-ink);
+}
+.lm-dev-editor[aria-invalid='true'] { border-color: var(--color-error); }
+.lm-dev-help { margin: 0; }
+.lm-dev-errors { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-error); border-radius: var(--radius-sm); color: var(--color-ink); font-size: var(--text-small); }
+.lm-dev-errors ul { margin: var(--space-1) 0 0; padding-left: 1.2rem; }
+.lm-dev-formulas { display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-dev-line {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); width: 100%; min-height: 2.75rem; text-align: left; cursor: pointer;
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-subtle); color: var(--color-ink); font: inherit;
+}
+.lm-dev-line code { font-family: var(--font-mono); font-size: 0.9rem; overflow-wrap: anywhere; }
+.lm-dev-line .lm-dev-value { color: var(--color-muted); }
+.lm-dev-line[aria-pressed='true'] { border-color: var(--color-orange-text); box-shadow: inset 3px 0 0 var(--color-orange); background: #fff; }
+.lm-dev-note { margin: 0; }
+.lm-dev-task { border-top: 1px solid var(--color-border); padding-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-dev-task p { margin: 0; }
+.lm-dev-bloom { font-size: var(--text-small); font-weight: 700; color: var(--color-orange-text); margin: 0; }
+.lm-dev-checks, .lm-dev-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-dev-checks li[data-done='true']::marker { content: '✓  '; color: var(--color-success); }
+.lm-dev-checks summary { cursor: pointer; }
+.lm-dev-predict { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-1); }
+.lm-dev-predict label { display: flex; align-items: center; gap: var(--space-2); min-height: 2.25rem; }
+.lm-dev-compare { overflow-x: auto; }
+.lm-dev-compare table { border-collapse: collapse; width: 100%; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.lm-dev-compare caption { text-align: left; padding-bottom: var(--space-1); }
+.lm-dev-compare th, .lm-dev-compare td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--color-border); }
+.lm-dev-compare td { white-space: nowrap; }
+.lm-dev-change { color: var(--color-orange-text); font-weight: 600; }
+@media (max-width: 600px) { .lm-dev-compare td { white-space: normal; } .lm-dev-change { display: block; } }
+.lm-dev-compare th[scope='row'] { font-weight: 400; }
+.lm-dev-feedback { padding: var(--space-2) var(--space-3); border-left: 3px solid var(--color-success); background: var(--color-subtle); }
+
+/* Formula line → matching figure in Results */
+.lm-calc-results[data-hl-target='trainable'] [data-metric='trainable'],
+.lm-calc-results[data-hl-target='trainable-bar'] [data-metric='trainable-bar'],
+.lm-calc-results[data-hl-target='upload'] [data-metric='upload'] {
+  outline: 2px solid var(--color-orange-text); outline-offset: 3px; border-radius: var(--radius-sm); transition: outline-color 0.2s;
+}
+
+/* ---------- Results card: Explore communication costs ---------- */
+/* One column with shared left/right edges: bars, metric grids, notes, Assumptions. */
+.lm-calc-results-body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.lm-calc-results-body > p { margin: 0; }
+.lm-calc-bars { display: flex; flex-direction: column; gap: var(--space-3); }
+.lm-calc-bars-head h3 { margin: 0; font-size: var(--text-body); font-weight: 600; }
+.lm-calc-bars-head p { margin: var(--space-1) 0 0; }
+/* At most three columns; fewer as the card narrows. Each card spans four subgrid rows
+   (label, value, equation, note) so values line up across a row even when a label wraps. */
+.lm-metrics {
+  --metric-gap: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(11.5rem, calc((100% - 2 * var(--metric-gap)) / 3)), 1fr));
+  column-gap: var(--metric-gap);
+  row-gap: 0;
+  /* Cancel the last row's card margin so the outer gap stays even. */
+  margin-bottom: calc(-1 * var(--metric-gap));
+}
+.lm-metric {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-1);
+  margin-bottom: var(--metric-gap);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.lm-metric-label { font-size: var(--text-small); color: var(--color-ink-soft); align-self: end; }
+.lm-metric-value { font-size: 1.5rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lm-metric-eq { font-size: var(--text-small); color: var(--color-ink-soft); overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.lm-metric-note { font-size: var(--text-small); color: var(--color-muted); overflow-wrap: anywhere; }
+.lm-metric-note .katex { white-space: nowrap; }
+.lm-calc-totals-note { margin: 0; color: var(--color-ink-soft); }
+
+
+/* Rank-rule builder (Design a FLoRIST rank-selection rule) */
+.lm-rule { display: flex; flex-direction: column; gap: var(--space-3); border-top: 1px solid var(--color-border-strong); padding-top: var(--space-3); margin: var(--space-3) 0; }
+.lm-rule h3 { margin: 0; font-size: 1.05rem; }
+.lm-rule h4 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.lm-rule-code { display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-rule-code pre { margin: 0; border: 1px solid var(--color-border-strong); padding: var(--space-3); border-radius: var(--radius-sm); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+.lm-rule-inputs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--color-border-strong); border-left: 3px solid var(--color-orange); border-radius: var(--radius-sm); background: #fff; }
+.lm-rule-field { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 10rem; min-width: 0; }
+.lm-rule-field code { white-space: nowrap; font-family: var(--font-mono); font-size: 0.9rem; }
+.lm-rule-field .input, .lm-rule-field .select { width: 0; flex: 1; min-width: 3.5rem; }
+.lm-rule-wide { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: var(--space-1); }
+.lm-rule-wide .select { width: 100%; max-width: 100%; flex: none; }
+.lm-rule-desc { flex-basis: 100%; margin: 0; color: var(--color-ink-soft); }
+.lm-rule-preset { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); }
+.lm-rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-2); margin: 0 0 var(--space-2); }
+.lm-rule-out { padding: var(--space-2); border-radius: var(--radius-sm); border-left: 3px solid var(--color-success); background: var(--color-subtle); }
+.lm-rule-out[data-fits='false'] { border-left-color: var(--color-error); }
+.lm-rule-out dt { font-weight: 700; font-size: var(--text-small); margin-bottom: var(--space-1); }
+.lm-rule-out dd { margin: 0; display: flex; flex-direction: column; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.lm-rule-explain { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-small); }
+.lm-rule-explain textarea { min-height: 4.5rem; padding: var(--space-2); resize: vertical; }
+
+/* ---------- Round code (One round of Federated Learning with LoRA) ---------- */
+.lm-rc-blocks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-rc-block {
+  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; cursor: pointer;
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-subtle);
+}
+.lm-rc-block[data-current='true'] { border-color: var(--color-orange-text); box-shadow: inset 3px 0 0 var(--color-orange); background: #fff; }
+.lm-rc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.lm-rc-title {
+  border: 0; background: none; padding: var(--space-1) 0; min-height: 2.25rem; text-align: left; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--color-ink);
+}
+.lm-rc-title:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 2px; }
+.lm-rc-side { font-size: var(--text-small); font-weight: 600; padding: 0 var(--space-2); border-radius: 999px; border: 1px solid var(--color-border-strong); }
+.lm-rc-side[data-side='Server'] { background: var(--color-ink); color: #fff; border-color: var(--color-ink); }
+.lm-rc-effect, .lm-rc-note, .lm-rc-next { margin: 0; }
+.lm-rc-block pre { margin: 0; border: 1px solid var(--color-border-strong); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+.lm-rc-line { display: block; }
+.lm-rc-comment { color: var(--color-muted); }
+.lm-rc-net { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600; color: var(--color-orange-text); white-space: nowrap; }
+.lm-rc > summary { justify-content: space-between; list-style: none; }
+.lm-rc > summary::-webkit-details-marker { display: none; }
+.lm-rc-summary { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); }
+.lm-rc > summary .lm-dev-tag { white-space: nowrap; }
+.lm-rc > summary .chevron { flex: none; transition: transform 150ms ease; }
+.lm-rc[open] > summary .chevron { transform: rotate(180deg); }
+.lm-rc-goal { margin: 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--color-orange); background: var(--color-subtle); border-radius: var(--radius-sm); }
+.lm-rc-eqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-2); min-width: 0; }
+.lm-rc-eqs figure { margin: 0; min-width: 0; padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; }
+.lm-rc-eqs figcaption { margin: 0 0 var(--space-1); font-weight: 600; color: var(--color-ink-soft); }
+
+/* Try a different rank (Round code, Intermediate and Advanced) */
+.lm-rc-try { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.lm-rc-try > p { margin: 0; }
+.lm-rc-try-title { margin: 0; font-size: var(--text-body); }
+/* Rank row: input + Apply + Reset. Narrow: input on its own row, two equal buttons beneath. */
+.lm-rc-try { container-type: inline-size; }
+.lm-rc-rank-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); align-items: stretch; min-width: 0; }
+.lm-rc-rank-row > .lm-rc-rank-input { grid-column: 1 / -1; }
+.lm-rc-rank-row > * { box-sizing: border-box; height: var(--control-height); min-height: 0; margin: 0; min-width: 0; }
+.lm-rc-rank-row > .lm-rc-rank-input { width: 100%; padding-block: 0; line-height: normal; resize: none; }
+.lm-rc-rank-row > .btn { width: 100%; white-space: nowrap; }
+@container (min-width: 30rem) {
+  .lm-rc-rank-row { grid-template-columns: minmax(10rem, 16rem) auto auto; justify-content: start; }
+  .lm-rc-rank-row > .lm-rc-rank-input { grid-column: auto; }
+}
+.lm-rc-size, .lm-rc-compare { margin: 0; overflow-wrap: anywhere; }
+.lm-rc-size { padding: var(--space-1) var(--space-2); border-left: 3px solid var(--color-orange); background: #fff; border-radius: var(--radius-sm); }
+
+/* ListboxSelect: menu anchored below the field (a native select's macOS popup covers the label). */
+.lm-listbox { position: relative; min-width: 0; }
+.lm-listbox-button { position: relative; display: flex; align-items: center; padding-right: calc(var(--space-3) + 1.25rem + var(--space-2)); cursor: pointer; user-select: none; text-align: left; }
+.lm-listbox-button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.lm-listbox-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lm-listbox-chevron { position: absolute; right: var(--space-3); top: 50%; width: 1.25rem; height: 1.25rem; transform: translateY(-50%); transition: transform 150ms ease; pointer-events: none; }
+.lm-listbox-button[aria-expanded='true'] .lm-listbox-chevron { transform: translateY(-50%) rotate(180deg); }
+.lm-listbox-menu {
+  position: absolute; top: calc(100% + var(--space-1)); left: 0; right: 0; z-index: 5; margin: 0; padding: var(--space-1); list-style: none;
+  max-height: 16rem; overflow-y: auto; background: #fff; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-card), 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.lm-listbox-menu[hidden] { display: none; }
+.lm-listbox-option { min-height: 2.5rem; display: flex; align-items: center; padding: 0 var(--space-3); border-radius: calc(var(--radius-sm) - 2px); cursor: pointer; font-size: var(--text-control); }
+.lm-listbox-option[data-active='true'] { background: var(--color-subtle); outline: 1px solid var(--color-border-strong); }
+.lm-listbox-option[aria-selected='true'] { font-weight: 600; }
+.lm-listbox-option[aria-selected='true']::after { content: '✓'; margin-left: auto; padding-left: var(--space-2); }
+
+/* Glossary toggle in the toolbar: team green with white text (contrast about 6.4:1). */
+.lm-glossary-btn { background: var(--color-success); border-color: var(--color-success); color: #fff; }
+.lm-glossary-btn:hover { filter: brightness(0.9); }
+.lm-glossary-btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.lm-glossary-btn[aria-expanded='true'] { box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55); }
+
+/* ---------- Compare methods · Beginner (MatrixLab with .lm-novice) ---------- */
+.lm-novice .segmented button[aria-pressed='true'] { background: var(--color-yellow); color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); border-bottom-color: transparent; }
+.lm-novice .segmented button[aria-pressed='true']::before { content: '✓ '; }
+.lm-work-setup { margin: 0; padding: var(--space-1) var(--space-2); border-left: 3px solid var(--color-border-strong); background: var(--color-subtle); border-radius: var(--radius-sm); }
+.lm-work-ffa { margin: 0; flex: 1 1 8rem; font-weight: 600; }
+.lm-work-control-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.lm-work-control-head output { font-weight: 600; }
+.lm-work-hint { margin: var(--space-3) 0 var(--space-2); }
+.lm-work-try { margin: 0; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--color-orange); background: var(--color-subtle); border-radius: var(--radius-sm); }
+.lm-work-results-title { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-body); }
+/* Cell trace: contributing B row and A column in orange, the chosen output cell in ink with a yellow fill. */
+.lm-novice .lm-work-matrix td[data-highlight='true'] { box-shadow: none; outline: 3px solid var(--color-orange-text); outline-offset: -3px; background: #fff4d6; font-weight: 700; }
+.lm-novice .lm-work-matrix td[data-highlight='true']:has(button) { outline-color: var(--color-ink); background: var(--color-yellow); }
+/* FLoRIST: target, retained and kept side by side; kept bars solid, discarded bars hatched. */
+.lm-flo { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-3); }
+.lm-flo-stats { display: grid; grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(7rem, 1fr)); gap: var(--space-3); align-items: end; }
+.lm-flo-stats .lm-work-control { margin: 0; }
+.lm-flo-stats > div { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--color-border-strong); padding-top: var(--space-1); }
+.lm-flo-stats strong { font-size: 1.3rem; }
+@media (max-width: 600px) { .lm-flo-stats { grid-template-columns: 1fr 1fr; } .lm-flo-stats .lm-work-control { grid-column: 1 / -1; } }
+.lm-flo-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-flo-bars li { display: grid; grid-template-columns: 6.5rem minmax(4rem, 1fr) auto; align-items: center; gap: var(--space-2); }
+.lm-flo-track { height: 1rem; border-radius: 3px; background: var(--color-subtle); border: 1px solid var(--color-border); overflow: hidden; }
+.lm-flo-bar { display: block; height: 100%; }
+.lm-flo-bars li[data-kept='true'] .lm-flo-bar { background: var(--color-yellow); box-shadow: inset 0 0 0 1px var(--color-ink); }
+.lm-flo-bars li[data-kept='false'] .lm-flo-bar { background: repeating-linear-gradient(45deg, var(--color-chart-gray) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 1px var(--color-chart-gray); }
+.lm-flo-bars li[data-kept='true'] .lm-flo-tag { font-weight: 700; }
+.lm-flo-bars li[data-kept='false'] .lm-flo-tag { color: var(--color-muted); }
+.lm-novice .lm-work-matrix button { font: inherit; }
+
+/* ---------- Compare methods · detailed server card (Advanced, .lm-rich) and Intermediate layout (.lm-mid) ---------- */
+.lm-rich .lm-work-matrix td[data-highlight='true'] { box-shadow: none; outline: 3px solid var(--color-orange-text); outline-offset: -3px; background: #fff4d6; font-weight: 700; }
+.lm-rich .lm-work-compare .lm-work-matrix td[data-highlight='true'] { outline-color: var(--color-ink); background: var(--color-yellow); }
+.lm-rich .lm-work-matrix button { font: inherit; }
+.lm-work-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+.lm-work-compare > .lm-work-matrix { padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.lm-work-flag { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-orange); border-left-width: 4px; border-radius: var(--radius-sm); background: #fff8ec; }
+.lm-mid .lm-work-setup { margin-bottom: var(--space-2); }
+.lm-mid .lm-work-flag + .lm-work-clients { margin-top: var(--space-2); }
+/* Developer View spans the whole workspace so code lines do not wrap mid-expression. */
+.lm-work-code-wide { grid-column: 1 / -1; }
+/* Intermediate: one full-width column; Developer View sits in its own row below the cards. */
+.lm-mid .lm-workspace { grid-template-columns: minmax(0, 1fr); }
+
+/* Compare methods code panel: reuses the Learn LoRA Developer View (.lm-dev) look with read-only rows. */
+.lm-work-dev { padding: clamp(0.75rem, 2vw, 1.4rem); }
+.lm-work-dev-section { display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-work-dev-section h3.lm-dev-label { margin: 0; }
+.lm-work-dev-rows { margin: 0; padding: 0; list-style: none; }
+.lm-work-dev-rows .lm-dev-line { cursor: default; align-items: baseline; }
+/* Break code only at spaces, never inside an identifier or operator. */
+.lm-work-dev-rows .lm-dev-line code { overflow-wrap: normal; word-break: normal; white-space: pre-wrap; }
+.lm-work-card > .lm-work-metrics:last-child { margin-bottom: 0; }
+
+/* ---------- Compare methods · How it works (all levels) ---------- */
+.lm-how { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-2); padding: clamp(0.75rem, 2vw, 1.4rem); }
+.lm-how h2.lm-dev-label { margin: 0; }
+.lm-how-method { text-transform: none; }
+.lm-how-def { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.lm-how-flow { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1.05fr) 3.75rem minmax(0, 1.25fr) 3.5rem minmax(0, 0.7fr); gap: var(--space-2); align-items: stretch; }
+.lm-how-stage { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.lm-how-stage h3 { margin: 0; font-size: var(--text-small); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-ink-soft); }
+.lm-how-server { background: var(--color-subtle); }
+/* Paths between stages carry what travels. */
+.lm-how-path { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; font-size: var(--text-small); }
+.lm-how-arrow::before { content: '→'; font-size: 1.3rem; line-height: 1; color: var(--color-ink-soft); }
+.lm-how-path-label { font-weight: 600; color: var(--color-ink-soft); }
+.lm-how-path-items { color: var(--color-ink); }
+.lm-how-client-row { display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-how-client { display: flex; flex-direction: column; gap: var(--space-1); }
+.lm-how-client strong { font-size: var(--text-small); }
+.lm-how-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.lm-how-col { display: inline-flex; flex-direction: column; gap: var(--space-1); }
+.lm-how-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-2); }
+.lm-how-op { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) 0 var(--space-2) var(--space-3); border-left: 3px solid var(--color-border-strong); }
+.lm-how-op-label { font-weight: 600; font-size: var(--text-small); }
+.lm-how-op-body { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: var(--text-small); }
+.lm-how-note { font-size: var(--text-small); color: var(--color-muted); }
+/* Factor chips reuse the matrix cell look; client 1 solid, client 2 dashed, shared dotted, server result double. */
+.lm-how-chip { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 var(--space-2); border-radius: 0.2rem; background: var(--color-chart-light); color: var(--color-ink); font-variant-numeric: tabular-nums; white-space: nowrap; border: 2px solid var(--color-ink); align-self: flex-start; }
+.lm-how-chip[data-client='2'] { border-style: dashed; }
+.lm-how-chip[data-client='shared'] { border-style: dotted; background: var(--color-subtle); }
+.lm-how-chip[data-client='server'] { border: 3px double var(--color-orange-text); background: #fff4d6; }
+.lm-how-bars { width: 100%; gap: var(--space-1); }
+.lm-how-bars li { grid-template-columns: max-content minmax(3rem, 1fr) 5.5rem; }
+.lm-how-bars li > .small:first-child { white-space: nowrap; }
+.lm-how-shared { display: flex; flex-direction: column; gap: 2px; padding-top: var(--space-2); border-top: 1px dotted var(--color-border-strong); }
+.lm-how-shared .lm-how-chip { align-self: stretch; justify-content: center; }
+.lm-how-readout { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-1) 0 0; font-size: var(--text-small); }
+.lm-how-readout > div { display: flex; gap: var(--space-1); }
+.lm-how-readout dt { color: var(--color-muted); }
+.lm-how-readout dd { margin: 0; font-weight: 700; }
+/* Narrow: one column, no nested boxes, clients side by side, paths become a short down-arrow line. */
+@container (max-width: 44rem) {
+  .lm-how-flow { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin-top: 0; }
+  .lm-how-stage { padding: var(--space-2) 0; border: 0; border-radius: 0; background: none; }
+  .lm-how-server { padding: var(--space-2); background: var(--color-subtle); border-radius: var(--radius-sm); }
+  .lm-how-client-row { flex-direction: row; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .lm-how-client { flex: 1 1 7rem; }
+  .lm-how-path { flex-direction: row; justify-content: flex-start; gap: var(--space-2); text-align: left; }
+  .lm-how-arrow::before { content: '↓'; }
+  .lm-how-op { padding: var(--space-1) 0; border-left: 0; }
+  .lm-how-op + .lm-how-op, .lm-how-pair + .lm-how-op { border-top: 1px solid var(--color-border); }
+}
+
+/* How it works · matrix-block SVG stages */
+.lm-how-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.lm-how-svg { display: block; width: 100%; max-width: 26rem; height: auto; margin: 0 auto; color: var(--color-ink); fill: currentColor; font-family: inherit; overflow: visible; }
+.lm-how-svg-back { max-width: 14rem; }
+.lm-how-svg .f-c1, .lm-how-swatch[data-fill='c1'] { fill: var(--color-yellow); background: var(--color-yellow); }
+.lm-how-svg .f-c2 { fill: url(#lm-how-c2); }
+.lm-how-swatch[data-fill='c2'] { background: repeating-linear-gradient(45deg, #f58a00 0 3px, #fbc480 3px 5px); }
+.lm-how-swatch[data-fill='mix'] { background: linear-gradient(135deg, var(--color-yellow) 50%, #f58a00 50%); }
+/* Returned FLoRIST factors (B_p, A_p) and their legend swatch use the app's green. */
+.lm-how-svg .f-server, .lm-how-swatch[data-fill='server'] { fill: #6aa97a; background: #6aa97a; } /* lighter tint of --color-success */
+.lm-how-svg .f-shared, .lm-how-swatch[data-fill='shared'] { fill: var(--color-chart-light); background: var(--color-chart-light); }
+.lm-how-svg .f-grid { stroke: #fff; stroke-width: 1; }
+.lm-how-svg .f-none { fill: none; }
+.lm-how-key-dims { flex-basis: 100%; }
+.lm-how-svg .f-outline { fill: none; stroke: var(--color-ink); stroke-width: 1.5; }
+.lm-how-svg .f-dashed { stroke-dasharray: 4 3; }
+.lm-how-svg .f-box { fill: var(--color-surface); stroke: var(--color-border-strong); }
+.lm-how-svg .f-step { fill: var(--color-surface); stroke: var(--color-border-strong); }
+.lm-how-svg .f-arrow { stroke: var(--color-ink-soft); stroke-width: 1.5; fill: none; }
+.lm-how-svg .f-track { fill: var(--color-surface); stroke: var(--color-border); }
+.lm-how-svg .f-kept { fill: var(--color-yellow); stroke: var(--color-ink); }
+.lm-how-svg .f-drop { fill: url(#lm-how-drop); stroke: var(--color-chart-gray); stroke-dasharray: 3 2; }
+.lm-how-key { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); color: var(--color-muted); }
+.lm-how-swatch { display: inline-block; width: 0.9rem; height: 0.9rem; border: 1px solid var(--color-ink); vertical-align: middle; margin-right: 2px; }
+.lm-how-key > span { white-space: nowrap; }
+.lm-how-key > .lm-how-key-dims { white-space: normal; }
+.lm-how-stage { justify-content: flex-start; }
+
+/* How it works · spacing and alignment pass */
+.lm-how { gap: var(--space-3); }
+.lm-how-flow { margin-top: 0; align-items: start; }
+.lm-how-flow > .lm-how-stage { align-self: stretch; }
+.lm-how-path { justify-content: flex-start; align-self: start; }
+.lm-how-key { gap: var(--space-1) var(--space-3); }
+.lm-how-stage h3 { min-height: 2.4em; }
+@container (max-width: 44rem) {
+  .lm-how-stage h3 { min-height: 0; }
+  .lm-how-path { padding-top: 0; align-items: center; }
+  .lm-how-svg { margin: 0; }
+  .lm-how-svg-back { max-width: 11rem; }
+  .lm-how-key { font-size: 0.8rem; gap: 2px var(--space-2); }
+  .lm-how-key-dims { flex-basis: auto; }
+}
+
+/* How it works · Server spacing pass */
+.lm-how-svg .f-pair { fill: none; stroke: var(--color-border-strong); stroke-dasharray: 2 3; }
+.lm-how-stage { gap: var(--space-2); }
+@container (max-width: 44rem) {
+  .lm-how-server { padding: var(--space-2) var(--space-3); }
+}
+
+/* Compare methods · client matrices styled like How it works (only matrices with data-tone) */
+.lm-work-tone { margin: 0; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.lm-work-tone table { border-collapse: separate; border-spacing: 0; outline: 1.5px solid var(--color-ink); }
+.lm-work-tone td { width: 2.75rem; height: 2.75rem; min-width: 0; padding: 0; border: 1px solid #fff; border-radius: 0; text-align: center; color: var(--color-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.lm-work-tone[data-tone='c1'] td { background: var(--color-yellow); }
+.lm-work-tone[data-tone='c2'] td { background: repeating-linear-gradient(45deg, #f58a00 0 4px, #fbc480 4px 7px); }
+/* Numbers on the hatch sit on a light pill so they stay readable. */
+.lm-work-tone[data-tone='c2'] td span { display: inline-block; min-width: 1.4em; padding: 0 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.85); }
+.lm-work-tone[data-tone='shared'] table { outline: 1.5px dashed var(--color-ink-soft); }
+.lm-work-tone[data-tone='shared'] td { background: var(--color-chart-light); }
+.lm-work-tone figcaption { color: var(--color-ink); white-space: nowrap; }
+/* Tall B and wide A sit bottom-aligned, so both captions share one baseline in each card. */
+.lm-work-client .lm-work-factors:has(.lm-work-tone) { align-items: flex-end; gap: var(--space-4); }
+.lm-work-client .lm-work-factors:has(.lm-work-tone) > .lm-work-ffa { align-self: center; }
+.lm-work-tone figcaption sub { line-height: 0; }
+/* Same B column width in both cards so the A matrices line up. */
+.lm-work-client .lm-work-tone:first-child { min-width: 4.5rem; }
+
+/* ---------- Design a FLoRIST rank-selection rule (DesignLab) ---------- */
+
+/* Design a FLoRIST rank-selection rule: app type scale (h1/h2/h3 from global.css), one spacing rhythm. */
+.lm-design { gap: var(--space-4); }
+.lm-design header p { margin: var(--space-2) 0 0; }
+.lm-design h2, .lm-design h3 { margin: 0; }
+.lm-design p { margin: 0; }
+.lm-design-controls, .lm-design-result, .lm-design-preview, .lm-design-dev { padding: clamp(var(--space-3), 2vw, var(--space-4)); }
+.lm-design-controls { display: flex; flex-direction: column; gap: var(--space-4); }
+.lm-design-first { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3); border-left: 3px solid var(--color-orange); background: var(--color-subtle); border-radius: var(--radius-sm); }
+.lm-design-first p { flex: 1 1 18rem; }
+.lm-design-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--space-4); align-items: start; }
+.lm-design-field { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-design-field legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; }
+.lm-design-field.lm-work-control { margin: 0; }
+.lm-design-rule { grid-column: 1 / -1; }
+.lm-design-rule .segmented { align-self: flex-start; max-width: 100%; flex-wrap: wrap; }
+/* Control label and its value share one line; a long label wraps beside the value. */
+.lm-design .lm-work-control-head { flex-wrap: nowrap; align-items: baseline; font-weight: 600; }
+.lm-design .lm-work-control-head output { white-space: nowrap; }
+.lm-design-explain .katex-display { overflow-x: auto; overflow-y: hidden; margin: var(--space-2) 0; }
+/* Results: each card is a subgrid, so headings, verdicts, metrics, bars and baselines line up across Uneven and Balanced. */
+.lm-design-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-3); }
+.lm-design-result { display: grid; grid-template-rows: subgrid; grid-row: span 6; row-gap: var(--space-2); align-content: start; border-top: 4px solid var(--color-success); }
+.lm-design-result[data-tone='warn'] { border-top-color: var(--color-orange); }
+.lm-design-result[data-tone='bad'] { border-top-color: var(--color-error); }
+.lm-design-status { align-self: start; }
+.lm-design-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; align-self: start; }
+.lm-design-metrics > div { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-1); border-top: 1px solid var(--color-border-strong); padding-top: var(--space-2); min-width: 0; }
+/* Values share a baseline even when one label wraps. */
+.lm-design-metrics dt { font-size: var(--text-small); color: var(--color-muted); }
+.lm-design-metrics dd { margin: 0; font-weight: 700; font-size: var(--text-body); font-variant-numeric: tabular-nums; }
+.lm-design-bars { align-self: center; }
+.lm-design-bars li { grid-template-columns: max-content minmax(3rem, 1fr) 5.5rem; }
+.lm-design-baseline { align-self: end; color: var(--color-ink-soft); }
+.lm-design-baseline > span:first-child { font-weight: 600; color: var(--color-ink); }
+.lm-design-nowrap { white-space: nowrap; }
+/* Selected update */
+.lm-design-preview { display: flex; flex-direction: column; gap: var(--space-3); }
+.lm-design-preview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.lm-design-preview .lm-work-clients { margin: 0; }
+.lm-design-preview .lm-work-client { display: flex; flex-direction: column; gap: var(--space-2); }
+.lm-design-preview .lm-work-client .lm-work-factors { margin: 0; }
+.lm-design-product { align-items: center; }
+.lm-design-output { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.lm-design-output > p { max-width: 13rem; }
+.lm-design .lm-work-matrix button { font: inherit; }
+@media (max-width: 480px) {
+  /* Narrow screens: one metric per row, label left and value right. */
+  .lm-design-metrics { grid-template-columns: 1fr; gap: var(--space-1); }
+  .lm-design-metrics > div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: var(--space-2); padding-top: var(--space-1); }
+  .lm-design-metrics dd { text-align: right; }
+}
+
+/* ---------- Compare FedIT, FLoRA, FFA-LoRA, and FLoRIST methods · typography and spacing (all levels, .lm-compare) ---------- */
+/* Intermediate layout everywhere: client and server cards full width, Developer View below them. */
+.lm-compare .lm-workspace { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.lm-compare .lm-workspace > .lm-stack { gap: var(--space-4); }
+/* One inset and one heading-to-content rhythm for every card. */
+.lm-compare .lm-work-card, .lm-compare .lm-work-dev, .lm-compare .lm-how { padding: clamp(var(--space-3), 2vw, var(--space-4)); }
+.lm-compare .lm-work-card { display: flex; flex-direction: column; gap: var(--space-3); }
+.lm-compare .lm-work-card > * { margin-top: 0; margin-bottom: 0; }
+.lm-compare .lm-work-card > h2 { margin: 0; }
+.lm-compare .lm-work-card > .lm-work-metrics { margin-top: var(--space-2); }
+.lm-compare .lm-work-card > .lm-work-results-title { margin-top: var(--space-2); }
+.lm-compare .lm-work-card > .lm-work-results-title + .lm-work-metrics { margin-top: 0; }
+.lm-compare .lm-work-client h3 { margin: 0 0 var(--space-2); font-size: var(--text-body); }
+.lm-compare .lm-work-client > p { margin: var(--space-2) 0 0; }
+/* Metric values share a baseline even when one label wraps. */
+.lm-compare .lm-work-metrics { gap: var(--space-3); }
+.lm-compare .lm-work-metrics > div { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-1); padding-top: var(--space-2); }
+.lm-compare .lm-work-metrics dt { font-size: var(--text-small); color: var(--color-muted); }
+.lm-compare .lm-work-metrics dd { font-size: var(--text-card-heading); font-variant-numeric: tabular-nums; }
+/* Matrices: clickable and static values use the same font and the same square cells. */
+.lm-compare .lm-work-matrix-head { margin: 0 0 var(--space-1); }
+.lm-compare .lm-work-matrix:not(.lm-work-tone) td { width: 2.75rem; min-width: 2.75rem; height: 2.75rem; padding: 0; font-size: var(--text-body); }
+.lm-compare .lm-work-matrix button { font: inherit; width: 100%; height: 100%; min-height: 0; padding: 0; }
+/* Method output and Exact weighted update: headings share a row, so first matrix rows line up. */
+.lm-compare .lm-work-compare { margin-top: 0; }
+.lm-compare .lm-work-compare > .lm-work-matrix { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: var(--space-1); align-content: start; }
+.lm-compare .lm-work-compare .lm-work-matrix-head { margin: 0; align-self: end; }
+/* How it works legend: wrap at full small size instead of shrinking on phones. */
+@container (max-width: 44rem) { .lm-compare .lm-how-key { font-size: var(--text-small); gap: var(--space-1) var(--space-3); } }
+/* Matrices in the comparison keep their natural width (cells stay square). */
+.lm-compare .lm-work-compare > .lm-work-matrix > table { justify-self: start; }
+/* Give the returned-adapter stage enough width that its labels render at full size. */
+.lm-compare .lm-how-flow { grid-template-columns: minmax(0, 1fr) 3.5rem minmax(0, 1.2fr) 3.25rem minmax(0, 0.8fr); }
+@container (max-width: 44rem) { .lm-compare .lm-how-flow { grid-template-columns: minmax(0, 1fr); } }
+/* Global B × Global A (= update): headings share one top line; the operators stay centred on the matrices. */
+.lm-compare .lm-work-card > .lm-work-factors { align-items: flex-start; }
+.lm-compare .lm-work-card > .lm-work-factors > span[aria-hidden] { align-self: center; padding-top: 1.6rem; }
+
+/* ---------- Toolbar: short tab labels, one control height, tabs left · levels + Glossary right ---------- */
+.lm-toolbar { --lm-control-h: calc(2.75rem + 8px); align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); }
+.lm-path ol { flex-wrap: nowrap; align-items: center; gap: var(--space-1); }
+.lm-path-step { min-height: var(--lm-control-h); padding: 0 var(--space-2); white-space: nowrap; }
+.lm-path-num { flex: none; }
+/* Inactive tabs: one neutral treatment. Active tab: yellow badge and underline. */
+.lm-path-step:not(.current) .lm-path-num { background: transparent; border-color: var(--color-border-strong); color: var(--color-muted); }
+.lm-toolbar-right { flex-wrap: nowrap; margin-left: auto; gap: var(--space-2); }
+.lm-toolbar .segmented { padding: 3px; flex-wrap: nowrap; }
+.lm-toolbar .segmented button { padding: 0 var(--space-2); white-space: nowrap; }
+.lm-toolbar .lm-glossary-btn { min-height: var(--lm-control-h); padding: 0 var(--space-3); }
+.lm-level-compact { display: none; }
+
+/* Phones: three equal tabs (number above label), then the level selector beside Glossary. */
+@media (max-width: 640px) {
+  .lm-toolbar { row-gap: var(--space-2); }
+  .lm-path { width: 100%; }
+  .lm-path ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lm-path-step { width: 100%; flex-direction: column; justify-content: center; gap: 2px; padding: var(--space-1) 2px; white-space: normal; text-align: center; }
+  .lm-toolbar-right { width: 100%; margin-left: 0; }
+  .lm-level-segmented { display: none; }
+  .lm-level-compact { display: block; flex: 1 1 auto; min-width: 0; }
+  .lm-level-compact .field { margin: 0; }
+  .lm-level-compact .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lm-level-compact .lm-listbox-button { min-height: var(--lm-control-h); width: 100%; font-weight: 600; }
+  .lm-toolbar .lm-glossary-btn { flex: none; }
+}
+.lm-results-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
+
+/* ---------- Ask the LoRA tutor: launcher (bottom right) and chat panel (bottom sheet on phones) ---------- */
+.lm-tutor-launcher {
+  position: fixed; right: var(--space-4, 1rem); bottom: var(--space-4, 1rem); z-index: 45;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 3rem; padding: 0 var(--space-3) 0 var(--space-2);
+  background: var(--color-ink); color: var(--color-surface);
+  border: 2px solid var(--color-ink); border-radius: 999px;
+  font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+.lm-tutor-launcher svg { color: var(--color-yellow); flex: none; }
+.lm-tutor-launcher:hover { background: var(--color-ink-soft); }
+.lm-tutor-launcher:focus-visible, .lm-tutor-close:focus-visible, .lm-tutor-starter:focus-visible { outline: 3px solid var(--color-yellow); outline-offset: 2px; }
+.lm-tutor-launcher[hidden] { display: none; }
+
+.lm-tutor {
+  position: fixed; right: var(--space-4, 1rem); bottom: var(--space-4, 1rem); z-index: 45;
+  display: flex; flex-direction: column;
+  width: min(400px, calc(100vw - 2rem)); height: min(560px, calc(100vh - 2rem));
+  background: var(--color-surface); color: var(--color-ink);
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18); overflow: hidden;
+}
+.lm-tutor-head {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.lm-tutor-head h2 { flex: 1; margin: 0; font-size: 18px; line-height: 1.3; }
+.lm-tutor-head .btn { min-height: 2.75rem; }
+.lm-tutor-close {
+  display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--color-ink); cursor: pointer;
+}
+.lm-tutor-close:hover { background: var(--color-subtle); border-color: var(--color-border); }
+
+.lm-tutor-log {
+  flex: 1; overflow-y: auto; margin: 0; padding: var(--space-3); list-style: none;
+  display: flex; flex-direction: column; gap: var(--space-2);
+}
+.lm-tutor-intro p { margin: 0 0 var(--space-2); font-size: 16px; color: var(--color-muted); }
+.lm-tutor-starter {
+  display: block; width: 100%; text-align: left; min-height: 2.75rem; padding: var(--space-2) var(--space-3);
+  background: var(--color-subtle); border: 1px solid var(--color-border-strong); border-left: 4px solid var(--color-yellow);
+  border-radius: var(--radius-sm); font: inherit; font-size: 16px; color: var(--color-ink); cursor: pointer;
+}
+.lm-tutor-starter:hover:not(:disabled) { border-color: var(--color-ink); border-left-color: var(--color-yellow); }
+.lm-tutor-msg {
+  max-width: 88%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+  font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.lm-tutor-msg[data-role='user'] { align-self: flex-end; background: var(--color-ink); color: var(--color-surface); }
+.lm-tutor-msg[data-role='assistant'] { align-self: flex-start; background: var(--color-subtle); border: 1px solid var(--color-border); }
+.lm-tutor-pending { color: var(--color-muted); font-style: italic; }
+.lm-tutor-error {
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--color-orange); border-left-width: 4px;
+  border-radius: var(--radius-sm); background: var(--color-subtle); font-size: 16px;
+}
+.lm-tutor-error p { margin: 0 0 var(--space-2); }
+.lm-tutor-error p:last-child { margin-bottom: 0; }
+.lm-tutor-error .btn { min-height: 2.75rem; }
+
+.lm-tutor-form { padding: var(--space-2) var(--space-3) var(--space-3); border-top: 1px solid var(--color-border); }
+.lm-tutor-input { display: block; width: 100%; resize: none; font: inherit; font-size: 16px; line-height: 1.4; min-height: 3.5rem; }
+.lm-tutor-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
+.lm-tutor-actions .btn { min-height: 2.75rem; }
+
+@media (max-width: 640px) {
+  .lm-tutor-launcher { right: var(--space-3); bottom: var(--space-3); padding: 0; width: 3.25rem; height: 3.25rem; justify-content: center; }
+  .lm-tutor-launcher-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lm-tutor {
+    left: 0; right: 0; bottom: 0; width: 100%; height: min(78vh, 640px);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0;
+  }
+}
+
+/* ---------- Tutor panel polish: one horizontal inset, aligned header, even bubbles, keyboard-safe sheet ---------- */
+.lm-tutor { --lm-tutor-pad: var(--space-3); }
+.lm-tutor-head { padding: var(--space-2) var(--lm-tutor-pad); min-height: calc(2.75rem + 2 * var(--space-2)); }
+.lm-tutor-head h2 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+.lm-tutor-head .btn, .lm-tutor-close { flex: none; align-self: center; }
+/* Close sits on the shared right edge: its icon, not its hit area, lines up with the content. */
+.lm-tutor-close { margin-right: calc(-1 * (2.75rem - 20px) / 2); }
+.lm-tutor-log { padding: var(--space-3) var(--lm-tutor-pad); gap: var(--space-2); overscroll-behavior: contain; }
+.lm-tutor-log > li { margin: 0; }
+.lm-tutor-intro, .lm-tutor-error { align-self: stretch; }
+.lm-tutor-intro p { line-height: 1.5; }
+.lm-tutor-msg { padding: var(--space-2) var(--space-3); line-height: 1.5; font-size: 16px; overflow-wrap: anywhere; word-break: normal; }
+.lm-tutor-msg + .lm-tutor-msg[data-role='user'], .lm-tutor-msg[data-role='user'] + .lm-tutor-msg { margin-top: var(--space-1); }
+.lm-tutor-starter { line-height: 1.5; }
+.lm-tutor-error { line-height: 1.5; }
+.lm-tutor-form { padding: var(--space-2) var(--lm-tutor-pad) var(--space-3); }
+.lm-tutor-input { line-height: 1.5; }
+.lm-tutor-actions { min-height: 2.75rem; }
+.lm-tutor-actions .small { line-height: 1; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  /* --lm-tutor-vv-h / -bottom come from the visual viewport (Tutor.tsx), so the sheet stays above the keyboard. */
+  .lm-tutor {
+    bottom: var(--lm-tutor-vv-bottom, 0px);
+    height: min(78dvh, 640px, var(--lm-tutor-vv-h, 100dvh));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .lm-tutor-head { align-items: center; }
+  .lm-tutor-head h2 { font-size: 17px; }
+}
+
+/* Learn LoRA: collapsible overview video (full width, between the introduction and the animations). */
+.lm-video-player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--color-ink);
+  border-radius: var(--radius-md);
 }

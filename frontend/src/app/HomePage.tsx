@@ -1,39 +1,28 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, PageHeader, Section } from '../components/Card';
-import { FederatedDiagram } from '../components/FederatedDiagram';
+import { PageHeader, Section } from '../components/Card';
 import { ArrowRightIcon } from '../components/Icons';
-import { StatusMessage } from '../components/StatusMessage';
+import './HomePage.css';
 import { MODULES } from './modules';
+import { RoundExplorer } from './RoundExplorer';
 
 export function HomePage() {
   return (
-    <div className="page">
+    <div className="page home-page">
       <PageHeader
         eyebrow="Course project · Federated learning"
         title="Learn how models train together without pooling data"
-        lead="Federated learning trains one shared model across many devices or organisations. Each participant learns from its own data, and only model updates are sent to a central server."
+        lead="In federated learning, clients train a shared model using their own local data. They send model updates to a server, which combines them into a new version of the shared model."
       />
 
-      <div className="grid-2" style={{ alignItems: 'start' }}>
-        <Card title="How one round works">
-          <ol className="prose" style={{ gap: 'var(--space-2)' }}>
-            <li>The server sends the current model to a group of clients.</li>
-            <li>Each client trains on its own local data for a short while.</li>
-            <li>Clients send back their model <em>updates</em>, not their raw data.</li>
-            <li>The server combines the updates into a new global model and repeats.</li>
-          </ol>
-          <StatusMessage tone="warning" title="Local data is not automatic privacy">
-            Model updates can still leak information about the data they were trained on. Real systems add protections such as secure aggregation or
-            differential privacy. This explorer does not implement those protections.
-          </StatusMessage>
-        </Card>
-        <Card title="Data stays, updates travel" subtitle="Simplified view of one federated round">
-          <FederatedDiagram title="Three clients keep their data locally and exchange model updates with a central server" />
-        </Card>
-      </div>
+      <Section title="Federated learning foundations" intro="See how federated learning works, why it matters, and who benefits. Learn the key ideas you’ll use in the interactive modules.">
+        <IntroVideo />
+      </Section>
 
-      <Section title="Explore the three modules" intro="Each module is built by one team member and can be explored independently, in any order.">
-        <div className="grid-3">
+      <RoundExplorer />
+
+      <Section title="Interactive modules">
+        <div className="grid-3 home-modules">
           {MODULES.map((m) => (
             <Link key={m.id} to={m.path} className="card module-card">
               <span className="accent-line" style={{ background: m.accent }} aria-hidden />
@@ -53,14 +42,69 @@ export function HomePage() {
           ))}
         </div>
       </Section>
+    </div>
+  );
+}
 
-      <Card variant="inset" title="About this MVP">
-        <p className="small">
-          Most numbers are <strong>illustrative</strong> and computed by a small FastAPI backend. The underwater acoustics module also shows{' '}
-          <strong>measured</strong> results from CNN training runs done offline on a GPU; every chart says which kind it is. Your settings are kept while you
-          move between pages, but reset when you refresh.
-        </p>
-      </Card>
+/** Served from frontend/public/media, so Vite copies it into the production build unchanged. */
+const INTRO_VIDEO = `${import.meta.env.BASE_URL}media/shared/federated_learning_intro.mp4`;
+/** Frame at 0:24 ("The model travels to the data"): the global model on the server sending to three clients. */
+const INTRO_POSTER = `${import.meta.env.BASE_URL}media/shared/federated_learning_intro_poster.jpg`;
+const SPEEDS = [1, 1.5, 2] as const;
+
+/**
+ * Intro video. One original MP4 serves every speed: the selector only changes the player's
+ * playbackRate, so playback continues from the same moment. Starts at 1x; nothing autoplays.
+ */
+function IntroVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [rate, setRate] = useState<number>(1);
+
+  // Keep the buttons in sync if the speed is changed from the browser's own controls.
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    const sync = () => setRate(video.playbackRate);
+    video.addEventListener('ratechange', sync);
+    return () => video.removeEventListener('ratechange', sync);
+  }, []);
+
+  const choose = (speed: number) => {
+    const video = ref.current;
+    if (!video) return;
+    video.defaultPlaybackRate = speed; // also applies after the video ends and is replayed
+    video.playbackRate = speed;
+    setRate(speed);
+  };
+
+  return (
+    <div className="home-video">
+      <video
+        ref={ref}
+        controls
+        preload="metadata"
+        poster={INTRO_POSTER}
+        playsInline
+        width={1920}
+        height={1080}
+        aria-label="Federated learning foundations video"
+        className="home-video-player"
+      >
+        <source src={INTRO_VIDEO} type="video/mp4" />
+        Your browser cannot play this video. <a href={INTRO_VIDEO}>Download the video (MP4)</a>.
+      </video>
+      <div className="home-video-speed">
+        <span id="intro-speed-label" className="small muted">
+          Playback speed
+        </span>
+        <div className="segmented" role="group" aria-labelledby="intro-speed-label">
+          {SPEEDS.map((speed) => (
+            <button key={speed} type="button" aria-pressed={rate === speed} onClick={() => choose(speed)}>
+              {speed}×
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

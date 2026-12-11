@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 
 export type DiagramPart = 'data' | 'train' | 'upload' | 'aggregate' | 'download';
 
@@ -124,9 +124,37 @@ export interface DiagramStep {
 /** Step-through walkthrough of the federated round using the shared diagram. */
 export function StepThrough({ steps, labels, title }: { steps: DiagramStep[]; labels?: Partial<DiagramLabels>; title: string }) {
   const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const lastIndex = steps.length - 1;
   const step = steps[index];
+
+  useEffect(() => {
+    if (!playing || index >= lastIndex) return;
+    const timer = window.setTimeout(() => {
+      const next = index + 1;
+      setIndex(next);
+      if (next === lastIndex) setPlaying(false);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [playing, index, lastIndex]);
+
+  const selectStep = (next: number) => {
+    setPlaying(false);
+    setIndex(next);
+  };
+
+  const togglePlayback = () => {
+    if (!playing && index === lastIndex) setIndex(0);
+    setPlaying(!playing);
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      <div className="btn-row">
+        <button type="button" className="btn btn-primary" onClick={togglePlayback}>
+          {playing ? 'Pause' : index === lastIndex ? 'Replay round' : 'Play round'}
+        </button>
+      </div>
       <ol className="steps" aria-label="Workflow steps">
         {steps.map((s, i) => (
           <li key={s.title}>
@@ -134,7 +162,7 @@ export function StepThrough({ steps, labels, title }: { steps: DiagramStep[]; la
               type="button"
               className={`step-btn ${i < index ? 'done' : ''}`}
               aria-current={i === index ? 'step' : undefined}
-              onClick={() => setIndex(i)}
+              onClick={() => selectStep(i)}
             >
               <span className="step-num">{i + 1}</span>
               {s.title}
@@ -153,10 +181,10 @@ export function StepThrough({ steps, labels, title }: { steps: DiagramStep[]; la
         <div>{step.body}</div>
       </div>
       <div className="btn-row">
-        <button type="button" className="btn btn-secondary" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+        <button type="button" className="btn btn-secondary" disabled={index === 0} onClick={() => selectStep(index - 1)}>
           Previous
         </button>
-        <button type="button" className="btn btn-primary" disabled={index === steps.length - 1} onClick={() => setIndex(index + 1)}>
+        <button type="button" className="btn btn-secondary" disabled={index === lastIndex} onClick={() => selectStep(index + 1)}>
           Next step
         </button>
       </div>
