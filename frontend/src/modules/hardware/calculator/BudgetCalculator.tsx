@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useModuleState } from '../../../app/AppStateContext';
-import { Card, ExtensionCard, Section } from '../../../components/Card';
+import { Card, Section } from '../../../components/Card';
 import { Details } from '../../../components/Details';
 import { formatNumber, formatPercent, formatSeconds } from '../../../components/format';
 import { CheckIcon, CrossIcon, StarIcon } from '../../../components/Icons';
