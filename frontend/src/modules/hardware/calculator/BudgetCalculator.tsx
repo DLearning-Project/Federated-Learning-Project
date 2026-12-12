@@ -336,17 +336,6 @@ export function BudgetCalculator() {
         ]}
         explanation="Always look at which part dominates (training or communication) before deciding what to optimise."
       />
-
-      <ExtensionCard title="Future: real measurements and a calibrated digital twin">
-        <p>
-          Owner: Hardware teammate. Planned additions behind <code>backend/app/modules/hardware/service.py</code>:
-        </p>
-        <ul>
-          <li>Importing measured epoch times, power draw and link throughput from real devices.</li>
-          <li>Calibrating profiles against those measurements to build a device digital twin.</li>
-          <li>Until then, every profile and output here is an illustrative estimate.</li>
-        </ul>
-      </ExtensionCard>
     </div>
   );
 }
