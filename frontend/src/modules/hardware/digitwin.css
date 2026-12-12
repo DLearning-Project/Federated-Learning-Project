@@ -16,8 +16,8 @@
 .dt-intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-border);
   border-left: 4px solid var(--color-yellow);
   border-radius: var(--radius-lg);
@@ -177,8 +177,14 @@
 
 .dt-charts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  .dt-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .dt-chart {
@@ -203,6 +209,7 @@
 }
 
 .dt-grid-wrap {
+  position: relative; /* keeps visually-hidden cell text inside the scroll area */
   overflow-x: auto;
 }
 
@@ -303,28 +310,64 @@
   border-top: 2px solid var(--color-ink);
 }
 
-/* Developer view */
+/* Developer view: a panel beside the content on wide screens, above it on narrow ones (never an overlay) */
+.dt-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.dt-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.dt-layout.with-dev .dt-drawer {
+  order: -1;
+  max-height: 70vh;
+}
+
 .dt-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  z-index: 20;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(34rem, 100vw);
-  height: 100vh;
   padding: var(--space-4);
   overflow-y: auto;
-  border-left: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: -8px 0 24px rgba(36, 36, 36, 0.12);
+}
+
+.dt-drawer:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 .dt-drawer-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+@media (min-width: 85rem) {
+  .dt-module.dt-wide {
+    max-width: none;
+  }
+
+  .dt-layout.with-dev {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+    align-items: start;
+  }
+
+  .dt-layout.with-dev .dt-drawer {
+    order: 0;
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100vh - 7rem);
+  }
 }
 
 .dt-pre {
@@ -342,10 +385,135 @@
   white-space: pre;
 }
 
-@media (min-width: 90rem) {
-  .dt-with-drawer {
-    padding-right: 35rem;
-  }
+.dt-prov th,
+.dt-prov td {
+  vertical-align: top;
+}
+
+.dt-tag {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.dt-tag.assume {
+  border-style: dashed;
+  background: var(--color-subtle);
+}
+
+.dt-tabnote {
+  margin: calc(var(--space-3) * -1) 0 0;
+}
+
+/* Glossary terms */
+.dt-term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px dotted var(--color-ink);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: help;
+}
+
+.dt-term:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.dt-termdef {
+  display: block;
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-yellow);
+  background: var(--color-subtle);
+  font-size: var(--text-small);
+  font-style: normal;
+}
+
+.dt-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.dt-glossary dt {
+  font-weight: 600;
+}
+
+.dt-glossary dd {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+.dt-concepts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dt-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Matrix extras */
+.dt-legend.top {
+  margin: 0 0 var(--space-2);
+}
+
+.dt-mix {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.dt-mixsvg {
+  width: min(20rem, 100%);
+  height: auto;
+}
+
+.dt-conn-grid th,
+.dt-conn-grid td {
+  min-width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.dt-conn-cell {
+  border: 1px solid var(--color-border);
+  color: var(--color-surface);
+}
+
+.dt-conn-cell.on {
+  border-color: var(--color-ink);
+}
+
+.dt-rowbtn {
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+.dt-rowbtn[aria-pressed='true'] {
+  background: var(--color-yellow);
+}
+
+.dt-rowsel th {
+  background: var(--color-subtle);
 }
 
 /* Level switcher, shown only when the site has no shared level bar */
@@ -388,4 +556,283 @@
 
 .dt-steps h3 {
   margin-bottom: var(--space-2);
+}
+
+/* Stepper: short pages, one idea each (like the Language Models lab) */
+.dt-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.dt-stepper-top {
+  scroll-margin-top: 9rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.dt-stepper-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dt-stepper-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.dt-stepper-tab[aria-current='step'] {
+  border-color: var(--color-ink);
+  background: var(--color-subtle);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.dt-stepper-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.dt-stepper-tab[aria-current='step'] .dt-stepper-num {
+  border-color: var(--color-ink);
+  background: var(--color-yellow);
+}
+
+.dt-stepbody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.dt-stepbody > header h2 {
+  margin: 0 0 var(--space-1);
+}
+
+.dt-stepbody > header p {
+  margin: 0;
+  max-width: 50rem;
+}
+
+.dt-stepper-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.dt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dt-stack label,
+.dt-build label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dt-scenario {
+  margin: 0;
+}
+
+.dt-block {
+  display: block;
+}
+
+.dt-viewtabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dt-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dt-glossary.one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Advanced build page: controls with a live result beside them */
+.dt-build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.dt-live {
+  order: -1;
+}
+
+@media (min-width: 75rem) {
+  .dt-build {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+
+  .dt-live {
+    order: 0;
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+.dt-inline-btn {
+  min-height: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+}
+
+/* Concept cards: small diagram beside the text */
+.dt-concept-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.dt-concept-body > div {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.dt-conceptsvg {
+  flex: 0 1 15rem;
+  width: 15rem;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Workbench layout (Intermediate and Advanced): controls beside the results, one screen */
+.dt-bench-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.dt-bench-lead {
+  margin: 0;
+  max-width: 50rem;
+}
+
+.dt-bench-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dt-bench-section h2 {
+  margin: 0;
+}
+
+.dt-bench-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.dt-bench-note p {
+  margin: 0;
+}
+
+.dt-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.dt-bench-controls,
+.dt-bench-main {
+  min-width: 0;
+}
+
+.dt-bench-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dt-bench label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dt-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-subtle);
+  font-size: var(--text-small);
+}
+
+.dt-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 62rem) {
+  .dt-bench {
+    grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr);
+  }
+
+  .dt-bench-controls {
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+  }
+}
+
+.dt-bench-adv .dt-fleet-name {
+  min-width: 0;
+}
+
+@media (min-width: 62rem) {
+  .dt-bench-adv {
+    grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr);
+  }
+}
+
+.dt-bench-hint {
+  margin: 0;
+  max-width: 50rem;
 }

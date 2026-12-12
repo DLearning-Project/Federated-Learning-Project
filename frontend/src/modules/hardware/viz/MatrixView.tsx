@@ -1,4 +1,6 @@
 import { DEVICES } from '../engine/devices';
+import { DATASETS, skewWord } from '../engine/datasets';
+import { Term } from './Term';
 import { aggregationWeights, bytesFor, fmtBytes, fmtCount, layerParams, modelById, modelParams, sentValues, shapeText } from '../engine/matrix';
 import { roundStack, STATUS_TEXT, type SimResult, type Status, type TwinConfig } from '../engine/simulate';
 
@@ -30,6 +32,16 @@ export function MatrixView({ config, result, selected, onSelect }: { config: Twi
   return (
     <div className="dt-matrix">
       <div className="dt-grid-wrap">
+        <ul className="legend dt-legend top" aria-label="Cell legend">
+          {(Object.keys(STATUS_TEXT) as Status[]).map((s) => (
+            <li key={s}>
+              <span className={`dt-cell ${s} static`} aria-hidden>
+                {STATUS_TEXT[s].glyph}
+              </span>{' '}
+              {STATUS_TEXT[s].label}
+            </li>
+          ))}
+        </ul>
         <table className="dt-grid">
           <caption className="small muted">Rows: clients. Columns: rounds. Select a cell.</caption>
           <thead>
@@ -72,16 +84,6 @@ export function MatrixView({ config, result, selected, onSelect }: { config: Twi
             ))}
           </tbody>
         </table>
-        <ul className="legend dt-legend" aria-label="Cell legend">
-          {(Object.keys(STATUS_TEXT) as Status[]).map((s) => (
-            <li key={s}>
-              <span className={`dt-cell ${s} static`} aria-hidden>
-                {STATUS_TEXT[s].glyph}
-              </span>{' '}
-              {STATUS_TEXT[s].label}
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="dt-tensor">
@@ -110,7 +112,7 @@ export function MatrixView({ config, result, selected, onSelect }: { config: Twi
             'No client contributed this round, so there is nothing to average and the global model stays unchanged.'
           ) : (
             <>
-              <strong>{m}</strong> of {result.clients.length} clients contributed, so U has {m} rows. FedAvg averages them with weights <em>n<sub>k</sub> / N</em> ({aggregationWeights(nks).map((w) => w.toFixed(2)).join(', ')}) into one row. Rows from late, offline or
+              <strong>{m}</strong> of {result.clients.length} clients contributed, so U has {m} rows. FedAvg averages them with <Term id="weights">weights nₖ / N</Term> ({aggregationWeights(nks).map((w) => w.toFixed(2)).join(', ')}) into one row. Rows from late, offline or
               out-of-memory clients are simply missing, which is why U changes shape from round to round.
             </>
           )}
@@ -131,6 +133,24 @@ export function MatrixView({ config, result, selected, onSelect }: { config: Twi
             {model.label} needs about {model.trainMemGb} GB to train; this device has {config.limits.memoryCapGb ?? DEVICES[client.cls].memGb} GB.
           </p>
         )}
+        {client && client.skew >= 0.15 && (
+          <div className="dt-mix">
+            <svg viewBox={`0 0 ${client.classMix.length * 26 + 8} 66`} role="img" className="dt-mixsvg" aria-label={`Class mix of ${client.id}: ${client.classMix.map((v, k) => `${DATASETS[config.dataset].classes[k]} ${(v * 100).toFixed(0)} percent`).join(', ')}`}>
+              {client.classMix.map((v, k) => (
+                <g key={k}>
+                  <rect x={4 + k * 26} y={48 - 44 * v} width={20} height={Math.max(1, 44 * v)} fill="var(--color-orange)" stroke="var(--color-ink)" />
+                  <text x={14 + k * 26} y={62} textAnchor="middle" fontSize={10} fill="var(--color-muted)">
+                    {DATASETS[config.dataset].classes[k].slice(0, 3)}
+                  </text>
+                </g>
+              ))}
+            </svg>
+            <p className="small">
+              <strong>Local data:</strong> {client.nk.toLocaleString()} {DATASETS[config.dataset].label} samples, {skewWord(client.skew)} (<Term id="noniid" />). The more different the devices’ data, the more their updates disagree when averaged.
+            </p>
+          </div>
+        )}
+        <div className="dt-grid-wrap">
         <table className="dt-table">
           <thead>
             <tr>
@@ -159,6 +179,7 @@ export function MatrixView({ config, result, selected, onSelect }: { config: Twi
             </tr>
           </tfoot>
         </table>
+        </div>
         <p className="small muted">
           {config.precision} values{config.keep < 1 ? `, keeping the largest ${Math.round(config.keep * 100)}% (plus a 4-byte index each)` : ', nothing dropped'}.
         </p>

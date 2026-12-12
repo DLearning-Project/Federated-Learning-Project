@@ -4,6 +4,8 @@
  * aggregates with weights n_k / N (FedAvg): w = Σ_k (n_k / N) · u_k, which has shape [1 × parameters].
  * Shapes here are illustrative models of real network sizes.
  */
+import type { DeviceClass, TopologyId } from './devices';
+
 export type Precision = 'fp32' | 'fp16' | 'int8';
 export const PRECISIONS: Precision[] = ['fp32', 'fp16', 'int8'];
 export const BYTES: Record<Precision, number> = { fp32: 4, fp16: 2, int8: 1 };
@@ -114,4 +116,59 @@ export function fmtBytes(b: number): string {
   if (b >= 1e6) return `${(b / 1e6).toFixed(b >= 1e7 ? 1 : 2)} MB`;
   if (b >= 1e3) return `${(b / 1e3).toFixed(0)} kB`;
   return `${b} B`;
+}
+
+/* ----- who exchanges updates with whom ----- */
+
+export interface ExchangeMatrix {
+  /** Row and column labels: the server first when there is one, then every client. */
+  labels: string[];
+  /** adjacency[i][j] = 1 when i and j exchange updates directly. */
+  adjacency: number[][];
+  /** Gossip averaging weights for decentralized topologies (each row sums to 1); null when a server averages. */
+  mixing: number[][] | null;
+  hasServer: boolean;
+  /** Set when the chosen topology cannot be built and another one is shown instead. */
+  fallback: string | null;
+}
+
+/**
+ * Builds the exchange matrix for a topology. Star: everyone with the server. Tree: Jetsons with a desktop,
+ * desktops with the server. Ring: two neighbours. Mesh: everyone. The gossip weights give each device an
+ * equal share of itself and its neighbours: W[i][j] = 1 / (neighbours(i) + 1).
+ */
+export function exchangeMatrix(topology: TopologyId, clients: { id: string; cls: DeviceClass }[]): ExchangeMatrix {
+  const n = clients.length;
+  const rtx = clients.map((c, i) => (c.cls === 'rtx' ? i : -1)).filter((i) => i >= 0);
+  let fallback: string | null = null;
+  let topo = topology;
+  if (topo === 'hierarchical' && rtx.length === 0) {
+    topo = 'star';
+    fallback = 'No RTX Desktop is available to act as an edge aggregator, so the Tree is shown as a Star.';
+  }
+  const centralized = topo === 'star' || topo === 'hierarchical';
+  const off = centralized ? 1 : 0;
+  const size = n + off;
+  const adj = Array.from({ length: size }, () => Array<number>(size).fill(0));
+  const link = (a: number, b: number) => {
+    if (a !== b) adj[a][b] = adj[b][a] = 1;
+  };
+  if (topo === 'star') for (let i = 0; i < n; i++) link(0, i + 1);
+  else if (topo === 'hierarchical') {
+    rtx.forEach((i) => link(0, i + 1));
+    clients.forEach((c, i) => {
+      if (c.cls !== 'rtx') link(i + 1, rtx[(clients.slice(0, i).filter((x) => x.cls !== 'rtx').length) % rtx.length] + 1);
+    });
+  } else if (topo === 'ring') for (let i = 0; i < n; i++) n > 1 && link(i, (i + 1) % n);
+  else for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) link(i, j);
+
+  let mixing: number[][] | null = null;
+  if (!centralized && n > 0) {
+    mixing = adj.map((row, i) => {
+      const deg = row.reduce((a, b) => a + b, 0);
+      return row.map((v, j) => (v === 1 || i === j ? 1 / (deg + 1) : 0));
+    });
+  }
+  const labels = [...(centralized ? ['Server'] : []), ...clients.map((c) => c.id)];
+  return { labels, adjacency: adj, mixing, hasServer: centralized, fallback };
 }
