@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useModuleState } from '../../../app/AppStateContext';
-import { Card, ExtensionCard, PageHeader, Section } from '../../../components/Card';
+import { Card, ExtensionCard, Section } from '../../../components/Card';
 import { Details } from '../../../components/Details';
 import { formatNumber, formatPercent, formatSeconds } from '../../../components/format';
 import { CheckIcon, CrossIcon, StarIcon } from '../../../components/Icons';
@@ -128,7 +128,6 @@ function ResourceBars({ inputs, r }: { inputs: HardwareEstimateInput; r: Hardwar
 }
 
 export function BudgetCalculator() {
-  const [lessonStep, setLessonStep] = useModuleState('hw.lesson', 0);
   const [form, setForm] = useModuleState<HardwareForm>('hw.form', DEFAULT_FORM);
   const [showErrors, setShowErrors] = useModuleState('hw.showErrors', false);
   const [challengeOn, setChallengeOn] = useModuleState('hw.challenge', false);
@@ -164,46 +163,24 @@ export function BudgetCalculator() {
 
   return (
     <div className="page">
-      <PageHeader
-        eyebrow="Digital twin · Device budget calculator"
-        accent="var(--accent-hardware)"
-        title="Can this device afford a training round?"
-        lead="Federated clients are real devices with batteries, slow links and small processors. This module estimates the time and energy one round costs on illustrative device profiles."
-      />
-
-      <Card title="Short guided lesson">
-        <div className="segmented" role="tablist" aria-label="Lesson steps">
-          {LESSON.map((l, i) => (
-            <button key={l.title} type="button" role="tab" id={`hw-tab-${i}`} aria-selected={lessonStep === i} aria-controls="hw-lesson-panel" onClick={() => setLessonStep(i)}>
-              {i + 1}. {l.title}
-            </button>
-          ))}
-        </div>
-        <div className="progress" aria-hidden>
-          <span style={{ width: `${((lessonStep + 1) / LESSON.length) * 100}%` }} />
-        </div>
-        <div id="hw-lesson-panel" role="tabpanel" aria-labelledby={`hw-tab-${lessonStep}`} className="prose">
-          <p>{LESSON[lessonStep].body}</p>
-        </div>
-        <div className="btn-row">
-          <button type="button" className="btn btn-secondary" disabled={lessonStep === 0} onClick={() => setLessonStep(lessonStep - 1)}>
-            Previous
-          </button>
-          <button type="button" className="btn btn-primary" disabled={lessonStep === LESSON.length - 1} onClick={() => setLessonStep(lessonStep + 1)}>
-            Next
-          </button>
-        </div>
-        <Details summary="Formulas and units">
-          <ul className="assumptions">
-            <li>
-              Upload time = download time = update size (MB) × 8 ÷ bandwidth (Mbps), in seconds.
+      <Details summary="Short guided lesson and formulas">
+        <ol className="prose">
+          {LESSON.map((l) => (
+            <li key={l.title}>
+              <strong>{l.title}.</strong> {l.body}
             </li>
-            <li>Training time = local epochs × seconds per epoch (from the device profile).</li>
-            <li>Energy (Wh) = (training time × training power + communication time × radio power) ÷ 3600.</li>
-          </ul>
-          <p className="small muted">The backend applies these formulas; the page only displays the results.</p>
-        </Details>
-      </Card>
+          ))}
+        </ol>
+        <p className="small">
+          <strong>Formulas and units</strong>
+        </p>
+        <ul className="assumptions">
+          <li>Upload time = download time = update size (MB) × 8 ÷ bandwidth (Mbps), in seconds.</li>
+          <li>Training time = local epochs × seconds per epoch (from the device profile).</li>
+          <li>Energy (Wh) = (training time × training power + communication time × radio power) ÷ 3600.</li>
+        </ul>
+        <p className="small muted">The backend applies these formulas; the page only displays the results.</p>
+      </Details>
 
       <Section title="Resource estimator" intro="Choose a device and a round configuration, then estimate whether it fits the budget. All profiles are illustrative, not calibrated measurements.">
         <Card title="Device profile" as="div">

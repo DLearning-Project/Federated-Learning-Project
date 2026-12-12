@@ -52,7 +52,8 @@ export function TopologyGraph({ config, result, round }: { config: TwinConfig; r
   const cells = result.rounds[Math.min(Math.max(round, 1), result.rounds.length) - 1]?.cells ?? [];
   const at = (e: number | 'S'): P => (e === 'S' ? (server as P) : pos[e]);
   const dense = edges.length > 40;
-  const t = TOPOLOGIES[config.topology];
+  const fellBack = config.topology === 'hierarchical' && !result.clients.some((c) => c.cls === 'rtx');
+  const t = TOPOLOGIES[fellBack ? 'star' : config.topology];
   return (
     <figure className="dt-figure">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t.label} with ${result.clients.length} devices. ${t.blurb}`} className="dt-svg">
@@ -98,7 +99,7 @@ export function TopologyGraph({ config, result, round }: { config: TwinConfig; r
         )}
       </svg>
       <figcaption className="small muted">
-        {t.blurb} Letters: R = RTX Desktop, A = Jetson AGX, N = Orin Nano. A badge means the client did not contribute in round {round} (L late, M memory, ✕ offline).
+        {fellBack ? 'No RTX Desktop to act as an edge aggregator, so this Tree is drawn and run as a Star. ' : ''}{t.blurb} Letters: R = RTX Desktop, A = Jetson AGX, N = Orin Nano. A badge means the client did not contribute in round {round} (L late, M memory, ✕ offline).
       </figcaption>
     </figure>
   );
