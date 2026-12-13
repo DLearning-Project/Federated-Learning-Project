@@ -11,15 +11,15 @@ Federated learning (FL) lets many devices or organizations train one shared mode
 
 - **Language models:** Explore how clients fine-tune a shared language model with LoRA while keeping the base model frozen. In **Learn LoRA**, learners follow an animated federated round, calculate communication costs, and check their understanding. In **Compare methods**, they use interactive matrices to see how FedIT, FLoRA, FFA-LoRA, and FLoRIST combine client updates and what each method sends back. In **Design a FLoRIST rank-selection rule**, they compare how different rules respond to an energy target and a per-client download budget. Beginner, Intermediate, and Advanced levels offer different depths of explanation, with a glossary, Developer View, and LoRA Tutor for additional support.
 - **Underwater acoustics:** how listening stations train a PANN MobileNetV2 vessel detector with FedAvg without sharing recordings. Learners compute live spectrograms of real ship recordings and compare centralized and federated training runs, across Beginner, Intermediate and Advanced levels.
-- **Hardware-aware learning:** how device time, energy and bandwidth shape federated training.
+- **Hardware-aware learning:** A browser-based digital twin of an edge fleet. Learners see which devices miss the deadline, run out of memory or drop offline, and what topology, precision, update compression and data skew do to time, energy, traffic and projected accuracy, across Beginner, Intermediate and Advanced levels.
 
 The landing page is the common starting point for all three modules. It opens with a federated learning foundations video and an interactive animation that steps through one round: the server sends the model, clients train locally, clients upload their updates, and the server aggregates them.
 
 It has a React + TypeScript frontend and a FastAPI backend that runs small, bounded calculations.
 
-![Overview of the three modules: the Language models communication-cost calculator, the Underwater acoustics spectrogram explorer, the Hardware-aware matrix of which devices contributed each round, and the Developer View drawer](docs/images/overview-all-modules.png)
+![The acoustics module's spectrogram explorer: a real test-split recording processed live on the server, with the score each trained model gave it](docs/images/acoustics-explorer.png)
 
-*One view from each module, captured from the deployed site. (A) Language models: the communication-cost calculator compares LoRA adapters with full fine-tuning of one weight matrix. (B) Underwater acoustics: a real test recording's log-Mel spectrogram computed live on the server, with each trained model's verdict on that clip. (C) Hardware-aware learning: which simulated devices contributed in each round, and the shape of the stacked update the server averages. (D) The Developer View, which links visuals to the code behind them (acoustics shown).*
+*The acoustics module's spectrogram explorer: a real QiandaoEar22 test recording, its log-Mel spectrogram computed live for the chosen preset, and the score each trained model gave that window.* [TODO: add a screenshot of each other module, or replace with one overview image.]
 
 **What is real and what is illustrative:**
 
@@ -115,40 +115,7 @@ Every step has Beginner, Intermediate and Advanced levels. A glossary explains t
 
 The matrix examples are small synthetic adapters, and the communication figures are estimates computed from matrix shapes and precision; both are illustrative, not measurements of trained language models.
 
-## Underwater Acoustics module
 
-The module follows listening stations that learn to detect boats from underwater sound without sharing their recordings. Its three levels follow Bloom's taxonomy:
-
-1. **Beginner (Remember & Understand):** Learners start with what a classifier and a CNN are, see how a hydrophone recording becomes a log-Mel spectrogram, try a filter on a toy spectrogram, watch one FedAvg round, and answer a knowledge check.
-2. **Intermediate (Apply & Analyze):** Learners change the audio front end in the spectrogram explorer, compare IID and by-day station splits, apply FedAvg weighting with the real station sizes, and compare the five measured training runs.
-3. **Advanced (Evaluate & Create):** Learners design their own spectrogram against the PANN default, predict a configuration's result before revealing the measured run, and design a real-world deployment.
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="docs/images/acoustics_1.png"><img src="docs/images/acoustics_1.png" width="420" alt="Beginner card B3, What does the model hear: the live log-Mel spectrogram of a real speedboat recording, colored by how far each frequency band rises above typical lake background, with a note on what to compare"></a><br>
-      <sub>Beginner: what the model hears</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="docs/images/acoustics_2.png"><img src="docs/images/acoustics_2.png" width="420" alt="Intermediate card I3, How much does each station contribute: the FedAvg calculator with the real by-day station sizes (2,166, 5,133 and 3,509 windows), giving weights of 20%, 47.5% and 32.5%, and a plot where the global model sits closest to Station 2"></a><br>
-      <sub>Intermediate: FedAvg weights with the real station sizes</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <a href="docs/images/acoustics_3.png"><img src="docs/images/acoustics_3.png" width="420" alt="Intermediate card I4, Compare training experiments: validation ROC-AUC by passes over the training data for the centralized and FedAvg runs, and the test results table"></a><br>
-      <sub>Intermediate: measured training runs</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="docs/images/acoustics_4.png"><img src="docs/images/acoustics_4.png" width="420" alt="The Developer View drawer for the spectrogram explorer, on the Code tab, showing the backend's real power-spectrogram and Mel-filterbank source with links to GitHub"></a><br>
-      <sub>Developer View: the real source code</sub>
-    </td>
-  </tr>
-</table>
-
-*Select a screenshot to open it at full size.*
-
-Spectrograms are computed live on the server from 45 real QiandaoEar22 test-split clips. Their color shows how far each frequency band rises above typical lake background, as a viewing aid; the model receives the plain log-Mel spectrogram. Every accuracy, loss and data-sent figure comes from a PANN MobileNetV2 fine-tuned offline, centrally and with FedAvg across three simulated stations. The FedAvg calculator's parameter vectors are toy numbers, but its station sizes are the real ones. Every card has a Developer View with Code, Math, Data and Pipeline tabs that show the repository's real source.
 
 ## Deploy on Vercel
 
@@ -234,7 +201,6 @@ Training runs outside the web app, never inside an API request. Its setup, resul
 **Datasets**
 
 - **QiandaoEar22** (X. Du and F. Hong, "QiandaoEar22: A high-quality noise dataset for identifying specific ship from multiple underwater acoustic targets using ship-radiated noise", EURASIP Journal on Advances in Signal Processing, 2024; [IEEE DataPort](https://ieee-dataport.org/documents/qiandaoear22), CC BY 4.0). Training used the full dataset offline; 45 three-second excerpts are committed in [`backend/app/data/acoustics_clips/`](backend/app/data/acoustics_clips/README.md), with attribution and the change made.
-- [TODO Sai: source of the device profiles and any hardware measurements.]
 
 **Open-source libraries**
 
@@ -244,6 +210,6 @@ Training runs outside the web app, never inside an API request. Its setup, resul
 
 ## Team contributions
 
-- **Bryn Neal:** underwater acoustics module: spectrogram explorer and backend signal processing, the three learning levels, measured-results views and Developer View; offline training pipeline (dataset audit and leakage-safe splits, centralized and FedAvg training on 3 simulated stations, exported results); curated test clips; wrote the underwater acoustics parts of the report; made the final video.
+- **Bryn Neal:** underwater acoustics module: spectrogram explorer and backend signal processing, the three learning levels, measured-results views and Developer View; offline training pipeline (dataset audit and leakage-safe splits, centralized and FedAvg training on 3 simulated stations, exported results); curated test clips. [TODO Bryn: report sections and video part.]
 - **Nhi Nguyen:** set up the shared React + TypeScript frontend and FastAPI backend that the modules integrate into, and configured and deployed both production projects on Vercel; built the shared landing page; produced the federated learning foundations and LoRA and FLoRIST overview videos; created the interactive animations for the landing page and the Language Models module; developed the Language Models module, including its glossary and the LoRA Tutor chatbot.
-- **Sai Piratla:** [TODO Sai: hardware module, deployment and other contributions.]
+- **Sai Piratla:** Developed the hardware-aware module, including the digital twin simulation, its three learning levels, the topology and round visualizations, the glossary, knowledge checks and Developer View, and the device budget calculator.
