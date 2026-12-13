@@ -150,6 +150,51 @@ The module follows listening stations that learn to detect boats from underwater
 
 Spectrograms are computed live on the server from 45 real QiandaoEar22 test-split clips. Their color shows how far each frequency band rises above typical lake background, as a viewing aid; the model receives the plain log-Mel spectrogram. Every accuracy, loss and data-sent figure comes from a PANN MobileNetV2 fine-tuned offline, centrally and with FedAvg across three simulated stations. The FedAvg calculator's parameter vectors are toy numbers, but its station sizes are the real ones. Every card has a Developer View with Code, Math, Data and Pipeline tabs that show the repository's real source.
 
+## Hardware-aware learning module
+
+The module is a digital twin of an edge-device fleet that runs in your browser. Each level has a different job:
+
+1. **Beginner:** a 4-step guided path with analogies, diagrams, a self-check and a glossary.
+2. **Intermediate:** one exploration screen. Pick a scenario, change one setting, and watch the fleet, who contributed, and cost against accuracy respond.
+3. **Advanced:** a trade-off workbench. Change parameters, compare with a baseline, and judge each change by its cost and its accuracy.
+
+A separate **device budget calculator** uses the FastAPI backend. Device values are illustrative and accuracy comes from an assumed curve, not real training.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/hardware-1-beginner.png"><img src="docs/images/hardware-1-beginner.png" width="420" alt="Beginner level: a guided step with an analogy and a diagram"></a><br>
+      <sub>Beginner: Explore constraints</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/hardware-2-workbench.png"><img src="docs/images/hardware-2-workbench.png" width="420" alt="Intermediate level, Field site on a weak link: scenario picker, Try a change controls and metric cards showing 38% of clients contributing"></a><br>
+      <sub>Intermediate: Scenario and controls </sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/hardware-3-network.png"><img src="docs/images/hardware-3-network.png" width="420" alt="Network view of the fleet with late badges on the Jetson Orin Nano devices"></a><br>
+      <sub>Intermediate: who misses the deadline?</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/hardware-4-round-outcomes.png"><img src="docs/images/hardware-4-round-outcomes.png" width="420" alt="Round outcomes grid with one cell selected, beside the stacked update U"></a><br>
+      <sub>Intermediate: Round outcomes</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/hardware-5-advanced-compare.png"><img src="docs/images/hardware-5-advanced-compare.png" width="420" alt="Advanced level comparison with data skew: accuracy falls from 95.9% to 87.2% while round time and energy stay the same"></a><br>
+      <sub>Advanced: Compare with a baseline</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/hardware-6-calculator.png"><img src="docs/images/hardware-6-calculator.png" width="420" alt="Device budget calculator showing time and energy for one device"></a><br>
+      <sub>Device budget calculator</sub>
+    </td>
+  </tr>
+</table>
+
+*Select a screenshot to open it at full size.*
+
 ## Deploy on Vercel
 
 The site is two Vercel projects (free Hobby plan) imported from this one GitHub repository. No database is needed: the backend reads only files committed under `backend/app/data/` (measured results and the 45 curated audio clips).
