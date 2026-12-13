@@ -3,15 +3,17 @@
 **ECE 425/525 Visual AI final project, Team P12, University of Arizona.**
 Team: Bryn Neal, Nhi Nguyen, Sai Piratla.
 
-- **Live site:** [TODO: frontend URL after the Vercel deploy]
+- **Live site:** https://federated-learning-explorer.vercel.app
 - **Demo video:** [TODO: video link]
 - **Report:** [TODO: PDF link, if shared]
 
 Federated learning (FL) lets many devices or organizations train one shared model without pooling their raw data, but the idea is hard to grasp from equations alone. Federated Learning Explorer is an interactive web app that teaches it through three hands-on modules:
 
-- **Language models:** how LoRA adapters and FLoRIST-inspired singular value thresholding trade communication cost against aggregation accuracy.
+- **Language models:** Explore how clients fine-tune a shared language model with LoRA while keeping the base model frozen. In **Learn LoRA**, learners follow an animated federated round, calculate communication costs, and check their understanding. In **Compare methods**, they use interactive matrices to see how FedIT, FLoRA, FFA-LoRA, and FLoRIST combine client updates and what each method sends back. In **Design a FLoRIST rank-selection rule**, they compare how different rules respond to an energy target and a per-client download budget. Beginner, Intermediate, and Advanced levels offer different depths of explanation, with a glossary, Developer View, and LoRA Tutor for additional support.
 - **Underwater acoustics:** how listening stations train a PANN MobileNetV2 vessel detector with FedAvg without sharing recordings. Learners compute live spectrograms of real ship recordings and compare centralized and federated training runs, across Beginner, Intermediate and Advanced levels.
 - **Hardware-aware learning:** how device time, energy and bandwidth shape federated training.
+
+The landing page is the common starting point for all three modules. It opens with a federated learning foundations video and an interactive animation that steps through one round: the server sends the model, clients train locally, clients upload their updates, and the server aggregates them.
 
 It has a React + TypeScript frontend and a FastAPI backend that runs small, bounded calculations.
 
@@ -66,6 +68,53 @@ npm run dev
 | API | http://localhost:8000/api/v1 |
 | API docs (Swagger) | http://localhost:8000/docs |
 
+## Language Models module
+
+The module is a three-step path through federated fine-tuning with LoRA:
+
+1. **Learn LoRA:** Learners watch an overview video, step through animations of full fine-tuning versus LoRA and of one federated round, try a communication calculator, and answer a knowledge check.
+2. **Compare methods:** Learners use interactive matrices to see how FedIT, FLoRA, FFA-LoRA and FLoRIST combine client adapters on the server and what each client downloads.
+3. **Design a FLoRIST rank-selection rule:** Learners compare rank selection rules and see whether the returned adapter meets the energy target and fits the per-client download budget.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/screenshot_1.png"><img src="docs/images/screenshot_1.png" width="420" alt="Learn LoRA at the Intermediate level: the Explore communication costs calculator, with settings for a 1,024 × 1,024 layer at rank 256 beside a diagram of the frozen weight W plus the trained factors B × A"></a><br>
+      <sub>Learn LoRA: communication calculator</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/screenshot_2.png"><img src="docs/images/screenshot_2.png" width="420" alt="Compare methods with FLoRA selected: the server stacks the client factors as [B1 | B2] and [0.5A1 ; 0.5A2], so their product is the exact weighted update"></a><br>
+      <sub>Compare methods: FLoRA</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/screenshot_3.png"><img src="docs/images/screenshot_3.png" width="420" alt="Compare methods with FedIT selected: the server averages B and A separately, then multiplies the averages, which can pair B from one client with A from another"></a><br>
+      <sub>Compare methods: FedIT</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/screenshot_4.png"><img src="docs/images/screenshot_4.png" width="420" alt="Compare methods with FFA-LoRA selected: both clients share a frozen A, so clients upload only B and the server averages B"></a><br>
+      <sub>Compare methods: FFA-LoRA</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="docs/images/screenshot_5.png"><img src="docs/images/screenshot_5.png" width="420" alt="Compare methods with FLoRIST selected: weighted stacking, a simplified SVD with singular values 2 and 1, keeping the component that meets a 75% energy target, and returning a rank-1 adapter"></a><br>
+      <sub>Compare methods: FLoRIST</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="docs/images/screenshot_6.png"><img src="docs/images/screenshot_6.png" width="420" alt="Design a FLoRIST rank-selection rule with a 75% energy target and a 12-byte download budget, comparing the Uneven and Balanced examples, with the Glossary panel open"></a><br>
+      <sub>Design a rule, with the glossary</sub>
+    </td>
+  </tr>
+</table>
+
+*Select a screenshot to open it at full size.*
+
+Every step has Beginner, Intermediate and Advanced levels. A glossary explains terms in place, Developer View shows how selected calculations work through formulas and Python-style examples, and the **LoRA Tutor** answers questions about the module using the learner's current page, level and settings. The tutor calls the OpenAI API from the backend and needs an `OPENAI_API_KEY`: put it in `backend/.env` for local development, and add it to the backend Vercel project's environment variables for production. The key stays on the server and is never sent to the browser.
+
+The matrix examples are small synthetic adapters, and the communication figures are estimates computed from matrix shapes and precision; both are illustrative, not measurements of trained language models.
+
 ## Deploy on Vercel
 
 The site is two Vercel projects (free Hobby plan) imported from this one GitHub repository. No database is needed: the backend reads only files committed under `backend/app/data/` (measured results and the 45 curated audio clips).
@@ -80,12 +129,13 @@ The site is two Vercel projects (free Hobby plan) imported from this one GitHub 
 
 ```text
 frontend/src/
-  app/              layout, routing, module registry (modules.ts), shared state, homepage
+  app/              layout, routing, module registry (modules.ts), shared state, shared landing page (HomePage) and its round animation (RoundExplorer)
   components/       shared UI: Card, NumberField, Quiz, StatusMessage, Results, FederatedDiagram
   hooks/            useApiAction (request lifecycle, cancels stale requests)
   services/api.ts   API client and error handling
   modules/
-    language-models/  page, matrix visual, types, API calls
+    language-models/  pages/ for the three activities (Learn LoRA, Compare methods, Design a rule); lab/ for shared lab components
+                      (level toolbar, glossary drawer, Developer View, LoRA tutor); types, API calls
     acoustics/        three learning levels, spectrogram explorer, FedAvg calculator, measured results, Developer View
     hardware/         page, resource bars, types, API calls
   styles/           tokens.css (colors from colors.md, spacing, type), global.css
@@ -94,15 +144,21 @@ backend/app/
   core/config.py    environment settings
   schemas/common.py shared CalcEnvelope response (mode, inputs, results, units, assumptions)
   modules/<name>/   router.py (HTTP), schemas.py (validation), service.py (calculations)
-  data/             illustrative device_profiles.json
+  modules/language_models/tutor.py
+                    LoRA Tutor logic and server calls to the OpenAI API
+  data/             illustrative device_profiles.json; curated acoustics clips (acoustics_clips/, 45 WAVs with a manifest),
+                    clip metadata (acoustics_clips.json) and saved experiment results (acoustics_experiments.json)
 backend/tests/      pytest checks for calculations and invalid inputs
+frontend/public/media/  videos and poster served by the site (shared/ for the landing page, language-models/)
+docs/images/        README screenshots
+scripts/media/      landing-page video generation script (writes to scripts/media/out/, ignored by Git)
 ```
 
 ### Module ownership
 
 | Module | Frontend folder | Backend package | Endpoint(s) | Owner |
 | --- | --- | --- | --- | --- |
-| Language models | `frontend/src/modules/language-models` | `backend/app/modules/language_models` | `POST /api/v1/language-models/calculate` | Nhi |
+| Language models | `frontend/src/modules/language-models` | `backend/app/modules/language_models` | `POST /api/v1/language-models/calculate`, `GET /api/v1/language-models/glossary`, `GET /api/v1/language-models/paper`, `POST /api/v1/language-models/tutor` | Nhi |
 | Underwater acoustics | `frontend/src/modules/acoustics` | `backend/app/modules/acoustics` | `POST /api/v1/acoustics/aggregate`, `GET /api/v1/acoustics/clips`, `POST /api/v1/acoustics/spectrogram`, `GET /api/v1/acoustics/experiments` | Bryn |
 | Hardware-aware learning | `frontend/src/modules/hardware` | `backend/app/modules/hardware` | `GET /api/v1/hardware/device-profiles`, `POST /api/v1/hardware/estimate` | Sai |
 
@@ -137,7 +193,8 @@ Training runs outside the web app, never inside an API request. Its setup, resul
 
 - **PANN MobileNetV2** (Kong et al., "PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition", IEEE/ACM TASLP, 2020). Model code from [qiuqiangkong/audioset_tagging_cnn](https://github.com/qiuqiangkong/audioset_tagging_cnn) (MIT licence); AudioSet-pretrained weights from [Zenodo record 3987831](https://zenodo.org/records/3987831) (CC BY 4.0). Provenance and checksums: [`training/acoustics/pretrained.json`](training/acoustics/pretrained.json).
 - **MobileNetV2** architecture (Sandler et al., CVPR 2018); **AudioSet** (Gemmeke et al., ICASSP 2017).
-- **FedAvg** (McMahan et al., AISTATS 2017); **FLoRIST** (Ramesh and Dass, MLSys 2026). [TODO Nhi: any other papers or models the language-models module uses.]
+- **FedAvg** (McMahan et al., AISTATS 2017); **FLoRIST** ([Ramesh and Dass, MLSys 2026](https://arxiv.org/abs/2506.09199)).
+- Language models module: **LoRA** ([Hu et al., ICLR 2022](https://arxiv.org/abs/2106.09685)); **FedIT** ([Zhang et al., ICASSP 2024](https://arxiv.org/abs/2305.05644)); **FLoRA** ([Wang et al., NeurIPS 2024](https://arxiv.org/abs/2409.05976)); **FFA-LoRA** ([Sun et al., ICLR 2024](https://arxiv.org/abs/2403.12313)).
 
 **Datasets**
 
@@ -153,5 +210,5 @@ Training runs outside the web app, never inside an API request. Its setup, resul
 ## Team contributions
 
 - **Bryn Neal:** underwater acoustics module: spectrogram explorer and backend signal processing, the three learning levels, measured-results views and Developer View; offline training pipeline (dataset audit and leakage-safe splits, centralized and FedAvg training on 3 simulated stations, exported results); curated test clips. [TODO Bryn: report sections and video part.]
-- **Nhi Nguyen:** [TODO Nhi: language-models module and other contributions.]
+- **Nhi Nguyen:** set up the shared React + TypeScript frontend and FastAPI backend that the modules integrate into, and configured and deployed both production projects on Vercel; built the shared landing page; produced the federated learning foundations and LoRA and FLoRIST overview videos; created the interactive animations for the landing page and the Language Models module; developed the Language Models module, including its glossary and the LoRA Tutor chatbot.
 - **Sai Piratla:** [TODO Sai: hardware module, deployment and other contributions.]
