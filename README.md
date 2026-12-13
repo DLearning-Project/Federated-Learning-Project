@@ -17,9 +17,9 @@ The landing page is the common starting point for all three modules. It opens wi
 
 It has a React + TypeScript frontend and a FastAPI backend that runs small, bounded calculations.
 
-![The acoustics module's spectrogram explorer: a real test-split recording processed live on the server, with the score each trained model gave it](docs/images/acoustics-explorer.png)
+![Overview of the three modules: the Language models communication-cost calculator, the Underwater acoustics spectrogram explorer, the Hardware-aware matrix of which devices contributed each round, and the Developer View drawer](docs/images/overview-all-modules.png)
 
-*The acoustics module's spectrogram explorer: a real QiandaoEar22 test recording, its log-Mel spectrogram computed live for the chosen preset, and the score each trained model gave that window.* [TODO: add a screenshot of each other module, or replace with one overview image.]
+*One view from each module, captured from the deployed site. (A) Language models: the communication-cost calculator compares LoRA adapters with full fine-tuning of one weight matrix. (B) Underwater acoustics: a real test recording's log-Mel spectrogram computed live on the server, with each trained model's verdict on that clip. (C) Hardware-aware learning: which simulated devices contributed in each round, and the shape of the stacked update the server averages. (D) The Developer View, which links visuals to the code behind them (acoustics shown).*
 
 **What is real and what is illustrative:**
 
