@@ -5,7 +5,7 @@ Team: Bryn Neal, Nhi Nguyen, Sai Piratla.
 
 - **Live site:** https://federated-learning-explorer.vercel.app
 - **Demo video:** https://youtu.be/FG_7mKlpKYc
-- **Report:** [TODO: PDF link, if shared]
+- **Report:** [Final project report (PDF)](docs/P12_FinalProject_Report.pdf)
 
 Federated learning (FL) lets many devices or organizations train one shared model without pooling their raw data, but the idea is hard to grasp from equations alone. Federated Learning Explorer is an interactive web app that teaches it through three hands-on modules:
 
